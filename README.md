@@ -22,7 +22,7 @@ A Mod Organizer 2 plugin for Monster Hunter Wilds. It installs Wilds mods in MO2
 ## Installation
 
 1. Close MO2.
-2. Copy this `fluffylike_wilds` folder into the `plugins` folder inside your MO2 folder (where ModOrganizer.exe is), so that you have `Mod Organizer 2\plugins\fluffylike_wilds\__init__.py`. It is an MO2 plugin, not a mod.
+2. Copy this `fluffylike_wilds` folder into the `plugins` folder inside your MO2 folder (where ModOrganizer.exe is), so that you have `(your MO2 folder)\plugins\fluffylike_wilds\__init__.py`. It is an MO2 plugin, not a mod.
 3. Start MO2, then open **Tools** > **Fluffylike: REFramework install or update** and press **Install**.
 4. Close and reopen MO2 once, so that REFramework loads with the game.
 

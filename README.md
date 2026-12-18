@@ -1,0 +1,44 @@
+# Fluffylike
+
+A Mod Organizer 2 plugin for Monster Hunter Wilds. It installs Wilds mods in MO2, including mods made for Fluffy Mod Manager: pick options in an option window with images when you install, and change them any time later. Mod paks, REFramework and mod settings are handled for you, so your mods just work under MO2.
+
+- Nexus Mods: https://www.nexusmods.com/monsterhunterwilds/mods/5639 (downloads, full description, bug reports)
+
+## Features
+
+- Installs any Wilds mod: Fluffy-style mods with an option window (images and descriptions), plain mods as they are
+- Change the options of an installed mod at any time, from the Preview tab or the right-click menu
+- Mods with .pak files work like any other mod: turn them on and off in MO2. No renaming them into patch numbers, nothing copied into the game folder
+- Settings and presets of REFramework script mods work under MO2, kept in their own folder instead of MO2's Overwrite folder
+- Installs and updates REFramework from the Tools menu, and sets up MO2 so it loads
+- Warns you about common problems, such as numbered pak names or too many paks, and fixes what it can
+
+## Requirements
+
+- [Mod Organizer 2](https://github.com/Modorganizer2/modorganizer/releases) (tested on 2.5.2)
+- [Wilds Mod Organizer 2 Support](https://www.nexusmods.com/monsterhunterwilds/mods/993)
+- REFramework nightly 01421 or later (Fluffylike can install it for you)
+
+## Installation
+
+1. Close MO2.
+2. Copy this `fluffylike_wilds` folder into the `plugins` folder inside your MO2 folder (where ModOrganizer.exe is), so that you have `Mod Organizer 2\plugins\fluffylike_wilds\__init__.py`. It is an MO2 plugin, not a mod.
+3. Start MO2, then open **Tools** > **Fluffylike: REFramework install or update** and press **Install**.
+4. Close and reopen MO2 once, so that REFramework loads with the game.
+
+See the Nexus page for how to use it and for details.
+
+## Languages
+
+English, Korean, Japanese, Simplified Chinese, Traditional Chinese (`lang\*.json`). Japanese and Chinese are machine translations: corrections are welcome. To add a language, copy `lang\en.json` and translate it.
+
+## Credits
+
+- FluffyQuack, for Fluffy Mod Manager and its mod format
+- praydog, for REFramework
+- The Mod Organizer 2 team
+- AbyssDragonModding, for Wilds Mod Organizer 2 Support
+
+## License
+
+MIT. See [LICENSE](LICENSE).

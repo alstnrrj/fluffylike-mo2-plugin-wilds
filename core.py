@@ -1,0 +1,1852 @@
+# -*- coding: utf-8 -*-
+"""Core logic that does not depend on MO2: Fluffy layout detection, merging options,
+overlap check and reading pak TOCs.
+
+It uses neither mobase nor PyQt, so it can be tested with plain Python.
+"""
+import errno
+import filecmp
+import json
+import os
+import re
+import shutil
+import struct
+import uuid
+
+OPTIONS_DIR = "mo2_options"      # folder inside the mod folder that holds every option
+EXTRAS_DIR = "_extras"           # folder inside OPTIONS_DIR for the archive's files outside every option (kept, not deployed)
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp")
+PAK_LIMIT = 87                   # mod pak limit found by testing (up to patch 102 with official patch 15; same for Nexus build 01240 and nightly 01473)
+PAK_WARN = 80
+
+
+# ---------------------------------------------------------------- name sorting
+
+def natural_key(s):
+    """Sort like Explorer: digits compare as numbers (2 < 10), case-insensitive."""
+    # isdecimal, not isdigit: '²' and '①' count as digits but int() cannot read them
+    return [(0, int(t), "") if t.isdecimal() else (1, 0, t)
+            for t in re.findall(r"\d+|\D+", s.lower())]
+
+
+# ---------------------------------------------------------------- hashing
+
+def murmur3_32(data, seed=0xFFFFFFFF):
+    c1, c2 = 0xCC9E2D51, 0x1B873593
+    h = seed & 0xFFFFFFFF
+    n = len(data)
+    rounded = n & ~3
+    for (k,) in struct.iter_unpack("<I", data[:rounded]):
+        k = (k * c1) & 0xFFFFFFFF
+        k = ((k << 15) | (k >> 17)) & 0xFFFFFFFF
+        k = (k * c2) & 0xFFFFFFFF
+        h ^= k
+        h = ((h << 13) | (h >> 19)) & 0xFFFFFFFF
+        h = (h * 5 + 0xE6546B64) & 0xFFFFFFFF
+    tail = data[rounded:]
+    if tail:
+        k = int.from_bytes(tail, "little")
+        k = (k * c1) & 0xFFFFFFFF
+        k = ((k << 15) | (k >> 17)) & 0xFFFFFFFF
+        k = (k * c2) & 0xFFFFFFFF
+        h ^= k
+    h ^= n
+    h ^= h >> 16
+    h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0xC2B2AE35) & 0xFFFFFFFF
+    h ^= h >> 16
+    return h
+
+
+def path_hash(rel_path):
+    """Lowercase hash of a game path (natives/STM/...). Equals the first value of a pak TOC entry."""
+    return murmur3_32(rel_path.replace("\\", "/").lower().encode("utf-16-le"))
+
+
+def pak_toc(path):
+    """Set of lowercase hashes in a mod pak (KPKA with an unencrypted TOC). None if unreadable."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(16)
+            if len(head) < 16 or head[:4] != b"KPKA":
+                return None
+            major, minor, feature, count, _fp = struct.unpack("<BBHII", head[4:])
+            if major != 4 or feature != 0 or count > 2000000:
+                return None
+            data = f.read(48 * count)
+        if len(data) != 48 * count:
+            return None
+        return frozenset(struct.unpack_from("<I", data, i * 48)[0] for i in range(count))
+    except OSError:
+        return None
+
+
+# ---------------------------------------------------------------- modinfo.ini
+
+LEGACY_ENCODINGS = {"ko": "cp949", "ja": "cp932", "zh_cn": "gbk", "zh_tw": "cp950"}
+language_hook = None        # returns the language code in use (set by i18n), so its old Windows encoding goes first
+
+
+def legacy_encodings(lang=None):
+    """Old Windows encodings to try, most likely first: the one of the language in use, else of Windows itself,
+    then the other Asian ones. The same bytes often decode in more than one of them, so the order decides."""
+    first = LEGACY_ENCODINGS.get((lang or "").lower()) or LEGACY_ENCODINGS.get((lang or "").lower().split("_")[0])
+    if not first:
+        try:
+            import locale
+            first = locale.getencoding()
+        except Exception:
+            first = None
+    out = []
+    for enc in [first] + list(LEGACY_ENCODINGS.values()):
+        if enc and enc.lower() not in [e.lower() for e in out]:
+            out.append(enc)
+    return out
+
+
+def decode_text(raw):
+    """Text of a file written by any mod author: UTF-16 by its BOM, else UTF-8, else the old Windows encodings
+    (see legacy_encodings), and last latin-1, which reads anything (garbled at worst, never an error)."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw.decode("utf-16")
+        except UnicodeDecodeError:
+            pass
+    lang = None
+    if language_hook is not None:
+        try:
+            lang = language_hook()
+        except Exception:
+            lang = None
+    for enc in ["utf-8-sig"] + legacy_encodings(lang):
+        try:
+            return raw.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return raw.decode("latin-1")
+
+
+def parse_modinfo(raw):
+    """Parse modinfo.ini content into {lowercase key: value}. Accepts bytes or str."""
+    if isinstance(raw, bytes):
+        raw = decode_text(raw)
+    info = {}
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line or line.startswith(("#", ";", "[")) or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        info[k.strip().lower()] = v.strip()
+    return info
+
+
+def _read_modinfo(folder):
+    """parse_modinfo of the modinfo.ini in folder; {} if there is none."""
+    try:
+        with open(os.path.join(folder, "modinfo.ini"), "rb") as f:
+            return parse_modinfo(f.read())
+    except OSError:
+        return {}
+
+
+def _truthy(v):
+    return str(v).strip().lower() in ("true", "1", "yes")
+
+
+_DATE_VERSION = re.compile(r"^d\d{4}\.\d{1,2}\.\d{1,2}(\.\d+)*$", re.I)
+
+
+def is_date_version(text):
+    """True for the version MO2 makes up from a date when it knows none (d2026.12.16 and the like)."""
+    return bool(_DATE_VERSION.match(str(text or "").strip()))
+
+
+def options_version(options):
+    """The highest version written in the options' modinfo.ini (numbers by value, a leading v left out). Only options
+    with files count, and only versions that start with a number; '' when there is none."""
+    vers = [o.info.get("version", "").strip() for o in options if o.kind == "option"]
+    vers = [v for v in vers if re.match(r"^v?\d", v, re.I)]
+    if not vers:
+        return ""
+    return max(vers, key=lambda v: natural_key(re.sub(r"^v", "", v, flags=re.I)))
+
+
+def header_title(name):
+    """Keep only the text of a divider name such as '-1 -------Helm-------'."""
+    t = re.sub(r"[-=_*~#]{2,}", " ", name).strip(" -")
+    t = re.sub(r"^\d+\s+", "", t).strip()
+    return t or name.strip()
+
+
+# ---------------------------------------------------------------- options
+
+class Option(object):
+    """One option (= one folder that holds a modinfo.ini).
+
+    kind: 'option' can be turned on and off / 'info' has an image but no files (cover, warning)
+          / 'header' divider line with neither files nor image / 'skip' to be dropped
+    """
+
+    def __init__(self, folder, info, files, image_names):
+        self.folder = folder                  # option folder name (key for sorting and saving)
+        self.dir = folder                     # its folder inside mo2_options (a short storage name, see storage_names)
+        self.info = info
+        self.image = None                     # real path of the image to show, if any
+        self.pak_paths = {}                   # pak relative path -> real path (for reading the TOC)
+        self.keys = None                      # set used for the overlap check
+        files = [f.replace("\\", "/") for f in files]
+        self.paks = sorted((f for f in files if "/" not in f and f.lower().endswith(".pak")),
+                           key=natural_key)
+        self.loose = sorted((f for f in files if f not in self.paks), key=natural_key)
+        self.image_name = self._pick_image(image_names)
+        if self.paks or self.loose:
+            self.kind = "option"
+        elif self.image_name:
+            self.kind = "info"
+        elif _truthy(info.get("dummymod", "")):
+            self.kind = "skip"        # fake mod with neither image nor files (parent slot of a bundle). Not installed.
+        else:
+            self.kind = "header"
+
+    def _pick_image(self, image_names):
+        want = self.info.get("screenshot", "").strip().lower()
+        if want:
+            for n in image_names:
+                if n.lower() == want:
+                    return n
+        names = sorted(image_names, key=natural_key)
+        return names[0] if names else None
+
+    @property
+    def name(self):
+        n = self.info.get("name", "").strip() or self.folder
+        return header_title(n) if self.kind == "header" else n
+
+    @property
+    def description(self):
+        return self.info.get("description", "").replace("\\n", "\n").strip()
+
+    @property
+    def is_cover(self):
+        if self.kind != "info":
+            return False
+        return _truthy(self.info.get("dummymod", "")) or "cover" in (self.folder + self.name).lower()
+
+    def compute_keys(self):
+        keys = set()
+        for f in self.loose:
+            low = f.lower()
+            if low.startswith("natives/"):
+                keys.add(("h", path_hash(low)))
+            else:
+                keys.add(("p", low))
+        for p in self.paks:
+            toc = pak_toc(self.pak_paths[p]) if p in self.pak_paths else None
+            if toc is None:
+                keys.add(("pak", p.lower()))
+            else:
+                keys.update(("h", h) for h in toc)
+        self.keys = frozenset(keys)
+        return self.keys
+
+
+def split_option_files(rel_files):
+    """Split relative paths inside an option folder into (has modinfo, content files, top-level image names)."""
+    has_info = False
+    files, images = [], []
+    for f in rel_files:
+        f = f.replace("\\", "/")
+        if "/" not in f:
+            low = f.lower()
+            if low == "modinfo.ini":
+                has_info = True
+                continue
+            if low.endswith(IMAGE_EXTS):
+                images.append(f)
+                continue
+        files.append(f)
+    return has_info, files, images
+
+
+def _outermost(dirs):
+    """The folders not inside another of them ('' is the archive root and holds every other), sorted by name."""
+    out = []
+    for d in sorted(dirs, key=lambda x: (x.count("/"), natural_key(x))):
+        if any(d == o or o == "" or d.startswith(o + "/") for o in out):
+            continue
+        out.append(d)
+    return sorted(out, key=natural_key)
+
+
+def find_option_dirs(paths):
+    """Find the folders that hold a modinfo.ini in a list of archive file paths.
+
+    Works through any number of wrapper folders and does not look inside a folder already found.
+    Returns a list of folder paths ('' is the archive root), or an empty list.
+    """
+    dirs = set()
+    for p in paths:
+        p = p.replace("\\", "/").strip("/")
+        head, _, tail = p.rpartition("/")
+        if tail.lower() == "modinfo.ini":
+            dirs.add(head)
+    return _outermost(dirs)
+
+
+def find_content_roots(paths):
+    """Find the places that correspond to the game folder in an archive without modinfo.ini.
+
+    Such a place is a folder that directly holds a natives or reframework folder, or a pak file.
+    One place means a plain mod (installed as is); several mean one option per folder.
+    """
+    roots = set()
+    for p in paths:
+        parts = p.replace("\\", "/").strip("/").split("/")
+        low = [x.lower() for x in parts]
+        hit = None
+        for i, x in enumerate(low[:-1]):
+            if x in ("natives", "reframework"):
+                hit = i
+                break
+        if hit is None and low[-1].endswith(".pak"):
+            hit = len(parts) - 1
+        if hit is not None:
+            roots.add("/".join(parts[:hit]))
+    return _outermost(roots)
+
+
+_BAD_NAME_CHARS = '<>:"/\\|?*'
+_VERSION_ONLY = re.compile(r"^v?\d+([._-]\d+)*$", re.I)
+
+
+def clean_mod_name(s):
+    """Make a string usable as a mod folder name. Returns '' if nothing is left."""
+    s = "".join(c for c in (s or "") if c not in _BAD_NAME_CHARS and ord(c) >= 32)
+    return s.strip(" .")
+
+
+def name_candidates(names):
+    """Clean name candidates and drop empty ones and duplicates (case-insensitive), keeping order."""
+    out, seen = [], set()
+    for n in names:
+        n = clean_mod_name(n)
+        if n and n.lower() not in seen:
+            seen.add(n.lower())
+            out.append(n)
+    return out
+
+
+def wrapper_names(dirs):
+    """Names of the folders that wrap the content in an archive (outermost first). Used as mod name candidates.
+
+    dirs: option folders or game folder places. Only the upper folders common to all of them count.
+    Names that are only a version number (v1.2 and so on) are dropped.
+    """
+    common = None
+    for d in dirs:
+        parts = [x for x in d.replace("\\", "/").split("/") if x]
+        if common is None:
+            common = parts
+        else:
+            n = 0
+            while n < len(common) and n < len(parts) and common[n].lower() == parts[n].lower():
+                n += 1
+            common = common[:n]
+    return [x for x in (common or []) if not _VERSION_ONLY.match(x.strip())]
+
+
+def option_order_key(folder, info):
+    """Sort key for the options of one mod, as Fluffy Mod Manager lists them: the main mod (its name is the bundle
+    name) first, then by the name shown (signs before numbers, numbers by value), then by folder."""
+    name = (info.get("name") or "").strip() or folder
+    bundle = (info.get("nameasbundle") or "").strip().lower()
+    main = 0 if bundle and name.lower() == bundle else 1
+    return main, re.sub(r"\d+", lambda m: m.group().zfill(20), name.lower()), natural_key(folder)
+
+
+def sort_options(options):
+    return sorted(options, key=lambda o: option_order_key(o.folder, o.info))
+
+
+def pick_cover(options):
+    """Option to use as the mod cover: a fake cover option, else the first option with an image."""
+    for o in options:
+        if o.is_cover and o.image:
+            return o
+    for o in options:
+        if o.image:
+            return o
+    return None
+
+
+def exclusive_groups(options):
+    """Group the options of which only one should be picked (only groups of two or more, in list order).
+
+    Options form a group when:
+    - their files are exactly the same (if several are on, only the lowest in the list survives), or
+    - their names differ only in numbers (Helm-01, Helm-02 ...) and they share at least one file.
+      (e.g. the original look Helm-01 has 4 files, the other Helms have those 4 plus 55 hair fixes)
+    """
+    real = []
+    for o in options:
+        if o.kind != "option":
+            continue
+        keys = o.keys if o.keys is not None else o.compute_keys()
+        if keys:
+            real.append(o)
+    parent = list(range(len(real)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    series = [_name_series(o.name) for o in real]
+    for i in range(len(real)):
+        for j in range(i + 1, len(real)):
+            same_files = real[i].keys == real[j].keys
+            same_series = series[i] is not None and series[i] == series[j] and not real[i].keys.isdisjoint(real[j].keys)
+            if same_files or same_series:
+                parent[find(j)] = find(i)
+    groups = {}
+    for i, o in enumerate(real):
+        groups.setdefault(find(i), []).append(o)
+    return [g for _root, g in sorted(groups.items()) if len(g) > 1]
+
+
+def same_colour_others(groups, enabled, folder):
+    """The enabled options of folder's colour group other than folder itself (to turn off for "one per colour")."""
+    on = set(enabled)
+    for g in groups:
+        names = [o.folder for o in g]
+        if folder in names:
+            return [f for f in names if f != folder and f in on]
+    return []
+
+
+def _name_series(name):
+    """The name with every run of digits replaced by '#'. None if it has no digits (not a numbered name)."""
+    out = re.sub(r"\d+", "#", name.strip().lower())
+    return out if "#" in out else None
+
+
+def _words(s):
+    return re.findall(r"[a-z0-9]+", s.lower())
+
+
+def folder_extras(options):
+    """What each option's folder name says beyond its display name, to show next to the name. {folder: text}
+
+    Some authors keep the display name short (e.g. '-1- Helm-01') and describe the option only in the folder
+    name ('Ver.R Numinous F-F -1- Helm-01-hood'). The part shared by all option folders is dropped first.
+    If every word of the rest other than plain numbers is already in the display name, nothing is kept; if the
+    rest starts with the display name, only what follows is kept ('hood'); otherwise the whole rest is kept.
+    """
+    opts = [o for o in options if o.kind == "option"]
+    folders = [o.folder for o in opts]
+    pre = os.path.commonprefix(folders) if len(folders) > 1 else ""
+    cut = max(pre.rfind(" "), pre.rfind("_"))
+    pre = pre[:cut + 1] if cut >= 0 else ""
+    out = {}
+    for o in opts:
+        rest = o.folder[len(pre):].strip()
+        name_words = _words(o.name)
+        rest_words = _words(rest)
+        if not rest_words:
+            continue
+        joined = " ".join(name_words)
+        if all(w in joined for w in rest_words if not w.isdigit()):
+            continue    # nothing new but numbers (e.g. 'Physics-body-01-heavy' for 'Physics-body-heavy')
+        if rest_words[:len(name_words)] == name_words:
+            # skip the characters that spell the display name, keep what follows
+            need = sum(len(w) for w in name_words)
+            pos = 0
+            while need > 0 and pos < len(rest):
+                if rest[pos].isalnum():
+                    need -= 1
+                pos += 1
+            rest = rest[pos:].strip(" -_.")
+        if rest:
+            out[o.folder] = rest
+    return out
+
+
+# ---------------------------------------------------------------- installed mods
+
+def options_root(mod_path):
+    return os.path.join(mod_path, OPTIONS_DIR)
+
+
+def is_managed(mod_path):
+    return os.path.isdir(options_root(mod_path))
+
+
+def has_fomod(paths):
+    """Whether the archive carries a FOMOD installer (fomod/ModuleConfig.xml). MO2's FOMOD installer reads its
+    descriptions, images and choice rules, so such archives are left to it, even when they also hold modinfo.ini."""
+    return any(p.replace("\\", "/").lower().endswith("fomod/moduleconfig.xml") for p in paths)
+
+
+def scan_installed(mod_path):
+    """Options of an installed mod, sorted by name. Empty list if the mod is not managed."""
+    root = options_root(mod_path)
+    if not os.path.isdir(root):
+        return []
+    options = []
+    table = option_names(mod_path)
+    for folder in os.listdir(root):
+        base = os.path.join(root, folder)
+        if not os.path.isdir(base) or folder.lower() == EXTRAS_DIR:
+            continue
+        rel = []
+        for dp, _dn, fn in os.walk(base):
+            for f in fn:
+                rel.append(os.path.relpath(os.path.join(dp, f), base))
+        has_info, files, images = split_option_files(rel)
+        info = {}
+        if has_info:
+            try:
+                with open(os.path.join(base, "modinfo.ini"), "rb") as f:
+                    info = parse_modinfo(f.read())
+            except OSError:
+                pass
+        o = Option(table.get(folder, folder), info, files, images)
+        o.dir = folder
+        if o.image_name:
+            o.image = os.path.join(base, o.image_name)
+        o.pak_paths = {p: os.path.join(base, p) for p in o.paks}
+        options.append(o)
+    return sort_options(options)
+
+
+def installed_options(mod_path):
+    """Options to compare with an archive when looking for the same mod: those of a managed mod, or one option read
+    from the modinfo.ini at the top of the mod folder (a Fluffy layout mod installed by another installer or by MO2
+    itself, so an update after switching to Fluffylike still finds it). Empty list if neither."""
+    if is_managed(mod_path):
+        return scan_installed(mod_path)
+    try:
+        with open(os.path.join(mod_path, "modinfo.ini"), "rb") as f:
+            info = parse_modinfo(f.read())
+        names = [n for n in os.listdir(mod_path) if n.lower() != "meta.ini"]
+    except OSError:
+        return []
+    _has, files, images = split_option_files(names)
+    o = Option(info.get("name", "").strip() or os.path.basename(mod_path), info, files, images)
+    return [o] if o.kind == "option" else []
+
+
+def installed_identity(mod_path):
+    """option_identity(installed_options(mod_path)), read without walking every file: for each option folder only
+    its modinfo.ini and the names at its top (a subfolder counts as content). Finding the same mod at install time
+    reads every installed mod, and walking all their files took seconds (5.6 s for 56 mods, 8473 files)."""
+    if not is_managed(mod_path):
+        return option_identity(installed_options(mod_path))
+    root = options_root(mod_path)
+    table = option_names(mod_path)
+    options = []
+    try:
+        folders = os.listdir(root)
+    except OSError:
+        return set(), []
+    for folder in folders:
+        base = os.path.join(root, folder)
+        if folder.lower() == EXTRAS_DIR or not os.path.isdir(base):
+            continue
+        try:
+            top = os.listdir(base)
+        except OSError:
+            continue
+        has_info, files, images = split_option_files(top)
+        info = {}
+        if has_info:
+            try:
+                with open(os.path.join(base, "modinfo.ini"), "rb") as f:
+                    info = parse_modinfo(f.read())
+            except OSError:
+                pass
+        options.append(Option(table.get(folder, folder), info, files, images))
+    return option_identity(options)
+
+
+def state_path(mod_path, create=False, tag=None):
+    """Path of this mod's state file. None if there is none (with create, a new name is made).
+
+    Each mod gets its own name, `_state_<random>.json`. If every mod used the same `_state.json`,
+    MO2 would see files with the same path and mark the mods as conflicting.
+    """
+    root = options_root(mod_path)
+    try:
+        names = [n for n in os.listdir(root)
+                 if n.lower().startswith("_state") and n.lower().endswith(".json")
+                 and os.path.isfile(os.path.join(root, n))]
+    except OSError:
+        return None
+    if names:
+        return os.path.join(root, sorted(names)[0])
+    return os.path.join(root, "_state_%s.json" % (tag or new_state_tag())) if create else None
+
+
+def new_state_tag(taken=()):
+    """Random tag of a mod: its state file is _state_<tag>.json, its option folders start with tag[:6].
+    taken: first 6 characters of the tags other mods use (used_tags), never given again."""
+    while True:
+        tag = uuid.uuid4().hex[:12]
+        if tag[:6] not in taken:
+            return tag
+
+
+def used_tags(mods_dir):
+    """First 6 characters of the tags of the mods in the mods folder (from their state file names)."""
+    out = set()
+    try:
+        mods = os.listdir(mods_dir)
+    except OSError:
+        return out
+    for m in mods:
+        try:
+            names = os.listdir(os.path.join(mods_dir, m, OPTIONS_DIR))
+        except OSError:
+            continue
+        for n in names:
+            low = n.lower()
+            if low.startswith("_state_") and low.endswith(".json") and len(low) >= len("_state_") + 6 + 5:
+                out.add(low[len("_state_"):len("_state_") + 6])
+    return out
+
+
+def storage_names(folders, tag):
+    """{option folder name: short folder name inside mo2_options}: tag[:6]-number, numbered in option order.
+
+    The option folder names of the archive, with mo2_options and the game path after them, often make paths longer
+    than Windows handles. The tag keeps two mods from having the same storage path (MO2 marks those as conflicts).
+    The option names are kept in the state file ("dirs") and used everywhere else.
+    """
+    ordered = sorted(folders, key=natural_key)
+    width = max(2, len(str(len(ordered))))
+    return {f: "%s-%0*d" % (tag[:6], width, i + 1) for i, f in enumerate(ordered)}
+
+
+def option_names(mod_path):
+    """{folder inside mo2_options: option name} from the state file. Empty for the old layout (the folders are the
+    option names) and for a broken table: only plain folder names that are not the extras folder are used."""
+    table = load_state(mod_path).get("dirs")
+    if not isinstance(table, dict):
+        return {}
+    out = {}
+    for k, v in table.items():
+        if isinstance(k, str) and isinstance(v, str) and v and k and k.lower() != EXTRAS_DIR \
+                and k == os.path.basename(k) and k not in (".", ".."):
+            out[k] = v
+    return out
+
+
+def load_state(mod_path):
+    st = None
+    path = state_path(mod_path)
+    if path is not None:
+        try:
+            with open(path, encoding="utf-8") as f:
+                st = json.load(f)
+        except (OSError, ValueError):
+            st = None
+    if not isinstance(st, dict):
+        st = {}
+    for k in ("enabled", "applied"):         # a hand-edited file may hold anything: only lists of names are used
+        v = st.get(k)
+        st[k] = [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+    return st
+
+
+def save_state(mod_path, state, tag=None):
+    """Write the state file. tag names a new one (_state_<tag>.json); an existing one keeps its name."""
+    path = state_path(mod_path, create=True, tag=tag)
+    if path is None:
+        raise OSError("options folder missing: %s" % options_root(mod_path))
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def enabled_options(mod_path, options):
+    """Of options (scan_installed of the mod), those that are enabled, sorted by name."""
+    on = set(load_state(mod_path)["enabled"])
+    return [o for o in options if o.kind == "option" and o.folder in on]
+
+
+def _prune_empty_dirs(mod_path, rel_dirs):
+    protect = os.path.normcase(options_root(mod_path))
+    for d in sorted(rel_dirs, key=lambda x: -x.count("/")):
+        while d:
+            full = os.path.join(mod_path, d)
+            if os.path.normcase(full).startswith(protect):
+                break
+            try:
+                os.rmdir(full)
+            except OSError:
+                break
+            d = d.rpartition("/")[0]
+
+
+def inside_mod(mod_path, rel):
+    """Full path of a state-file entry, or None when it points outside the mod folder or into mo2_options
+    (a broken or foreign state file must never make us remove other files)."""
+    rel = str(rel).replace("\\", "/")
+    if not rel or rel.split("/")[0].lower() == OPTIONS_DIR:
+        return None
+    base = os.path.abspath(mod_path)
+    full = os.path.abspath(os.path.join(base, rel))
+    try:
+        if os.path.normcase(os.path.commonpath([base, full])) != os.path.normcase(base) or full == base:
+            return None
+    except ValueError:              # another drive
+        return None
+    return full
+
+
+def locked_files(mod_path):
+    """Deployed option files that something (the running game) holds open, so they could not be removed."""
+    out = []
+    for rel in load_state(mod_path)["applied"]:
+        full = inside_mod(mod_path, rel)
+        if full is None or not os.path.isfile(full):
+            continue
+        try:
+            with open(full, "r+b"):
+                pass
+        except PermissionError:
+            out.append(rel)
+        except OSError:
+            pass
+    return out
+
+
+def apply_options(mod_path, enabled):
+    """Merge the loose files of the enabled options, in list order (sort_options), into the top of the mod folder.
+
+    Files deployed earlier are removed first. Files are created as hard links so no extra space is used,
+    with copying as the fallback. Paks are left alone (they are mapped into pak_mods when the game starts).
+    Returns {'files': deployed count, 'overridden': count hidden by a later option, 'copied': copied count,
+             'skipped': files left alone because they were already there}
+
+    A file already in the mod folder that this plugin did not deploy (the user's own file, or the meta.ini MO2
+    keeps at the top) is never overwritten: removing the option later would delete it for good. The meta.ini at
+    the top of an option is never deployed at all.
+
+    The state always lists every file that is really there: an old file that could not be removed stays in it, and
+    if deploying stops on an error, the files deployed so far are saved before the error goes on (otherwise they
+    would stay in the game for good, since only listed files are ever removed).
+    """
+    options = scan_installed(mod_path)
+    known = set(o.folder for o in options if o.kind == "option")
+    enabled = [f for f in enabled if f in known]
+    state = load_state(mod_path)
+    ours = set(r.lower() for r in state["applied"])
+
+    old_dirs = set()
+    kept = []             # old files that could not be removed
+    for rel in state["applied"]:
+        full = inside_mod(mod_path, rel)
+        if full is None:            # outside the mod folder: never removed, and dropped from the state
+            continue
+        try:
+            os.remove(full)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            kept.append(rel)
+            continue
+        old_dirs.add(rel.rpartition("/")[0])
+    _prune_empty_dirs(mod_path, old_dirs)
+
+    winners = {}          # lowercase relative path -> (relative path, real source path)
+    overridden = 0
+    on = set(enabled)
+    for o in options:
+        if o.kind != "option" or o.folder not in on:
+            continue
+        base = os.path.join(options_root(mod_path), o.dir)
+        for rel in o.loose:
+            if rel.split("/")[0].lower() == OPTIONS_DIR or rel.lower() == "meta.ini":
+                continue
+            if rel.lower() in winners:
+                overridden += 1
+            winners[rel.lower()] = (rel, os.path.join(base, rel))
+
+    copied = 0
+    applied = []
+    skipped = []
+    plan = []
+    for low, (rel, src) in sorted(winners.items()):
+        if os.path.lexists(os.path.join(mod_path, rel)) and low not in ours:
+            skipped.append(rel)
+        else:
+            plan.append((rel, src))
+
+    def keep_listed(deployed):
+        state["enabled"] = [o.folder for o in options if o.folder in on]
+        done = set(r.lower() for r in deployed)
+        state["applied"] = deployed + [r for r in kept if r.lower() not in done]
+        save_state(mod_path, state)
+
+    # List every file about to be deployed before deploying, so that being killed midway leaves no unlisted file
+    # (a listed file that never got deployed does no harm: removing it later finds nothing)
+    keep_listed([rel for rel, _src in plan])
+    try:
+        for rel, src in plan:
+            dst = os.path.join(mod_path, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.lexists(dst):
+                os.remove(dst)
+            try:
+                os.link(src, dst)
+            except OSError:
+                try:
+                    shutil.copy2(src, dst)
+                except BaseException:
+                    # a copy cut short leaves half a file: remove it, or keep it listed if it cannot be removed
+                    try:
+                        os.remove(dst)
+                    except FileNotFoundError:
+                        pass
+                    except OSError:
+                        applied.append(rel)
+                    raise
+                copied += 1
+            applied.append(rel)
+    finally:
+        keep_listed(applied)
+    return {"files": len(applied), "overridden": overridden, "copied": copied, "skipped": skipped}
+
+
+# ---------------------------------------------------------------- gathering REFramework data
+
+RE_DATA_REL = os.path.join("reframework", "data")
+
+
+def _sig(path):
+    st = os.stat(path)
+    return [st.st_size, st.st_mtime_ns]
+
+
+def sync_re_data(mod_paths, merged):
+    """Gather the reframework\\data files of the active mods into one merged folder (by copying).
+
+    - If several mods have the same path, the later (higher priority) mod wins.
+    - A file in merged that the game changed is left alone. Only unchanged files are refreshed when the mod's
+      copy changes, and removed when the mod is turned off. Files the game created are never touched.
+    - What was put there is written to '<merged>.json' next to merged (inside the data folder the game would see it).
+    Returns {'files', 'copied', 'updated', 'removed', 'kept_changed'}
+    """
+    wanted = {}
+    for mod in mod_paths:
+        base = os.path.join(mod, RE_DATA_REL)
+        if not os.path.isdir(base):
+            continue
+        for root, _dirs, files in os.walk(base):
+            for name in files:
+                full = os.path.join(root, name)
+                rel = os.path.relpath(full, base)
+                wanted[rel.lower()] = (rel, full)
+
+    manifest_path = merged + ".json"
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+        if not isinstance(manifest, dict):
+            manifest = {}
+    except (OSError, ValueError):
+        manifest = {}
+    manifest = {k: v for k, v in manifest.items() if isinstance(v, dict)}   # an entry broken by hand is skipped
+
+    os.makedirs(merged, exist_ok=True)
+    rep = {"files": len(wanted), "copied": 0, "updated": 0, "removed": 0, "kept_changed": 0}
+
+    def untouched(dst, entry):
+        try:
+            return _sig(dst) == entry.get("copy")
+        except OSError:
+            return False
+
+    # files of mods that were turned off: removed unless the game changed them
+    dirs = set()
+    for low in [k for k in manifest if k not in wanted]:
+        entry = manifest.pop(low)
+        dst = os.path.join(merged, entry.get("rel", low))
+        if untouched(dst, entry):
+            try:
+                os.remove(dst)
+                rep["removed"] += 1
+                dirs.add(os.path.dirname(entry.get("rel", low)).replace("\\", "/"))
+            except OSError:
+                pass
+    _prune_empty_dirs(merged, dirs)
+
+    for low, (rel, src) in sorted(wanted.items()):
+        dst = os.path.join(merged, rel)
+        entry = manifest.get(low)
+        try:
+            src_sig = _sig(src)
+            if os.path.lexists(dst):
+                if entry is None:
+                    # not in the list. A copy is made with the mod file's time, so a file the same as the mod's in
+                    # size and time is one put here earlier whose list was lost: take it back on the list
+                    if _sig(dst) == src_sig:
+                        manifest[low] = {"rel": rel, "src": src_sig, "copy": src_sig}
+                    continue                         # otherwise made by the game or the user: leave it
+                if not untouched(dst, entry):
+                    rep["kept_changed"] += 1         # changed by the game: leave it
+                    continue
+                if entry.get("src") == src_sig:
+                    continue                         # nothing changed
+                rep["updated"] += 1
+            else:
+                rep["copied"] += 1
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            # through a temporary name: a copy cut halfway would stay under the real name, taken for a file the
+            # game made, and never be copied again
+            part = dst + ".fluffylike_tmp"
+            try:
+                shutil.copy2(src, part)
+                os.replace(part, dst)
+            except OSError:
+                try:
+                    os.remove(part)
+                except OSError:
+                    pass
+                raise
+            manifest[low] = {"rel": rel, "src": src_sig, "copy": _sig(dst)}
+        except OSError:
+            continue
+
+    tmp = manifest_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, manifest_path)
+    return rep
+
+
+def _move_whole(full, target):
+    """Move one file so that target is either absent or complete."""
+    try:
+        os.rename(full, target)                     # same drive: one step
+        return
+    except OSError as e:
+        if getattr(e, "winerror", None) != 17 and e.errno != errno.EXDEV:     # 17: not the same device
+            raise
+    tmp = target + ".fluffylike_tmp"
+    try:
+        shutil.copy2(full, tmp)
+        os.replace(tmp, target)
+    except OSError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+    os.remove(full)
+
+
+def move_tree_no_overwrite(src, dst):
+    """Move the files of the src folder into dst. A file whose name already exists in dst stays where it is.
+    Folders that become empty are removed.
+
+    A file that cannot be moved (held by the game) is counted in 'failed' and the rest go on. Being killed midway
+    never leaves a cut-short file in dst: across drives a file is copied under a temporary name and renamed when
+    complete, and the source is removed last. A source left next to an identical copy (killed after the rename)
+    is removed on the next run.
+
+    Returns {'moved', 'left', 'failed'}
+    """
+    rep = {"moved": 0, "left": 0, "failed": 0}
+    for root, _dirs, files in os.walk(src, topdown=False):
+        for name in files:
+            full = os.path.join(root, name)
+            target = os.path.join(dst, os.path.relpath(full, src))
+            try:
+                if os.path.lexists(target):
+                    if os.path.isfile(target) and filecmp.cmp(full, target, shallow=False):
+                        os.remove(full)         # finished copy of an interrupted move
+                        rep["moved"] += 1
+                    else:
+                        rep["left"] += 1
+                    continue
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                _move_whole(full, target)
+                rep["moved"] += 1
+            except OSError:
+                rep["failed"] += 1
+        try:
+            os.rmdir(root)                # only removed when empty
+        except OSError:
+            pass
+    return rep
+
+
+# ---------------------------------------------------------------- preview
+
+def _first_image(folder):
+    try:
+        names = sorted(os.listdir(folder), key=natural_key)
+    except OSError:
+        return None
+    for n in names:
+        if n.lower().endswith(IMAGE_EXTS) and os.path.isfile(os.path.join(folder, n)):
+            return os.path.join(folder, n)
+    return None
+
+
+def mod_preview(mod_path):
+    """Information for the preview pane next to the mod list.
+
+    {'image': image path or None, 'title', 'description', 'version', 'author', 'managed',
+     'options': option count, 'enabled': enabled names}
+    """
+    out = {"image": None, "title": "", "description": "", "version": "", "author": "",
+           "managed": False, "options": 0, "enabled": []}
+    if is_managed(mod_path):
+        options = scan_installed(mod_path)
+        real = [o for o in options if o.kind == "option"]
+        on = enabled_options(mod_path, options)
+        out["managed"] = True
+        out["options"] = len(real)
+        out["enabled"] = [o.name for o in on]
+        cover = pick_cover(options)
+        src = cover
+        if cover is None or not cover.is_cover:
+            # without a dedicated cover option, prefer the image of an enabled option
+            src = next((o for o in on if o.image), cover)
+        if src is None and len(real) == 1:
+            src = real[0]
+        if src is not None:
+            out["image"] = src.image
+            out["title"] = src.name
+            out["description"] = src.description
+            out["version"] = src.info.get("version", "").strip()
+            out["author"] = src.info.get("author", "").strip()
+        return out
+    # plain mod: look for a top-level modinfo.ini and image (else in a folder one level down)
+    info = {}
+    try:
+        with open(os.path.join(mod_path, "modinfo.ini"), "rb") as f:
+            info = parse_modinfo(f.read())
+    except OSError:
+        pass
+    shot = info.get("screenshot", "").strip()
+    if shot and os.path.isfile(os.path.join(mod_path, shot)):
+        out["image"] = os.path.join(mod_path, shot)
+    else:
+        out["image"] = _first_image(mod_path)
+        if out["image"] is None:
+            try:
+                subs = sorted(os.listdir(mod_path), key=natural_key)
+            except OSError:
+                subs = []
+            for n in subs:
+                if n.lower() in ("natives", "reframework", OPTIONS_DIR):
+                    continue
+                sub = os.path.join(mod_path, n)
+                if os.path.isdir(sub):
+                    out["image"] = _first_image(sub)
+                    if out["image"]:
+                        break
+    out["title"] = info.get("name", "").strip()
+    out["description"] = info.get("description", "").replace("\\n", "\n").strip()
+    out["version"] = info.get("version", "").strip()
+    out["author"] = info.get("author", "").strip()
+    return out
+
+
+# ---------------------------------------------------------------- same mod lookup
+
+def option_identity(options):
+    """Clues for telling whether two option lists belong to the same mod:
+    (bundle names, [(folder name, display name) per option]). All lowercase."""
+    bundles = set()
+    keys = []
+    for o in options:
+        b = (o.info.get("nameasbundle") or "").strip().lower()
+        if b:
+            bundles.add(b)
+        if o.kind == "option":
+            keys.append((o.folder.strip().lower(), (o.name or "").strip().lower()))
+    return bundles, keys
+
+
+def match_installed(new_names, new_bundles, new_keys, installed, new_nexus=0):
+    """Pick the installed mod to treat as the same mod as the archive being installed. None if there is none.
+
+    new_names: guessed mod names. new_nexus: Nexus id (0 if none).
+    installed: [(mod name, bundle names, option clues, Nexus id)] (bundle names and option clues as option_identity gives).
+    Name, Nexus id, bundle name and overlapping option names are weighed together. To be a candidate, the name must
+    be the same, or more than half of the options must overlap, or the Nexus id must be the same with at least
+    some (1/4) of the options overlapping. A matching bundle name or Nexus id alone is not enough, since it may be
+    another mod by the same author or on the same page. When both sides have bundle names and none of them match,
+    only the same name counts: one author's mods often share option names (e.g. '-2- Body-01').
+    The highest score wins; with a tie for first, nothing is picked rather than the wrong one.
+    """
+    names = set(n.strip().lower() for n in new_names if n and n.strip())
+    scored = []
+    for mod_name, bundles, keys, nexus in installed:
+        same_name = mod_name.strip().lower() in names
+        same_bundle = bool(new_bundles & bundles)
+        same_nexus = bool(new_nexus and new_nexus > 0 and nexus == new_nexus)
+        if new_bundles and bundles and not same_bundle and not same_name:
+            continue
+        old = set()
+        for folder, disp in keys:
+            old.add(folder)
+            if disp:
+                old.add(disp)
+        hit = sum(1 for folder, disp in new_keys if folder in old or (disp and disp in old))
+        small = min(len(new_keys), len(keys))
+        ratio = float(hit) / small if small else 0.0
+        if not (same_name or ratio >= 0.5 or (same_nexus and ratio >= 0.25)):
+            continue
+        scored.append((3 * same_name + 3 * same_nexus + 2 * same_bundle + 4 * ratio, mod_name))
+    if not scored:
+        return None
+    scored.sort(key=lambda t: -t[0])
+    if len(scored) > 1 and scored[0][0] == scored[1][0]:
+        return None
+    return scored[0][1]
+
+
+def match_enabled(previous, options):
+    """Folder names of options that were enabled before. previous holds old folder names and/or display names.
+    The folder name decides; the display name only finds an option whose folder was renamed in a new version, and
+    only when no other option shows that name (two options named alike would both be turned on)."""
+    keep = set(previous or [])
+    real = [o for o in options if o.kind == "option"]
+    count = {}
+    for o in real:
+        count[o.name] = count.get(o.name, 0) + 1
+    return [o.folder for o in real if o.folder in keep or (o.name in keep and count[o.name] == 1)]
+
+
+_ARCHIVE_EXT = re.compile(r"\.(zip|7z|rar)$", re.I)
+
+
+def nexus_file_name(archive_file, nexus_id):
+    """The Nexus file name at the front of a Nexus download's file name, '' if it does not look like one.
+
+    MO2 saves Nexus downloads as '<file name> <Nexus id> <version> <date>T<time>Z <random>.<ext>' (the version may
+    be missing), e.g. 'Ver.R Basic Textures (must install) 105 1.15 2026-08-04T11-01Z xYHmifPsk.zip'. The last
+    '<Nexus id>' followed by the date is taken, so a number inside the file name does not cut it short.
+    A file saved under the name Nexus itself gives, '<file name>-<Nexus id>-<version parts>-<unix time>'
+    (e.g. 'End slowmo-864-1-4-1773561036.zip'), is read too.
+    """
+    try:
+        nexus_id = int(nexus_id)
+    except (TypeError, ValueError):
+        return ""
+    if not archive_file or nexus_id <= 0:
+        return ""
+    stem = _ARCHIVE_EXT.sub("", archive_file.strip())
+    m = re.match(r"^(.*\S)\s+%d(?:\s+\S+)?\s+\d{4}-\d\d-\d\dT\d\d-\d\dZ(?:\s+\S+)?$" % nexus_id, stem) \
+        or re.match(r"^(.*\S)-%d(?:-[^-\s]+)*-\d{9,11}$" % nexus_id, stem)
+    return m.group(1).strip() if m else ""
+
+
+# ---------------------------------------------------------------- adding an archive's options to an installed mod
+
+_TRAIL_VERSION = re.compile(r"[\s_\-]*(?:\(\s*v?\d+(?:[._\-]\d+)*\s*\)|v?\d+(?:[._\-]\d+)*)$", re.I)
+
+
+def archive_source(nexus_name, archive_file):
+    """Name of the file options are added from: the Nexus file name, else the archive file name without its
+    extension and the versions and dates at its end. It stays the same across versions (compared lowercase)."""
+    if nexus_name and nexus_name.strip():
+        return nexus_name.strip()
+    stem = _ARCHIVE_EXT.sub("", os.path.basename(archive_file or "").strip()).strip()
+    out = stem
+    while True:
+        cut = _TRAIL_VERSION.sub("", out).strip()
+        if cut == out or not cut:
+            break
+        out = cut
+    return out or stem
+
+
+def mod_sources(mod_path):
+    """Lowercase names of the files whose options were added to this mod."""
+    table = load_state(mod_path).get("sources")
+    if not isinstance(table, dict):
+        return set()
+    return set(v.strip().lower() for v in table.values() if isinstance(v, str) and v.strip())
+
+
+def option_sources(mod_path):
+    """{option name: name of the file it was added from} for the options added from another archive."""
+    table = load_state(mod_path).get("sources")
+    if not isinstance(table, dict):
+        return {}
+    return dict((k, v.strip()) for k, v in table.items()
+                if isinstance(k, str) and k and isinstance(v, str) and v.strip())
+
+
+def added_sources(mod_path):
+    """[(file name, number of options added from it)], most options first, then by name."""
+    counts = {}
+    for v in option_sources(mod_path).values():
+        counts[v] = counts.get(v, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
+
+
+def mod_bundles(mod_path):
+    """Lowercase bundle names (nameasbundle) in the modinfo.ini of a managed mod's options. Reads only those files."""
+    out = set()
+    root = options_root(mod_path)
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return out
+    for n in names:
+        try:
+            with open(os.path.join(root, n, "modinfo.ini"), "rb") as f:
+                b = parse_modinfo(f.read()).get("nameasbundle", "").strip().lower()
+        except OSError:
+            continue
+        if b:
+            out.add(b)
+    return out
+
+
+def add_target(new_bundles, source, installed):
+    """The installed mod to suggest adding this archive's options to. None if there is none.
+
+    installed: [(mod name, bundle names, source names)] of the managed mods (lowercase sets).
+    A mod the same file was added to before comes first; else the only mod with the same bundle name
+    (the add-on file of a Nexus page usually carries the main mod's bundle name). Two such mods: none."""
+    key = (source or "").strip().lower()
+    hits = [m for m, _b, srcs in installed if key and key in srcs]
+    if len(hits) == 1:
+        return hits[0]
+    if hits:
+        return None
+    hits = [m for m, bundles, _s in installed if new_bundles & bundles]
+    return hits[0] if len(hits) == 1 else None
+
+
+def add_guess(archive_name, mod_names):
+    """The installed mod to show first when adding to an installed mod was not suggested: the one whose name is in
+    the archive's name as whole words (add-on files usually start with the main mod's name). The longest such name;
+    None if there is none or two of the same length."""
+    text = (archive_name or "").lower()
+    hits = []
+    for name in mod_names:
+        key = name.strip().lower()
+        if key and re.search(r"(?<![0-9a-z])" + re.escape(key) + r"(?![0-9a-z])", text):
+            hits.append(name)
+    if not hits:
+        return None
+    longest = max(len(n.strip()) for n in hits)
+    best = [n for n in hits if len(n.strip()) == longest]
+    return best[0] if len(best) == 1 else None
+
+
+def _state_tag(mod_path):
+    path = state_path(mod_path)
+    if path is None:
+        return None
+    n = os.path.basename(path)[len("_state_"):-len(".json")]
+    return n if len(n) >= 6 else None
+
+
+def options_to_add(options):
+    """Of an archive's options, those to add to an installed mod: all but its cover (the mod has its own)."""
+    return [o for o in options if not o.is_cover]
+
+
+def locked_added(mod_path, source):
+    """Storage folders of the options added before from source that could not be removed now because something
+    (the running game) holds a file in them. Each folder is renamed and renamed back to find out: opening a file
+    does not tell, since a file opened only for reading still opens."""
+    key = (source or "").strip().lower()
+    sources = option_sources(mod_path)
+    root = options_root(mod_path)
+    out = []
+    for o in scan_installed(mod_path):
+        s = sources.get(o.folder)
+        if not key or not isinstance(s, str) or s.strip().lower() != key:
+            continue
+        base = os.path.join(root, o.dir)
+        probe = base + ".flk_check"
+        try:
+            os.rename(base, probe)
+        except OSError:
+            out.append(o.dir)
+            continue
+        os.rename(probe, base)
+    return out
+
+
+def add_options(mod_path, new_options, source, chosen):
+    """Put the options of another archive into an installed (managed) mod. Returns the option names to enable.
+
+    new_options: [(option folder name, {relative path: real file to copy})]. source: archive_source of the archive.
+    chosen: option folder names (as in the archive) to turn on.
+    Options added earlier from the same source are replaced by these; every other option stays. A name already
+    used by another option gets ' (<source>)' after it. The new options get storage folders after the highest
+    number in use; they are copied first and the replaced folders deleted after, so a failed copy leaves the mod
+    as it was. The state records the source of each added option ("sources"). Enabled options stay enabled,
+    except the replaced ones (choose them again through chosen)."""
+    root = options_root(mod_path)
+    state = load_state(mod_path)
+    tag = _state_tag(mod_path)
+    if tag is None:
+        tag = new_state_tag()
+    dirs = option_names(mod_path)
+    sources = state.get("sources") if isinstance(state.get("sources"), dict) else {}
+    key = source.strip().lower()
+    replaced = set(f for f, s in sources.items() if isinstance(s, str) and s.strip().lower() == key)
+    existing = []
+    for o in scan_installed(mod_path):
+        existing.append((o.folder, o.dir))
+    keep_names = set(f.lower() for f, _d in existing if f not in replaced)
+    old_dirs = [d for f, d in existing if f in replaced]
+
+    prefix = tag[:6] + "-"
+    top = 0
+    for n in os.listdir(root):
+        if n.lower().startswith(prefix) and n[len(prefix):].isdigit():
+            top = max(top, int(n[len(prefix):]))
+    width = max(2, len(str(top + len(new_options))))
+
+    plan = []           # (final name, storage folder, files)
+    taken = set(keep_names)
+    for i, (folder, files) in enumerate(new_options):
+        final = folder
+        if final.lower() in taken:
+            final = "%s (%s)" % (folder, source.strip())
+            n = 2
+            while final.lower() in taken:
+                final = "%s (%s) %d" % (folder, source.strip(), n)
+                n += 1
+        taken.add(final.lower())
+        plan.append((final, "%s%0*d" % (prefix, width, top + i + 1), files, folder))
+
+    made = []
+    try:
+        for _final, d, files, _f in plan:
+            base = os.path.join(root, d)
+            made.append(base)
+            for rel, real in files.items():
+                target = os.path.join(base, rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                shutil.copyfile(real, target)
+    except Exception:
+        for base in made:
+            shutil.rmtree(base, ignore_errors=True)
+        raise
+
+    for d in old_dirs:
+        shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+    table = dict((d, f) for d, f in dirs.items() if f not in replaced)
+    new_sources = dict((f, s) for f, s in sources.items() if f not in replaced and isinstance(s, str))
+    for final, d, _files, _f in plan:
+        table[d] = final
+        new_sources[final] = source.strip()
+    state["dirs"] = table
+    state["sources"] = new_sources
+    by_archive = dict((f, final) for final, _d, _files, f in plan)
+    on = [f for f in state["enabled"] if f not in replaced] + [by_archive[c] for c in chosen if c in by_archive]
+    state["enabled"] = sorted(set(on), key=natural_key)
+    save_state(mod_path, state, tag=tag)
+    return state["enabled"]
+
+
+def stash_added(mod_path, dest):
+    """Copy the options added from other archives (option_sources) out of the mod into dest, before the mod is
+    replaced (MO2 removes the whole folder). Returns [(source, [(option name, {relative path: copied file})],
+    names of those options that were enabled)], in the order of added_sources; [] if nothing was added."""
+    sources = option_sources(mod_path)
+    if not sources:
+        return []
+    root = options_root(mod_path)
+    enabled = set(load_state(mod_path)["enabled"])
+    by_source = {}
+    for i, o in enumerate(o for o in scan_installed(mod_path) if o.folder in sources):
+        base = os.path.join(root, o.dir)
+        files = {}
+        for cur, _dirs, names in os.walk(base):
+            for n in names:
+                real = os.path.join(cur, n)
+                rel = os.path.relpath(real, base).replace(os.sep, "/")
+                target = os.path.join(dest, "%03d" % i, rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                shutil.copyfile(real, target)
+                files[rel] = target
+        by_source.setdefault(sources[o.folder], []).append((o.folder, files))
+    out = []
+    for source, _count in added_sources(mod_path):
+        options = by_source.get(source, [])
+        if options:
+            out.append((source, options, [n for n, _f in options if n in enabled]))
+    return out
+
+
+def restore_added(mod_path, stash):
+    """Put the options from stash_added back into the (newly installed) mod with add_options. Returns the names of
+    the restored options that were enabled before (under their final names), to enable with the rest."""
+    on = []
+    for source, options, chosen in stash:
+        before = set(load_state(mod_path)["enabled"])
+        after = add_options(mod_path, options, source, chosen)
+        on.extend(n for n in after if n not in before)
+    return on
+
+
+# ---------------------------------------------------------------- pak mapping
+
+_PATCH_NAME = re.compile(r"^re_chunk_000.*\.patch_\d+\.pak$", re.I)
+_PATCH_NUMBER = re.compile(r"\.patch_(\d+)\.pak$", re.I)
+PAK_FLAG_LOCKED = 0x8       # 'TOC locked' flag in the pak header. On for the game's official paks, off for mod paks
+
+
+def is_numbered_pak_name(name):
+    """Whether this is a name the game used to read directly (re_chunk_000...patch_NNN.pak).
+
+    REFramework from 2026-09 on no longer loads such names from the game folder; it only adds the paks in pak_mods.
+    """
+    return bool(_PATCH_NAME.match(name))
+
+
+def is_mod_pak(path):
+    """True only when the pak header shows an unlocked (mod-made) pak. False if unreadable or of an unknown form."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(8)
+    except OSError:
+        return False
+    if len(head) < 8 or head[:4] != b"KPKA":
+        return False
+    return not (int.from_bytes(head[6:8], "little") & PAK_FLAG_LOCKED)
+
+
+def plain_pak_name(name, taken):
+    """A plain name that keeps only the number of a numbered name (pak_017.pak), not clashing with taken
+    (set of lowercase names)."""
+    m = _PATCH_NUMBER.search(name)
+    base = "pak_%s" % (m.group(1) if m else "x")
+    new, n = base + ".pak", 2
+    while new.lower() in taken:
+        new = "%s_%d.pak" % (base, n)
+        n += 1
+    return new
+
+
+MAX_PATH_CHARS = 259      # longest path Windows handles unless long paths were turned on (260 with the ending zero)
+
+
+def longest_path(mods_dir, mod_name, rels):
+    """(length, path) of the longest real path the files would get in the mod folder. rels use / or \\."""
+    best = (0, "")
+    for r in rels:
+        p = os.path.join(mods_dir, mod_name, r.replace("/", "\\"))
+        if len(p) > best[0]:
+            best = (len(p), p)
+    return best
+
+
+def longest_option_path(mod_path, options):
+    """(length, path) of the longest real path an option file has in the installed mod: where it is kept (under
+    mo2_options) and where it is deployed. The mod may have been renamed in MO2 to a longer name since installation."""
+    best = (0, "")
+    root = options_root(mod_path)
+    for o in options:
+        if o.kind != "option":
+            continue
+        for rel in o.paks + o.loose:
+            for p in (os.path.join(root, o.dir, rel), os.path.join(mod_path, rel)):
+                p = p.replace("/", "\\")
+                if len(p) > best[0]:
+                    best = (len(p), p)
+    return best
+
+
+def _has_content(base, names):
+    """Whether an option folder (its top-level names) holds files to install, as Option.kind == 'option':
+    anything other than modinfo.ini and top-level images."""
+    for n in names:
+        low = n.lower()
+        if os.path.isdir(os.path.join(base, n)) or (low != "modinfo.ini" and not low.endswith(IMAGE_EXTS)):
+            return True
+    return False
+
+
+def _pak_dirs(mod_path):
+    """Folders whose top-level paks are the mod's paks: [(folder, prefix shown before the name)].
+    The mod folder itself, or for a managed mod every option folder (enabled or not). A folder without paks
+    adds nothing, so the option folders are only listed, not read."""
+    if not is_managed(mod_path):
+        return [(mod_path, "")]
+    root = options_root(mod_path)
+    try:
+        names = sorted(os.listdir(root), key=natural_key)
+    except OSError:
+        return []
+    table = option_names(mod_path)
+    return [(os.path.join(root, f), table.get(f, f) + "\\") for f in names
+            if f.lower() != EXTRAS_DIR and os.path.isdir(os.path.join(root, f))]
+
+
+def _numbered_mod_pak(folder, name):
+    """Whether the file of that name in the folder is a mod pak under a numbered name (re_chunk_000...patch_NNN.pak)."""
+    full = os.path.join(folder, name)
+    return is_numbered_pak_name(name) and os.path.isfile(full) and is_mod_pak(full)
+
+
+def numbered_paks(mod_path):
+    """Numbered mod paks of the mod (re_chunk_000...patch_NNN.pak), by name. For a managed mod they are shown
+    as 'option folder\\name'."""
+    out = []
+    for folder, prefix in _pak_dirs(mod_path):
+        try:
+            names = sorted(os.listdir(folder), key=natural_key)
+        except OSError:
+            continue
+        out += [prefix + n for n in names if _numbered_mod_pak(folder, n)]
+    return out
+
+
+def game_folder_mod_paks(game_dir):
+    """Mod paks put straight into the game folder under numbered names (re_chunk_000...patch_NNN.pak), by name.
+
+    The game's own paks have the same kind of names; they are told apart by the locked flag in the pak header.
+    The latest REFramework does not load such mod paks, and MO2 cannot turn them on or off.
+    """
+    try:
+        names = sorted(os.listdir(game_dir), key=natural_key)
+    except OSError:
+        return []
+    return [n for n in names if _numbered_mod_pak(game_dir, n)]
+
+
+def strip_numbered_paks(mod_path):
+    """Rename the numbered mod paks (top of the mod folder, or of each option folder) to plain names.
+    Returns [(old name, new name)]"""
+    done = []
+    for folder, prefix in _pak_dirs(mod_path):
+        try:
+            names = sorted(os.listdir(folder), key=natural_key)
+        except OSError:
+            continue
+        taken = set(n.lower() for n in names)
+        for old in names:
+            full = os.path.join(folder, old)
+            if not _numbered_mod_pak(folder, old):
+                continue
+            new = plain_pak_name(old, taken)
+            os.rename(full, os.path.join(folder, new))
+            taken.add(new.lower())
+            done.append((prefix + old, prefix + new))
+    return done
+
+
+def mod_paks(mod_path):
+    """Paks of one mod to send to pak_mods: [(real path, option order, original name)].
+
+    A managed mod gives the paks of its enabled options; any other mod gives its top-level paks.
+    Names the game reads directly (re_chunk_000...patch_NNN.pak) are skipped, at the top of a plain mod and in
+    options alike (they are renamed at install or by the warning's fix).
+    """
+    out = []
+    if is_managed(mod_path):
+        # Only the enabled option folders, and only their top level, are read: this runs for every mod each time
+        # the warnings are worked out. Same result as enabled_options() and Option.paks, without reading every
+        # file and modinfo.ini of every option.
+        root = options_root(mod_path)
+        on = set(load_state(mod_path)["enabled"])
+        table = option_names(mod_path)
+        try:
+            folders = [f for f in os.listdir(root) if table.get(f, f) in on and os.path.isdir(os.path.join(root, f))]
+        except OSError:
+            folders = []
+        folders.sort(key=lambda f: option_order_key(table.get(f, f), _read_modinfo(os.path.join(root, f))))
+        k = 0
+        for folder in folders:
+            base = os.path.join(root, folder)
+            try:
+                names = os.listdir(base)
+            except OSError:
+                continue
+            if not _has_content(base, names):
+                continue                    # image or divider only: not an option that can be on
+            k += 1
+            for p in sorted((n for n in names if n.lower().endswith(".pak") and not is_numbered_pak_name(n)
+                             and os.path.isfile(os.path.join(base, n))), key=natural_key):
+                out.append((os.path.join(base, p), k, p))
+    else:
+        try:
+            names = sorted(os.listdir(mod_path), key=natural_key)
+        except OSError:
+            names = []
+        for n in names:
+            if n.lower().endswith(".pak") and not is_numbered_pak_name(n) \
+                    and os.path.isfile(os.path.join(mod_path, n)):
+                out.append((os.path.join(mod_path, n), 0, n))
+    return out
+
+
+def pak_target_name(mod_index, opt_index, pak_index, name):
+    """Name shown inside pak_mods: mod, option (000 for a mod without options) and pak within the option, in fixed
+    widths. REFramework reads that folder unsorted, in the order Windows lists it (as text), so the numbers must
+    sort as text. The extension must be lowercase to be read."""
+    stem = name[:-4] if name.lower().endswith(".pak") else name
+    return "%03d_%03d_%02d_%s.pak" % (mod_index, opt_index, pak_index, stem)
+
+
+def plan_pak_mappings(mod_paths, failed=None):
+    """Active mod folders ordered from lowest priority -> [(real path, name inside pak_mods)].
+
+    A later (higher priority) mod gets a later name, so it is read later and wins.
+    If reading one mod fails, only that mod is left out (so one mod does not drop them all).
+    If a failed list is given, the left-out mods are added to it as (folder, error text).
+    """
+    out = []
+    idx = 0
+    for mp in mod_paths:
+        try:
+            paks = mod_paks(mp)
+        except Exception as e:
+            if failed is not None:
+                failed.append((mp, "%s: %s" % (type(e).__name__, e)))
+            continue
+        if not paks:
+            continue
+        idx += 1
+        within = {}
+        for src, k, name in paks:
+            within[k] = within.get(k, 0) + 1
+            out.append((src, pak_target_name(idx, k, within[k], name)))
+    return out
+
+
+# ---------------------------------------------------------------- REFramework forced load
+# MO2 starts REFramework (dinput8.dll in a mod) only when the game's executable has a "force load library" entry in
+# the profile's settings.ini. MO2 reads that file when it opens the profile and keeps it in memory: an entry written
+# while the profile is open is not used until MO2 opens the profile again (tested 2026-12-17: neither a refresh nor
+# running the game picked it up; MO2 re-read it only after the game exited).
+REF_DLL = "dinput8.dll"
+
+
+def qt_ini_key(s):
+    """Escape one part of a key the way QSettings writes it in an ini file."""
+    out = []
+    for ch in s:
+        if ch == "/":
+            out.append("\\")
+        elif ch.isascii() and (ch.isalnum() or ch in "_-."):
+            out.append(ch)
+        elif ord(ch) <= 0xFF:
+            out.append("%%%02X" % ord(ch))
+        else:
+            out.append("%%U%04X" % ord(ch))
+    return "".join(out)
+
+
+def qt_ini_value(raw):
+    """Read a QSettings ini value as a string (quotes, backslash escapes and @ByteArray(...) undone)."""
+    s = raw.strip()
+    if len(s) >= 2 and s[0] == '"' and s[-1] == '"':
+        s = s[1:-1]
+    buf = bytearray()
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c == "\\" and i + 1 < len(s):
+            n = s[i + 1]
+            if n == "x":
+                j = i + 2
+                while j < len(s) and s[j] in "0123456789abcdefABCDEF":
+                    j += 1
+                buf.extend(bytes([int(s[i + 2:j], 16) & 0xFF])) if j > i + 2 else None
+                i = j
+                continue
+            buf.extend({"n": b"\n", "t": b"\t", "r": b"\r", "0": b"\0"}.get(n, n.encode("utf-8")))
+            i += 2
+            continue
+        buf.extend(c.encode("utf-8"))
+        i += 1
+    s = buf.decode("utf-8", "replace")
+    if s.startswith("@ByteArray(") and s.endswith(")"):
+        s = s[len("@ByteArray("):-1]
+    return s
+
+
+def read_ini_sections(text):
+    """{lowercase section: {key: raw value}} of an ini text (keys kept as written)."""
+    out = {}
+    cur = None
+    for line in text.splitlines():
+        t = line.strip()
+        if t.startswith("[") and t.endswith("]"):
+            cur = out.setdefault(t[1:-1].lower(), {})
+        elif cur is not None and "=" in t and not t.startswith(";"):
+            k, _sep, v = t.partition("=")
+            cur[k.strip()] = v
+    return out
+
+
+def mo2_instance(base_dir, ini_text):
+    """What Fluffylike reads from ModOrganizer.ini: {'game': managed game name, 'profile': folder of the last selected
+    profile (None if none), 'profiles', 'mods', 'overwrite': folders, 'titles': titles of the executable entries by
+    lowercase exe name}. Every entry is listed: a user can make several for the same exe."""
+    sec = read_ini_sections(ini_text)
+    gen, st = sec.get("general", {}), sec.get("settings", {})
+    base = qt_ini_value(st.get("base_directory", "")) or base_dir
+
+    def place(key, default):
+        v = qt_ini_value(st.get(key, "")) or "%BASE_DIR%/" + default
+        return os.path.normpath(v.replace("%BASE_DIR%", base))
+
+    profile = qt_ini_value(gen.get("selected_profile", ""))
+    profiles = place("profiles_directory", "profiles")
+    titles = {}
+    exe = sec.get("customexecutables", {})
+    for k, v in exe.items():
+        if k.endswith("\\binary"):
+            n = k[:-len("binary")]
+            title = qt_ini_value(exe.get(n + "title", ""))
+            name = os.path.basename(qt_ini_value(v).replace("\\", "/")).lower()
+            if title and name:
+                titles.setdefault(name, [])
+                if title not in titles[name]:
+                    titles[name].append(title)
+    return {"game": qt_ini_value(gen.get("gameName", "")),
+            "profile": os.path.join(profiles, profile) if profile else None,
+            "profiles": profiles, "mods": place("mods_directory", "mods"),
+            "overwrite": place("overwrite_directory", "overwrite"), "titles": titles}
+
+
+def find_mo2_ini(base_dir, folders):
+    """ModOrganizer.ini of the instance whose base folder is base_dir, looked for in folders. It is in the instance
+    folder, which is the base folder unless the base folder was set elsewhere. None if no instance has it."""
+    want = os.path.normcase(os.path.normpath(base_dir))
+    for d in folders:
+        ini = os.path.join(d, "ModOrganizer.ini")
+        try:
+            with open(ini, encoding="utf-8", errors="replace") as f:
+                st = read_ini_sections(f.read()).get("settings", {})
+        except OSError:
+            continue
+        base = qt_ini_value(st.get("base_directory", "")) or d
+        if os.path.normcase(os.path.normpath(base)) == want:
+            return ini
+    return None
+
+
+# ---------------------------------------------------------------- settings shared by every profile
+
+RE_DATA_DIR = "fluffylike_re_data"     # in the instance's base folder: reframework\data gathered from the mods
+REF_SETTINGS_FILES = ("re2_fw_config.txt", "ref_ui.ini", "ref_dropdown_status.ini")
+REF_DIR = "fluffylike_ref"             # in the instance's base folder: REFramework's own settings (menu key and so on)
+
+
+def gather_ref_settings(overwrite_dir, ref_dir):
+    """Move REFramework's own settings out of overwrite into ref_dir (<base>\\fluffylike_ref), where they are kept
+    even when overwrite is emptied. REFramework writes there only a file not mapped yet (first run, or one left from
+    before), so a file in overwrite replaces the kept one only when it is newer; an older leftover is left as is.
+    Returns {'moved': [file], 'left': [file]}."""
+    rep = {"moved": [], "left": []}
+    for n in REF_SETTINGS_FILES:
+        src = os.path.join(overwrite_dir, n)
+        if not os.path.isfile(src):
+            continue
+        dst = os.path.join(ref_dir, n)
+        if os.path.exists(dst) and os.path.getmtime(src) <= os.path.getmtime(dst):
+            rep["left"].append(n)
+            continue
+        os.makedirs(ref_dir, exist_ok=True)
+        tmp = dst + ".fluffylike_tmp"
+        shutil.copy2(src, tmp)
+        os.replace(tmp, dst)
+        os.remove(src)
+        rep["moved"].append(n)
+    return rep
+
+
+def enabled_mods(profile_dir):
+    """Names of the mods turned on in a profile's modlist.txt."""
+    try:
+        with open(os.path.join(profile_dir, "modlist.txt"), encoding="utf-8-sig") as f:
+            return [line[1:].strip() for line in f if line.startswith("+")]
+    except OSError:
+        return []
+
+
+def has_forced_load(settings_text, title):
+    """Whether settings.ini already has any force-load entry (on or off) for the executable with this title."""
+    pre = qt_ini_key(title).lower() + "\\"
+    sec = read_ini_sections(settings_text).get("forced_libraries", {})
+    return any(k.lower().startswith(pre) for k in sec)
+
+
+def add_forced_load(settings_text, title, process):
+    """settings.ini text with one enabled force-load entry (process -> dinput8.dll) for the executable title."""
+    k = qt_ini_key(title)
+    lines = ["%s\\enabled=true" % k, "%s\\1\\enabled=true" % k, "%s\\1\\library=%s" % (k, REF_DLL),
+             "%s\\1\\process=%s" % (k, process), "%s\\size=1" % k]
+    nl = "\r\n" if "\r\n" in settings_text else "\n"
+    rows = settings_text.splitlines()
+    head = next((i for i, r in enumerate(rows) if r.strip().lower() == "[forced_libraries]"), None)
+    if head is None:
+        while rows and not rows[-1].strip():
+            rows.pop()
+        rows += ([""] if rows else []) + ["[forced_libraries]"] + lines
+    else:
+        end = head + 1
+        while end < len(rows) and not rows[end].strip().startswith("["):
+            end += 1
+        while end > head + 1 and not rows[end - 1].strip():
+            end -= 1
+        rows[end:end] = lines
+    return nl.join(rows) + nl
+
+
+# ---------------------------------------------------------------- REFramework nightly builds
+# Every nightly is a GitHub release tagged "nightly-<number>-<commit>". dinput8.dll holds the 40-character commit it
+# was built from, so the installed build can be told from the file itself (seen in 01240 and 01473).
+REF_REPO = "praydog/REFramework-nightly"
+REF_RELEASES_URL = "https://github.com/%s/releases" % REF_REPO
+REF_ASSET = "REFramework.zip"          # one dll for every supported game since the monolithic build
+_TAG = re.compile(r"^nightly-(\d+)-([0-9a-f]{40})$", re.I)
+_HASH = re.compile(rb"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
+_META_NIGHTLY = re.compile(r"nightly\s*0*(\d+)", re.I)
+
+
+def parse_nightly_tag(tag):
+    """(number like '01473', commit) of a nightly release tag, or None."""
+    m = _TAG.match((tag or "").strip())
+    return (m.group(1), m.group(2).lower()) if m else None
+
+
+def dll_commits(data):
+    """Lowercase 40-character commit hashes written inside a dll."""
+    return set(h.decode("ascii") for h in _HASH.findall(data))
+
+
+def nightly_from_version(text):
+    """Nightly number from a mod version text like 'Nightly01240', or None."""
+    m = _META_NIGHTLY.search(text or "")
+    return m.group(1).zfill(5) if m else None
+
+
+def nightly_label(number):
+    return "Nightly %s" % number
+
+
+def dll_from_zip(data):
+    """Bytes of dinput8.dll in a REFramework zip (the one closest to the top), or None."""
+    import io
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names = [n for n in z.namelist() if n.replace("\\", "/").rsplit("/", 1)[-1].lower() == REF_DLL]
+        if not names:
+            return None
+        names.sort(key=lambda n: n.replace("\\", "/").count("/"))
+        return z.read(names[0])

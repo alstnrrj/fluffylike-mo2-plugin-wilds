@@ -1,0 +1,917 @@
+# -*- coding: utf-8 -*-
+"""Windows for choosing options and the mod name. The options window is shared by install time and later changes."""
+import collections
+import os
+
+from PyQt6 import QtCore, QtGui, QtWidgets
+
+from . import core
+from .common import log_exc
+from .i18n import tr
+
+Qt = QtCore.Qt
+ROLE_INDEX = Qt.ItemDataRole.UserRole + 1
+ROLE_GROUP = Qt.ItemDataRole.UserRole + 2      # number of the pick-one group (absent if not in a group)
+ROLE_EXTRA = Qt.ItemDataRole.UserRole + 3      # folder name part drawn faintly after the name (core.folder_extras)
+ROLE_ADDED = Qt.ItemDataRole.UserRole + 4      # added from another archive: a bold "+" is drawn in the room before the name
+ADDED_ROOM = "    "                             # room left before the name of such a row for the "+"
+
+# colours handed out to the groups in turn (left bar and circle)
+GROUP_COLORS = ("#4fc3f7", "#ffb74d", "#81c784", "#ba68c8", "#e57373", "#fff176", "#4db6ac", "#f48fb1")
+
+PIX_CACHE_MAX = 30                  # images to remember (full size, so many of them use a lot of memory)
+_pix_cache = collections.OrderedDict()   # path -> ((mtime, size), QPixmap). The least recently used go first
+TEST_HOOK = None        # development testing: function that receives a window just before it opens
+
+
+def tell_skipped(parent, skipped):
+    """Say which option files were not deployed because a file of the same name was already there."""
+    if not skipped:
+        return
+    names = skipped[0].replace("/", "\\")
+    if len(skipped) > 1:
+        names = tr("%s and %d more") % (names, len(skipped) - 1)
+    QtWidgets.QMessageBox.information(parent, "Fluffylike",
+                                      tr("Files that were already there were not overwritten: %s") % names)
+
+
+def run_dialog(dlg):
+    """Show the window; True if it was confirmed."""
+    if TEST_HOOK is not None:
+        TEST_HOOK(dlg)
+    return dlg.exec() == QtWidgets.QDialog.DialogCode.Accepted
+
+
+def load_pixmap(path):
+    """Load an image. Only the latest PIX_CACHE_MAX are remembered; a changed file (mtime, size) is read again."""
+    if not path:
+        return None
+    try:
+        st = os.stat(path)
+    except OSError:
+        _pix_cache.pop(path, None)
+        return None
+    stamp = (st.st_mtime_ns, st.st_size)
+    hit = _pix_cache.get(path)
+    if hit is not None and hit[0] == stamp:
+        _pix_cache.move_to_end(path)
+        pix = hit[1]
+    else:
+        pix = QtGui.QPixmap(path)
+        _pix_cache[path] = (stamp, pix)
+        _pix_cache.move_to_end(path)
+        while len(_pix_cache) > PIX_CACHE_MAX:
+            _pix_cache.popitem(last=False)
+    return None if pix.isNull() else pix
+
+
+class ImageView(QtWidgets.QGraphicsView):
+    """Shows one image fitted to the cell. In place: wheel to zoom, drag to move, double-click to reset."""
+
+    ZOOM_STEP = 1.25
+    ZOOM_MAX = 16.0        # how many times the original image size it may grow to
+
+    def __init__(self, parent=None, zoomable=True):
+        super().__init__(parent)
+        self._zoomable = zoomable       # if False, only shows the image fitted to the cell (preview tab)
+        self._pix = None
+        self._item = None
+        self._fitted = True
+        self._empty_text = tr("No image")
+        self._scene = QtWidgets.QGraphicsScene(self)
+        self.setScene(self._scene)
+        self.setMinimumSize(240, 180)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Ignored)
+        self.setFrameShape(QtWidgets.QFrame.Shape.StyledPanel)
+        self.setStyleSheet("QGraphicsView { background: transparent; }")
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setRenderHint(QtGui.QPainter.RenderHint.SmoothPixmapTransform, True)
+        self.setTransformationAnchor(QtWidgets.QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+
+    def set_image(self, path, empty_text=None):
+        self._pix = load_pixmap(path)
+        self._empty_text = empty_text or tr("No image")
+        self._scene.clear()
+        self._item = None
+        if self._pix is None:
+            self._scene.setSceneRect(QtCore.QRectF())
+            self.setDragMode(QtWidgets.QGraphicsView.DragMode.NoDrag)
+            self.setToolTip("")
+        else:
+            self._item = self._scene.addPixmap(self._pix)
+            self._item.setTransformationMode(Qt.TransformationMode.SmoothTransformation)
+            self._scene.setSceneRect(QtCore.QRectF(0, 0, self._pix.width(), self._pix.height()))
+            if self._zoomable:
+                self.setDragMode(QtWidgets.QGraphicsView.DragMode.ScrollHandDrag)
+                self.setToolTip(tr("Wheel: zoom / Drag: move / Double-click: reset"))
+        self.fit()
+        self.viewport().update()
+
+    # ---- scale ----
+    def _fit_scale(self):
+        """Scale at which the whole image fits in the cell."""
+        if self._pix is None or self._pix.width() <= 0 or self._pix.height() <= 0:
+            return 1.0
+        v = self.viewport().size()
+        return max(1e-4, min(float(v.width()) / self._pix.width(), float(v.height()) / self._pix.height()))
+
+    def scale_now(self):
+        return self.transform().m11()
+
+    def fit(self):
+        """Fit the whole image into the cell (the initial state)."""
+        self._fitted = True
+        self.resetTransform()
+        if self._item is None:
+            return
+        s = self._fit_scale()
+        self.scale(s, s)
+        self._use_small_pixmap(s)
+        self.centerOn(self._item)
+
+    def _use_small_pixmap(self, s):
+        """While fitted, use a smoothly pre-shrunk image (shrinking a large image on every paint looks rough)."""
+        dpr = self.devicePixelRatioF()
+        w = max(1, int(round(self._pix.width() * s * dpr)))
+        h = max(1, int(round(self._pix.height() * s * dpr)))
+        if w >= self._pix.width():
+            self._item.setPixmap(self._pix)
+            self._item.setScale(1.0)
+            return
+        small = self._pix.scaled(w, h, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                 Qt.TransformationMode.SmoothTransformation)
+        self._item.setPixmap(small)
+        self._item.setScale(float(self._pix.width()) / small.width())     # size in the scene stays the original
+
+    def zoom(self, factor):
+        """Multiply the current scale by factor. Never below the fitted size, never above ZOOM_MAX."""
+        if self._item is None or not self._zoomable:
+            return
+        now = self.scale_now()
+        low = self._fit_scale()
+        want = max(low, min(max(low, self.ZOOM_MAX), now * factor))
+        if want <= low * 1.0001:
+            self.fit()
+            return
+        if self._fitted:
+            self._item.setPixmap(self._pix)      # switch to the original image when zooming in, for sharpness
+            self._item.setScale(1.0)
+            self._fitted = False
+        if abs(want - now) > 1e-9:
+            self.scale(want / now, want / now)
+
+    # ---- mouse ----
+    def wheelEvent(self, ev):
+        if self._item is None or not self._zoomable:
+            ev.ignore()
+            return
+        self.zoom(self.ZOOM_STEP if ev.angleDelta().y() > 0 else 1.0 / self.ZOOM_STEP)
+        ev.accept()
+
+    def mouseDoubleClickEvent(self, ev):
+        self.fit()
+
+    def resizeEvent(self, ev):
+        super().resizeEvent(ev)
+        if self._fitted:
+            self.fit()
+
+    def paintEvent(self, ev):
+        super().paintEvent(ev)
+        if self._pix is None:
+            p = QtGui.QPainter(self.viewport())
+            p.setPen(self.palette().color(QtGui.QPalette.ColorRole.PlaceholderText))
+            p.drawText(self.viewport().rect(),
+                       int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap), self._empty_text)
+            p.end()
+
+
+class GroupDelegate(QtWidgets.QStyledItemDelegate):
+    """Rows of a pick-one group: a circle instead of the check box, and a bar in the group colour on the left.
+
+    The place to click stays the original check box (only the drawing changes).
+    Any row may also get the folder name part (ROLE_EXTRA) drawn faintly after its name.
+    """
+
+    def paint(self, painter, option, index):
+        gi = index.data(ROLE_GROUP)
+        if gi is None:
+            super().paint(painter, option, index)
+            self._paint_added(painter, option, index)
+            self._paint_extra(painter, option, index)
+            return
+        opt = QtWidgets.QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        widget = opt.widget
+        style = widget.style() if widget is not None else QtWidgets.QApplication.style()
+        SE = QtWidgets.QStyle.SubElement
+        check = style.subElementRect(SE.SE_ItemViewItemCheckIndicator, opt, widget)
+        text_with = style.subElementRect(SE.SE_ItemViewItemText, opt, widget)
+        # draw without the check box, but shift so the text stays where it was
+        plain = QtWidgets.QStyleOptionViewItem(opt)
+        plain.features &= ~QtWidgets.QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
+        text_without = style.subElementRect(SE.SE_ItemViewItemText, plain, widget)
+        style.drawPrimitive(QtWidgets.QStyle.PrimitiveElement.PE_PanelItemViewItem, opt, painter, widget)
+        plain.rect.setLeft(opt.rect.left() + text_with.left() - text_without.left())
+        style.drawControl(QtWidgets.QStyle.ControlElement.CE_ItemViewItem, plain, painter, widget)
+
+        color = QtGui.QColor(GROUP_COLORS[int(gi) % len(GROUP_COLORS)])
+        painter.save()
+        painter.fillRect(QtCore.QRect(opt.rect.left(), opt.rect.top(), 3, opt.rect.height()), color)
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
+        d = max(8, min(check.width(), check.height(), opt.rect.height() - 6))
+        c = QtCore.QPointF(check.center().x() + 0.5, opt.rect.center().y() + 0.5)
+        checked = index.data(Qt.ItemDataRole.CheckStateRole) in (Qt.CheckState.Checked, Qt.CheckState.Checked.value)
+        painter.setPen(QtGui.QPen(color, 1.6))
+        # picked: the whole circle filled in the group colour with a white dot (a dot of the same colour inside the
+        # ring was hard to tell from an empty ring)
+        painter.setBrush(color if checked else Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(c, d / 2.0 - 1, d / 2.0 - 1)
+        if checked:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QtGui.QColor("white"))
+            painter.drawEllipse(c, d / 2.0 - 4.5, d / 2.0 - 4.5)
+        painter.restore()
+        self._paint_added(painter, option, index)
+        self._paint_extra(painter, option, index)
+
+    def _paint_added(self, painter, option, index):
+        """A bold "+" before the name of an option added from another archive, in the faint colour of the folder name
+        part (no group circle uses it)."""
+        if not index.data(ROLE_ADDED):
+            return
+        opt = QtWidgets.QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        widget = opt.widget
+        style = widget.style() if widget is not None else QtWidgets.QApplication.style()
+        rect = style.subElementRect(QtWidgets.QStyle.SubElement.SE_ItemViewItemText, opt, widget)
+        font = QtGui.QFont(opt.font)
+        font.setBold(True)
+        painter.save()
+        painter.setFont(font)
+        painter.setPen(opt.palette.color(QtGui.QPalette.ColorRole.PlaceholderText))
+        painter.drawText(QtCore.QRect(rect.left() + 4, rect.top(), rect.width(), rect.height()),
+                         int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft), "+")
+        painter.restore()
+
+    def _paint_extra(self, painter, option, index):
+        extra = index.data(ROLE_EXTRA)
+        if not extra:
+            return
+        opt = QtWidgets.QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        widget = opt.widget
+        style = widget.style() if widget is not None else QtWidgets.QApplication.style()
+        rect = style.subElementRect(QtWidgets.QStyle.SubElement.SE_ItemViewItemText, opt, widget)
+        fm = opt.fontMetrics
+        left = rect.left() + 4 + fm.horizontalAdvance(opt.text) + fm.horizontalAdvance("   ")
+        width = rect.right() - left
+        if width < fm.horizontalAdvance("…") * 3:
+            return
+        painter.save()
+        painter.setFont(opt.font)
+        painter.setPen(opt.palette.color(QtGui.QPalette.ColorRole.PlaceholderText))
+        painter.drawText(QtCore.QRect(left, rect.top(), width, rect.height()),
+                         int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft),
+                         fm.elidedText(extra, Qt.TextElideMode.ElideRight, width))
+        painter.restore()
+
+
+NOTE_WARN = "#e0a000"       # amber: readable on MO2's dark and light themes
+
+
+def html_escape(text):
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+ADD_BAND_STYLE = ("#fluffylikeNameRow { background: #1f4e79; border-radius: 4px; }"
+                  " #fluffylikeNameRow > QLabel, #fluffylikeNameRow > QCheckBox { color: white; }")
+
+
+class NameRow(QtWidgets.QWidget):
+    """Row for setting the name to install a mod under: pick a candidate or type one.
+
+    candidates: suggested names (the first is the default). installed: names of installed mods.
+    adds: (mod names, default, note) to offer adding the options to an installed mod instead (see add_to): the
+    managed mods to pick from, the one to start with (None: the check box starts off) and note(mod name), the hint
+    to show for it. None: not offered.
+    """
+    changed = QtCore.pyqtSignal()
+
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True):
+        super().__init__(parent)
+        self._added = added         # added(installed mod name) -> core.added_sources of it, or None
+        self._can_keep = keep       # False for an archive without options: added options cannot be put back there
+        candidates = core.name_candidates(candidates)
+        self._installed = dict((n.lower(), n) for n in installed)
+        self.box = QtWidgets.QComboBox()
+        self.box.setEditable(True)
+        self.box.setInsertPolicy(QtWidgets.QComboBox.InsertPolicy.NoInsert)
+        self.box.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+        self.box.setMinimumContentsLength(30)
+        self.box.addItems(candidates)
+        shown = set(n.lower() for n in candidates)
+        rest = sorted((n for n in installed if n.lower() not in shown), key=core.natural_key)
+        if rest:
+            if candidates:
+                self.box.insertSeparator(self.box.count())
+            # a title line, so it is clear the names below are other mods already installed (picking one updates it)
+            self.box.addItem("\u2500 %s \u2500" % tr("Installed mods"))
+            model = self.box.model()
+            title = model.item(self.box.count() - 1) if hasattr(model, "item") else None
+            if title is not None:
+                title.setFlags(Qt.ItemFlag.NoItemFlags)       # cannot be picked
+            self.box.addItems(rest)
+        # typed text is completed from the names only (not from the title line)
+        comp = QtWidgets.QCompleter(candidates + rest, self.box)
+        comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        comp.setFilterMode(Qt.MatchFlag.MatchContains)
+        comp.setCompletionMode(QtWidgets.QCompleter.CompletionMode.PopupCompletion)
+        self.box.setCompleter(comp)
+        self.box.setEditText(candidates[0] if candidates else "")
+        self.box.setToolTip(tr("Pick a suggested name or the name of an installed mod, or type one.\n"
+                               "Picking the name of an installed mod updates that mod."))
+        self.note = QtWidgets.QLabel()
+        self.note.setWordWrap(True)
+        self.note.setTextFormat(Qt.TextFormat.RichText)     # one line may be coloured (set_note); text is escaped
+        self.label = QtWidgets.QLabel(tr("Mod name"))
+        top = QtWidgets.QHBoxLayout()
+        top.setContentsMargins(0, 0, 0, 0)
+        top.addWidget(self.label)
+        top.addWidget(self.box, 1)
+        lay = QtWidgets.QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addLayout(top)
+        self._lay = lay
+        self.setObjectName("fluffylikeNameRow")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)     # so the band colour is painted
+        self.add_box = None
+        self.target = None
+        self._add_note = None
+        if adds is not None and adds[0]:
+            targets, default, self._add_note = adds[:3]
+            guess = adds[3] if len(adds) > 3 else None
+            self.target = QtWidgets.QComboBox()
+            self.target.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+            self.target.addItems(sorted(targets, key=core.natural_key))
+            # nothing picked unless suggested or guessed: the first mod by name is not shown as if chosen
+            self.target.setPlaceholderText(tr("Pick a mod"))
+            self.target.setCurrentIndex(-1)
+            if default or guess:
+                self.target.setCurrentText(default or guess)
+            top.addWidget(self.target, 1)
+            self.add_box = QtWidgets.QCheckBox(tr("Add as options to an installed mod"))
+            self.add_box.setChecked(bool(default))
+            tip = tr("Puts this archive's options into the chosen mod. No new mod is made.\n"
+                     "Installing the same archive again replaces only the options it put in before with this version.")
+            self.add_box.setToolTip(tip)
+            self.target.setToolTip(tip)
+            lay.addWidget(self.add_box)
+            self.add_box.toggled.connect(lambda _on: self._mode_changed())
+            self.target.currentTextChanged.connect(lambda _t: self.changed.emit())
+            self._mode_changed(emit=False)
+        lay.addWidget(self.note)
+        self.box.editTextChanged.connect(lambda _t: self.changed.emit())
+
+    def _mode_changed(self, emit=True):
+        adding = self.add_box.isChecked()
+        self.box.setVisible(not adding)
+        self.target.setVisible(adding)
+        self.label.setText(tr("Add to") if adding else tr("Mod name"))
+        # while adding, a blue band around the row and a bold hint: this is not an ordinary installation
+        self.setStyleSheet(ADD_BAND_STYLE if adding else "")
+        m = 8 if adding else 0
+        self._lay.setContentsMargins(m, m, m, m)
+        f = self.note.font()
+        f.setBold(adding)
+        self.note.setFont(f)
+        if emit:
+            self.changed.emit()
+
+    def add_to(self):
+        """The installed mod to add the options to, or None to install as a mod of its own."""
+        if self.add_box is None or not self.add_box.isChecked():
+            return None
+        return self.target.currentText() or None
+
+    def mod_name(self):
+        """The cleaned name, or '' if it is unusable. While adding to an installed mod, that mod's name
+        ('' until one is picked)."""
+        if self.add_box is not None and self.add_box.isChecked():
+            return self.add_to() or ""
+        return core.clean_mod_name(self.box.currentText())
+
+    def existing(self):
+        """Real name of the installed mod that equals the typed name (case-insensitive), or None.
+        None while adding to an installed mod (add_to)."""
+        if self.add_to():
+            return None
+        return self._installed.get(self.mod_name().lower())
+
+    def added_here(self):
+        """[(file, number of options)] added from other archives to the installed mod this name replaces, or []."""
+        name = self.existing()
+        if not name or self._added is None:
+            return []
+        try:
+            return list(self._added(name) or [])
+        except Exception:
+            return []
+
+    def can_keep(self):
+        """Whether the added options of the replaced mod can be kept (the new archive has options)."""
+        return self._can_keep
+
+    def set_note(self, extra=""):
+        """Update the hint under the name for the current name."""
+        lines = []          # (text, colour or None)
+        if self.add_to():
+            note = self._add_note(self.add_to()) if self._add_note is not None else ""
+            if note:
+                lines.append((note, None))
+        elif self.add_box is not None and self.add_box.isChecked():
+            lines.append((tr("Pick the mod to add the options to."), None))
+        elif not self.mod_name():
+            lines.append((tr("Type a mod name to be able to install."), None))
+        elif self.existing():
+            # the installed mod is removed and installed again (the OK button says so, and the installer answers
+            # MO2's question with Replace): the first sentence in amber
+            lines.append([(tr("This mod is already installed."), NOTE_WARN),
+                          (tr("It is removed and installed again. To install it separately, change the name."), None)])
+            added = self.added_here()
+            if added:
+                lines.append((tr("It has added options: %s.")
+                              % ", ".join(tr("%d (%s)") % (n, src) for src, n in added), None))
+                if not self._can_keep:
+                    lines.append((tr("This version has no options, so they are removed."), NOTE_WARN))
+        if extra:
+            lines.extend((x, None) for x in extra.split("\n"))
+        html = []
+        for line in lines:
+            parts = []
+            for text, colour in (line if isinstance(line, list) else [line]):
+                t = html_escape(text)
+                parts.append('<span style="color:%s">%s</span>' % (colour, t) if colour else t)
+            html.append(" ".join(parts))
+        self.note.setText("<br>".join(html))
+        self.note.setVisible(bool(lines))
+
+
+def keep_button(dialog, buttons):
+    """The "keep added options and replace" button (shown by update_keep), placed before OK. The dialog's
+    _keep_pressed tells which accept button closed it."""
+    keep = buttons.addButton(tr("Keep added options and replace"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
+    keep.setVisible(False)
+    dialog._keep_pressed = False
+    keep.clicked.connect(lambda: setattr(dialog, "_keep_pressed", True))
+    return keep
+
+
+def update_keep(keep, ok, row):
+    """Show the keep button (as the default) only while the name replaces an installed mod with added options."""
+    show = bool(row.can_keep() and row.added_here())
+    keep.setVisible(show)
+    keep.setEnabled(bool(row.mod_name()))
+    keep.setDefault(show)
+    ok.setDefault(not show)
+
+
+def ok_text(row):
+    """OK button text for the name row: 'Replace' while the name is an installed mod (it is removed and installed
+    again), 'OK' otherwise."""
+    return tr("Replace") if row is not None and row.existing() else tr("OK")
+
+
+def add_title(row):
+    """Window title while the name row adds the options to an installed mod, '' otherwise."""
+    target = row.add_to() if row is not None else None
+    return tr("Add options - %s") % target if target else ""
+
+
+class NameDialog(QtWidgets.QDialog):
+    """Window that asks only for the name when a mod without options is installed."""
+
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True):
+        super().__init__(parent)
+        self._title = tr("Choose mod name")
+        self.setWindowTitle(self._title)
+        self.name_row = NameRow(candidates, installed, adds=adds, added=added, keep=keep)
+        buttons = QtWidgets.QDialogButtonBox()
+        self._keep = keep_button(self, buttons)
+        self._ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
+        self._ok.clicked.connect(lambda: setattr(self, "_keep_pressed", False))
+        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
+        self._ok.setDefault(True)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        lay = QtWidgets.QVBoxLayout(self)
+        lay.addWidget(QtWidgets.QLabel(tr("This mod has no options to choose. Set the name to install it under.")))
+        lay.addWidget(self.name_row)
+        lay.addStretch(1)
+        lay.addWidget(buttons)
+        self.name_row.changed.connect(self._name_changed)
+        self._name_changed()
+        self.setMinimumWidth(520)
+        self.name_row.box.lineEdit().selectAll()
+
+    def mod_name(self):
+        return self.name_row.mod_name()
+
+    def add_to(self):
+        return self.name_row.add_to()
+
+    def keep_added(self):
+        """Whether "keep added options and replace" closed the window."""
+        return bool(self._keep_pressed and self.name_row.can_keep() and self.name_row.added_here())
+
+    def _name_changed(self):
+        self._ok.setEnabled(bool(self.name_row.mod_name()))
+        self._ok.setText(ok_text(self.name_row))
+        update_keep(self._keep, self._ok, self.name_row)
+        self.name_row.set_note()
+        self.setWindowTitle(add_title(self.name_row) or self._title)
+
+
+class OptionsDialog(QtWidgets.QDialog):
+    """options: list of core.Option sorted by name. enabled: option folder names to turn on.
+
+    At install time, pass names=(suggested names, installed mod names[, adds]) to get the name row (adds: see NameRow).
+    previous(mod name, adding) returns what was enabled in that installed mod (folder and display names, matched with
+    core.match_enabled), or None if this plugin does not manage that mod. adding: the options are being added to that
+    mod (only what was enabled from this same file counts).
+    sources: {option folder: file it was added from} (core.option_sources): those rows get a "+" and say so on hover.
+    """
+
+    def __init__(self, title, options, enabled, parent=None, other_paks=0, names=None, previous=None, sources=None,
+                 added=None):
+        super().__init__(parent)
+        # the window opened later from "Change options…" has no name row
+        self._title = (tr("Choose options - %s") if names is not None else tr("Change options - %s")) % title
+        self.setWindowTitle(self._title)
+        self._default_enabled = list(enabled)
+        self._previous = previous
+        self._loaded_from = None               # lowercase name of the installed mod the choices were loaded from
+        self._touched = False                  # whether the user changed a check box
+        self._loading = False
+        self._loaded_count = 0
+        self.name_row = NameRow(names[0], names[1], adds=names[2] if len(names) > 2 else None, added=added) \
+            if names is not None else None
+        self._options = [o for o in options if o.kind != "skip"]
+        self._other_paks = other_paks          # paks already used by other mods
+        self._cover = core.pick_cover(self._options)
+        self._groups = core.exclusive_groups(self._options)
+        self._group_of = {}
+        for gi, g in enumerate(self._groups):
+            for o in g:
+                self._group_of[o.folder] = gi
+
+        self.list = QtWidgets.QTreeWidget()
+        self.list.setHeaderHidden(True)
+        self.list.setRootIsDecorated(False)
+        self.list.setUniformRowHeights(True)
+        self.list.setItemDelegate(GroupDelegate(self.list))
+        bold = self.list.font()
+        bold.setBold(True)
+        on = set(enabled)
+        extras = core.folder_extras(self._options)
+        sources = sources or {}
+        for i, o in enumerate(self._options):
+            source = sources.get(o.folder) if o.kind == "option" else None   # only option rows get the "+"
+            it = QtWidgets.QTreeWidgetItem([ADDED_ROOM + o.name if source else o.name])
+            it.setData(0, ROLE_INDEX, i)
+            if source:
+                it.setData(0, ROLE_ADDED, True)
+            tip = o.folder + ("\n" + tr("Added from %s") % source if source else "")
+            it.setToolTip(0, tip)
+            if o.folder in extras:
+                it.setData(0, ROLE_EXTRA, extras[o.folder])
+            if o.kind == "option":
+                it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                it.setCheckState(0, Qt.CheckState.Checked if o.folder in on else Qt.CheckState.Unchecked)
+                gi = self._group_of.get(o.folder)
+                if gi is not None:
+                    it.setData(0, ROLE_GROUP, gi)
+                    it.setToolTip(0, "%s\n%s" % (tip, tr("same-colour group (of %d), usually only one is picked") % len(self._groups[gi])))
+            elif o.kind == "header":
+                it.setFont(0, bold)
+                it.setText(0, "── %s ──" % o.name)
+                it.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            else:
+                it.setText(0, "ⓘ %s" % o.name)
+            self.list.addTopLevelItem(it)
+
+        self.image = ImageView()
+        self.title = QtWidgets.QLabel()
+        f = self.title.font()
+        f.setBold(True)
+        f.setPointSizeF(f.pointSizeF() * 1.15)
+        self.title.setFont(f)
+        self.title.setWordWrap(True)
+        self.desc = QtWidgets.QLabel()
+        self.desc.setWordWrap(True)
+        self.desc.setTextFormat(Qt.TextFormat.PlainText)
+        self.desc.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        desc_scroll = QtWidgets.QScrollArea()
+        desc_scroll.setWidgetResizable(True)
+        desc_scroll.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
+        desc_scroll.setWidget(self.desc)
+        desc_scroll.setMaximumHeight(110)
+        self.warn = QtWidgets.QLabel()
+        self.warn.setWordWrap(True)
+        self.warn.setTextFormat(Qt.TextFormat.PlainText)
+        self.warn.setStyleSheet("QLabel { color: #ffb347; }")
+        self.status = QtWidgets.QLabel()
+
+        right = QtWidgets.QWidget()
+        rl = QtWidgets.QVBoxLayout(right)
+        rl.setContentsMargins(0, 0, 0, 0)
+        rl.addWidget(self.image, 1)
+        rl.addWidget(self.title)
+        rl.addWidget(desc_scroll)
+        rl.addWidget(self.warn)
+
+        split = QtWidgets.QSplitter(Qt.Orientation.Horizontal)
+        split.addWidget(self.list)
+        split.addWidget(right)
+        split.setStretchFactor(0, 2)
+        split.setStretchFactor(1, 3)
+
+        all_on = QtWidgets.QPushButton(tr("Enable all"))
+        all_off = QtWidgets.QPushButton(tr("Disable all"))
+        all_on.clicked.connect(lambda: self._set_all(True))
+        all_off.clicked.connect(lambda: self._set_all(False))
+        self.one_colour = QtWidgets.QCheckBox(tr("Only one of overlapping options"))
+        self.one_colour.setToolTip(tr("Rows with circles of the same colour are options that overwrite the same files.\n"
+                                      "While this is on, turning one on turns off the others of its colour."))
+        self.one_colour.setChecked(load_one_colour())
+        self.one_colour.toggled.connect(save_one_colour)
+        buttons = QtWidgets.QDialogButtonBox()
+        self._keep = keep_button(self, buttons)
+        ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
+        ok.clicked.connect(lambda: setattr(self, "_keep_pressed", False))
+        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
+        ok.setDefault(True)
+        self._ok = ok
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        # left: what acts on the list; right: the result and the buttons that end the window
+        bottom = QtWidgets.QHBoxLayout()
+        bottom.addWidget(all_on)
+        bottom.addWidget(all_off)
+        bottom.addSpacing(16)
+        bottom.addWidget(self.one_colour)
+        bottom.addStretch(1)
+        bottom.addWidget(self.status)
+        bottom.addSpacing(8)
+        bottom.addWidget(buttons)
+
+        lay = QtWidgets.QVBoxLayout(self)
+        if self.name_row is not None:
+            lay.addWidget(self.name_row)
+        lay.addWidget(split, 1)
+        lay.addLayout(bottom)
+
+        self.list.currentItemChanged.connect(lambda cur, _prev: self._show(cur))
+        self.list.itemChanged.connect(self._on_item_changed)
+        self._restore_geometry()
+        self._show(None)
+        self._update_warnings()
+        if self.name_row is not None:
+            self.name_row.changed.connect(self._name_changed)
+            self._name_changed()
+            self.list.setFocus()
+        for i in range(self.list.topLevelItemCount()):
+            it = self.list.topLevelItem(i)
+            if self._options[i].kind != "header":
+                self.list.setCurrentItem(it)
+                break
+
+    # ---- result ----
+    def mod_name(self):
+        """The cleaned name from the name row, or None if there is no name row."""
+        return self.name_row.mod_name() if self.name_row is not None else None
+
+    def add_to(self):
+        """The installed mod to add the options to, or None."""
+        return self.name_row.add_to() if self.name_row is not None else None
+
+    def keep_added(self):
+        """Whether "keep added options and replace" closed the window."""
+        return bool(self._keep_pressed and self.name_row is not None and self.name_row.added_here())
+
+    def enabled(self):
+        out = []
+        for i in range(self.list.topLevelItemCount()):
+            it = self.list.topLevelItem(i)
+            if self._options[i].kind == "option" and it.checkState(0) == Qt.CheckState.Checked:
+                out.append(self._options[i].folder)
+        return out
+
+    # ---- behaviour ----
+    def _set_checked(self, folders):
+        """Turn on only the options in folders. Returns how many were turned on."""
+        on = set(folders)
+        n = 0
+        self._loading = True
+        self.list.blockSignals(True)
+        try:
+            for i in range(self.list.topLevelItemCount()):
+                if self._options[i].kind == "option":
+                    hit = self._options[i].folder in on
+                    n += hit
+                    self.list.topLevelItem(i).setCheckState(
+                        0, Qt.CheckState.Checked if hit else Qt.CheckState.Unchecked)
+        finally:
+            self.list.blockSignals(False)
+            self._loading = False
+        self.list.viewport().update()
+        self._update_warnings()
+        return n
+
+    def _set_all(self, on):
+        """Disable all turns everything off. Enable all leaves the pick-one groups alone and turns on the rest."""
+        self._touched = True
+        self.list.blockSignals(True)
+        for i in range(self.list.topLevelItemCount()):
+            o = self._options[i]
+            if o.kind != "option" or (on and o.folder in self._group_of):
+                continue
+            self.list.topLevelItem(i).setCheckState(
+                0, Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
+        self.list.blockSignals(False)
+        self.list.viewport().update()
+        self._update_warnings()
+
+    def _on_item_changed(self, item, _col):
+        if self._loading:
+            return
+        self._touched = True
+        # with "one per colour" on, turning an option on turns off the others of its colour. With it off, options of
+        # one colour may be on together and only the warning line tells that they overlap
+        if self.one_colour.isChecked() and item.checkState(0) == Qt.CheckState.Checked:
+            o = self._options[item.data(0, ROLE_INDEX)]
+            off = set(core.same_colour_others(self._groups, self.enabled(), o.folder))
+            if off:
+                self.list.blockSignals(True)
+                for i in range(self.list.topLevelItemCount()):
+                    if self._options[i].folder in off:
+                        self.list.topLevelItem(i).setCheckState(0, Qt.CheckState.Unchecked)
+                self.list.blockSignals(False)
+                self.list.viewport().update()
+        self._update_warnings()
+
+    def _name_changed(self):
+        """If the name equals an installed mod, load the options that were enabled in that mod.
+
+        Nothing is touched once the user has changed a check box.
+        """
+        row = self.name_row
+        self._ok.setEnabled(bool(row.mod_name()))
+        self._ok.setText(ok_text(row))
+        update_keep(self._keep, self._ok, row)
+        self.setWindowTitle(add_title(row) or self._title)
+        adding = row.add_to()
+        existing = adding or row.existing()
+        prev = None
+        if existing and self._previous is not None:
+            try:
+                prev = self._previous(existing, bool(adding))
+            except Exception:
+                log_exc("previous options")
+                prev = None
+        key = ("+" if adding else "") + existing.lower() if prev is not None else None
+        extra = ""
+        if key != self._loaded_from and not self._touched:
+            self._loaded_from = key
+            want = core.match_enabled(prev, self._options) if prev is not None else self._default_enabled
+            self._loaded_count = self._set_checked(want)
+        if key is not None and key == self._loaded_from:
+            if self._loaded_count:
+                extra = tr("Options carried over from this mod: %d") % self._loaded_count
+            elif prev:
+                extra = tr("None of the options that were enabled in this mod match by name. Please choose again.")
+        row.set_note(extra)
+
+    def _show(self, item):
+        o = self._options[item.data(0, ROLE_INDEX)] if item is not None else self._cover
+        if o is None:
+            self.image.set_image(None)
+            self.title.setText("")
+            self.desc.setText("")
+            return
+        path = o.image
+        fallback = False
+        if not path and self._cover is not None:
+            path, fallback = self._cover.image, True
+        self.image.set_image(path)
+        self.title.setText(o.name)
+        lines = []
+        if o.description:
+            lines.append(o.description)
+        extra = []
+        for k, label in (("version", "Version %s"), ("author", "Author %s")):
+            if o.info.get(k, "").strip():
+                extra.append(tr(label) % o.info[k].strip())
+        if o.kind == "option":
+            n = len(o.loose)
+            if o.paks:
+                extra.append(tr("paks: %d") % len(o.paks))
+            if n:
+                extra.append(tr("files: %d") % n)
+            gi = self._group_of.get(o.folder)
+            if gi is not None:
+                extra.append(tr("same-colour group (of %d), usually only one is picked") % len(self._groups[gi]))
+        if fallback and o.kind == "option":
+            extra.append(tr("This option has no image, so the cover is shown"))
+        if extra:
+            lines.append(" · ".join(extra))
+        self.desc.setText("\n".join(lines))
+
+    def _update_warnings(self):
+        on = set(self.enabled())
+        msgs = []
+        for g in self._groups:
+            picked = [o for o in g if o.folder in on]
+            if len(picked) > 1:
+                msgs.append(tr("⚠ Options of one colour enabled: %d (files they share come from '%s', the lowest in the list): %s")
+                            % (len(picked), picked[-1].name, ", ".join(o.name for o in picked)))
+        paks = sum(len(o.paks) for o in self._options if o.folder in on)
+        total = self._other_paks + paks
+        if paks and total >= core.PAK_WARN:
+            msgs.append(tr("⚠ Paks enabled in total: %d. Paks beyond %d are not loaded.")
+                        % (total, core.PAK_LIMIT))
+        self.warn.setText("\n".join(msgs))
+        self.warn.setVisible(bool(msgs))
+        n_opt = sum(1 for o in self._options if o.kind == "option")
+        text = tr("Enabled options %d / %d") % (len(on), n_opt)
+        if paks:
+            text += " · " + tr("paks: %d") % paks
+        self.status.setText(text)
+
+    # ---- remember window size ----
+    def _restore_geometry(self):
+        geo = load_geometry()
+        if geo is None or not self.restoreGeometry(geo):
+            self.resize(1100, 700)
+
+    def done(self, r):
+        save_geometry(self.saveGeometry())
+        super().done(r)
+
+
+# ---- window size store: the hidden per-plugin storage MO2 provides (persistent). Nothing is left outside MO2 ----
+GEOMETRY_KEY = "options_dialog_geometry"
+_organizer = None
+_plugin_name = None
+
+
+def set_store(organizer, plugin_name):
+    """Called once when the plugin starts."""
+    global _organizer, _plugin_name
+    _organizer, _plugin_name = organizer, plugin_name
+
+
+ONE_COLOUR_KEY = "one_per_colour"
+
+
+def load_one_colour():
+    """The "one per colour" check box of the options window. On unless the user turned it off."""
+    try:
+        if _organizer is None:
+            return True
+        return _organizer.persistent(_plugin_name, ONE_COLOUR_KEY, True) not in (False, "false", 0)
+    except Exception:
+        log_exc("load_one_colour")
+        return True
+
+
+def save_one_colour(on):
+    try:
+        if _organizer is not None:
+            _organizer.setPersistent(_plugin_name, ONE_COLOUR_KEY, bool(on), True)
+    except Exception:
+        log_exc("save_one_colour")
+
+
+def load_geometry():
+    try:
+        if _organizer is None:
+            return None
+        text = _organizer.persistent(_plugin_name, GEOMETRY_KEY, "")
+        if not isinstance(text, str) or not text:
+            return None
+        return QtCore.QByteArray.fromBase64(text.encode("ascii"))
+    except Exception:
+        log_exc("load_geometry")
+        return None
+
+
+def save_geometry(geo):
+    try:
+        if _organizer is not None:
+            _organizer.setPersistent(_plugin_name, GEOMETRY_KEY, bytes(geo.toBase64()).decode("ascii"), True)
+    except Exception:
+        log_exc("save_geometry")

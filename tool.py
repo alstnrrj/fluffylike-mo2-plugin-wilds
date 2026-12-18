@@ -1,0 +1,1496 @@
+# -*- coding: utf-8 -*-
+"""After-install features: changing options (right-click menu), the preview tab, and mapping paks into pak_mods."""
+import os
+import tempfile
+import time
+
+import mobase
+from PyQt6 import QtCore, QtGui, QtWidgets
+
+from . import core, i18n, ui
+from .common import (AUTHOR, GAME_NAME, MASTER_NAME, PLUGIN_DIR, VERSION, data_dir, set_data_dir, game_dir, is_wilds,
+                     log, log_exc, mo2_ini, tell_changed, wilds_only)
+from .i18n import tr
+from .ui import ImageView, OptionsDialog, run_dialog, tell_skipped
+
+Qt = QtCore.Qt
+GAME_EXE = "MonsterHunterWilds.exe"
+
+
+class _MenuWatcher(QtCore.QObject):
+    """MO2 has no official way to add entries to the mod list menu, so the entry is attached when the menu shows."""
+
+    def __init__(self, owner):
+        super().__init__()
+        self._owner = owner
+
+    def eventFilter(self, obj, ev):
+        try:
+            if ev.type() == QtCore.QEvent.Type.Show and isinstance(obj, QtWidgets.QMenu):
+                self._owner.on_menu_show(obj)
+        except Exception:
+            log_exc("menu filter")
+        return False
+
+
+def active_mod_paths(organizer):
+    """Folders of the active mods, lowest priority first."""
+    ml = organizer.modList()
+    out = []
+    for name in ml.allModsByProfilePriority():
+        if not (ml.state(name) & mobase.ModState.ACTIVE):
+            continue
+        mod = ml.getMod(name)
+        if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
+            continue
+        out.append(mod.absolutePath())
+    return out
+
+
+def pak_plan(organizer, failed=None):
+    """[(real pak path, name shown inside pak_mods)]. If a failed list is given, the mods left out as unreadable go there."""
+    return core.plan_pak_mappings(active_mod_paths(organizer), failed)
+
+
+def other_paks(organizer, name):
+    """Paks the enabled mods other than this one send to pak_mods (name: the mod whose options are being chosen, or
+    None). Its current paks are left out when it is enabled, since the chosen options replace them."""
+    n = len(pak_plan(organizer))
+    ml = organizer.modList()
+    if name and ml.state(name) & mobase.ModState.ACTIVE:
+        n -= len(core.mod_paks(ml.getMod(name).absolutePath()))
+    return max(n, 0)
+
+
+_pak_listeners = []        # functions to call when the set of paks changes (the warning plugin registers one)
+
+
+def pak_changed():
+    """Announce that the set of paks changed (options were changed). Called after the current work is done."""
+    for fn in list(_pak_listeners):
+        QtCore.QTimer.singleShot(0, fn)
+
+
+def pak_status(organizer):
+    """(pak count, names of the mods left out as unreadable)"""
+    failed = []
+    plan = pak_plan(organizer, failed)
+    return len(plan), [os.path.basename(p.rstrip("\\/")) for p, _why in failed]
+
+
+# "Don't ask again" remembers the paks the user was told about (one string, names joined by '|'). The window shows
+# again only when a pak appears that is not in that list.
+SKIP_NUMBERED_KEY = "skip_numbered_paks"           # numbered paks in mods: "<mod>/<pak>"
+SKIP_GAME_PAKS_KEY = "skip_game_folder_paks"       # mod paks put straight into the game folder: "<pak>"
+SKIP_RE_DATA_KEY = "skip_re_data_files"            # separate reframework\data: "<place>:" and "<place>:<file>"
+SKIP_TOO_MANY_KEY = "skip_too_many_paks"           # pak count over the limit: the count the user was told about
+SKIP_OTHERS_KEY = "skip_other_installers"          # plugins that do not work with Fluffylike: their file paths
+PROMPT_HOOK = None      # set by the test harness: receives the window shown when the game starts and presses for it
+
+
+def remembered(organizer, plugin, key):
+    """Items stored by 'Don't ask again' (pak names, folder or file paths), lowercase."""
+    try:
+        value = organizer.persistent(plugin, key, "")
+    except Exception:
+        return set()
+    return set(p for p in str(value or "").lower().split("|") if p)
+
+
+def only_known(organizer, plugin, key, items):
+    """Whether every one of items was already there when the user chose 'Don't ask again'."""
+    known = remembered(organizer, plugin, key)
+    return bool(known) and all(i.lower() in known for i in items)
+
+
+def remember(organizer, plugin, key, items):
+    """Store the items a 'Don't ask again' was chosen for, so the window stays away until a new one appears."""
+    organizer.setPersistent(plugin, key, "|".join(sorted(set(i.lower() for i in items))), True)
+
+
+def read_mo2_instance(organizer):
+    """core.mo2_instance of the running instance, read from its ModOrganizer.ini. None if the file is not found."""
+    base = organizer.basePath()
+    ini = mo2_ini(organizer)
+    if not ini:
+        log("no ModOrganizer.ini for", base)
+        return None
+    with open(ini, encoding="utf-8", errors="replace") as f:
+        return core.mo2_instance(base, f.read())
+
+
+def ensure_forced_load(organizer, profile, ref_enabled=False):
+    """Give the profile folder the force-load entry that starts REFramework, if it has none and an
+    enabled mod holds dinput8.dll (ref_enabled: the caller knows one does). Works from the files only: when MO2
+    starts it has not even chosen the game yet. Returns the profile folder written to, or None."""
+    info = read_mo2_instance(organizer)
+    if info is None or info["game"] != GAME_NAME:
+        return None
+    mods_dir, titles = info["mods"], info["titles"]
+    game = None
+    try:
+        if organizer.managedGame() is not None:
+            game = game_dir(organizer)
+    except Exception:
+        pass
+    if not profile or not os.path.isdir(profile):
+        log("forced load: profile not found", profile)
+        return None
+    if game and os.path.isfile(os.path.join(game, core.REF_DLL)):
+        return None         # REFramework is in the real game folder: it loads by itself
+    if not ref_enabled and not any(os.path.isfile(os.path.join(mods_dir, m, core.REF_DLL))
+                                   for m in core.enabled_mods(profile)):
+        return None
+    entries = titles.get(GAME_EXE.lower())
+    if not entries:
+        log("forced load: no executable entry for", GAME_EXE)
+        return None
+    path = os.path.join(profile, "settings.ini")
+    try:
+        with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
+            text = f.read()
+    except FileNotFoundError:
+        text = ""
+    except OSError as e:
+        # held by another program or no access: writing now would wipe the profile's other settings
+        log("forced load: could not read", path, "-", e)
+        return None
+    # every entry that runs the game; an entry that already has one (on or off) is the user's choice and left alone
+    added = [t for t in entries if not core.has_forced_load(text, t)]
+    if not added:
+        return None
+    for title in added:
+        text = core.add_forced_load(text, title, GAME_EXE)
+    tmp = path + ".fluffylike.tmp"
+    with open(tmp, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
+        f.write(text)
+    os.replace(tmp, path)       # whole file or nothing, never cut short
+    log("forced load: added", GAME_EXE, "->", core.REF_DLL, "for", added, "in", path)
+    return os.path.normcase(os.path.normpath(profile))
+
+
+def ensure_forced_load_all(organizer):
+    """When MO2 starts, before it opens a profile: give every profile the force-load entry (each one only if it has
+    none and REFramework is enabled in it). The profile MO2 will open is not known for sure: a shortcut can name one
+    (-p) other than the last selected, and the user can switch profiles later."""
+    info = read_mo2_instance(organizer)
+    if info is None:
+        return
+    profiles = info["profiles"]
+    try:
+        names = sorted(os.listdir(profiles))
+    except OSError as e:
+        log("forced load: no profiles folder", profiles, "-", e)
+        return
+    for n in names:
+        p = os.path.join(profiles, n)
+        if os.path.isdir(p):
+            try:
+                ensure_forced_load(organizer, p)
+            except Exception:
+                log_exc("forced load " + n)
+
+
+def ref_dir(base):
+    """Folder where REFramework's own settings are kept, shared by every profile."""
+    return os.path.join(os.path.normpath(base), core.REF_DIR)
+
+
+def log_ref_gather(when, rep):
+    if rep["moved"]:
+        log(when + ": ref settings moved from overwrite to", core.REF_DIR, rep["moved"])
+    if rep["left"]:
+        log(when + ": ref settings", rep["left"], "in overwrite are older than the kept ones; left as is")
+
+
+def game_folder_paks(organizer):
+    """Mod paks put straight into the game folder (numbered names, not the game's own)."""
+    return core.game_folder_mod_paks(game_dir(organizer))
+
+
+def game_paks_text(game, names):
+    """Explanation of the mod paks in the game folder (shared by the window and the warning)."""
+    return (tr("There are %d mod paks put directly in the game folder (%s): %s\n\n"
+               "The latest REFramework does not load paks with such names, so these mods do not work, and MO2 "
+               "cannot turn them on or off. Delete them from the game folder and install the mods again with MO2. "
+               "If you installed them with Fluffy Mod Manager, uninstall them there first.")
+            % (len(names), game, ", ".join(names)))
+
+
+def game_paks_short(names):
+    """Short text of the game-folder pak window: what to do and which paks (the warning keeps the long text)."""
+    return (tr("Mod paks put directly in the game folder are not applied to the game. Delete them from the game "
+               "folder and install them again with MO2.\n\nPaks: %s") % ", ".join(names))
+
+
+def numbered_pak_mods(organizer):
+    """Active mods that have paks with numbered names (re_chunk_000...patch_NNN.pak): [(mod name, [pak names])]"""
+    out = []
+    for path in active_mod_paths(organizer):
+        names = core.numbered_paks(path)
+        if names:
+            out.append((os.path.basename(path.rstrip("\\/")), names))
+    return out
+
+
+def strip_numbered_paks(organizer):
+    """Rename the numbered paks of the active mods to plain names. Returns the names of the mods changed and the count."""
+    mods, count = [], 0
+    for path in active_mod_paths(organizer):
+        try:
+            done = core.strip_numbered_paks(path)
+        except Exception:
+            log_exc("strip numbered " + path)
+            continue
+        if done:
+            mods.append(os.path.basename(path.rstrip("\\/")))
+            count += len(done)
+            log("numbered paks renamed in", path, done)
+    return mods, count
+
+
+def numbered_text(found):
+    """Explanation of the numbered paks (shared by the window and the warning)."""
+    total = sum(len(names) for _mod, names in found)
+    mods = ", ".join(tr("%s (%d)") % (mod, len(names)) for mod, names in found)
+    return (tr("There are %d mod paks with a number in their name (e.g. %s).\n\n"
+               "The latest REFramework does not load paks with such names. With the number taken out of the name, "
+               "Fluffylike adds them to the game like any other pak (e.g. %s).\n\nMods: %s")
+            % (total, found[0][1][0], core.plain_pak_name(found[0][1][0], set()), mods))
+
+
+def numbered_short(found):
+    """Short text of the numbered-pak window: what to do and which mods (the warning keeps the long text)."""
+    mods = ", ".join(tr("%s (%d)") % (mod, len(names)) for mod, names in found)
+    return (tr("Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s")
+            % (found[0][1][0], mods))
+
+
+def re_data_paths(organizer):
+    """(folder where REFramework data is gathered, shared by every profile; reframework\\data in the game folder)"""
+    merged = os.path.join(os.path.normpath(organizer.basePath()), core.RE_DATA_DIR)
+    game = game_dir(organizer)
+    return merged, os.path.join(game, "reframework", "data")
+
+
+def re_data_sources(organizer):
+    """reframework\\data places outside the data folder: [(label, path)]. Files there may not be read by the game."""
+    _merged, game_data = re_data_paths(organizer)
+    overwrite = os.path.join(os.path.normpath(organizer.overwritePath()), "reframework", "data")
+    return [(tr("game folder"), game_data), ("overwrite", overwrite)]
+
+
+def count_files(path):
+    return sum(len(files) for _root, _dirs, files in os.walk(path)) if os.path.isdir(path) else 0
+
+
+def mapping_on(organizer):
+    """Whether Fluffylike maps paks and data into the game (setting map_paks). When it is off nothing is mapped, so
+    reframework\\data elsewhere is where the game really keeps it and must not be moved into the shared data folder."""
+    try:
+        return bool(organizer.pluginSetting(MASTER_NAME, "map_paks"))
+    except Exception:
+        return True
+
+
+def re_data_items(organizer):
+    """What makes up the separate reframework\\data, for 'Don't ask again': each place that has files ("0:" game folder,
+    "1:" overwrite) and each file in it ("0:<path inside>"). Empty when there is nothing separate."""
+    items = []
+    if not mapping_on(organizer):
+        return items
+    for i, (_label, src) in enumerate(re_data_sources(organizer)):
+        if not count_files(src):
+            continue        # an empty folder holds nothing to move: not worth a window
+        items.append("%d:" % i)
+        for root, _dirs, files in os.walk(src):
+            for f in files:
+                items.append("%d:%s" % (i, os.path.relpath(os.path.join(root, f), src).replace("\\", "/")))
+    return items
+
+
+def re_data_result_lines(rep):
+    """Sentences saying how many data files were moved, left because of a name clash, and not moved."""
+    lines = [tr("Moved %d files into the data folder.") % rep["moved"]]
+    if rep["left"]:
+        lines.append(tr("%d were left where they were because a file of the same name already exists.") % rep["left"])
+    if rep["failed"]:
+        lines.append(tr("%d could not be moved. Close the game and try again.") % rep["failed"])
+    return lines
+
+
+def show_re_data_result(parent, rep):
+    """Window saying how many data files were moved (and how many were left because of a name clash)."""
+    text = ("\n".join(re_data_result_lines(rep)) + "\n\n"
+            + tr("You can open the data folder from Tools at the top of MO2 > %s.") % tr("Fluffylike: REFramework data folder"))
+    QtWidgets.QMessageBox.information(parent, tr("Fluffylike: REFramework data"), text)
+
+
+def re_data_short(organizer):
+    """Short text of the reframework\\data window: what to do and where the files are (the warning keeps the long text)."""
+    merged, _game_data = re_data_paths(organizer)
+    found = [tr("%s (files: %d)") % (label, count_files(src))
+             for label, src in re_data_sources(organizer) if count_files(src)]
+    return (tr("Mod settings files (body slider presets and the like) are kept apart and may not be applied to "
+               "the game. Move them into one place?\n\nLocation: %s\nMove to: %s") % (", ".join(found), merged))
+
+
+def re_data_text(organizer):
+    """Explanation of the separate reframework\\data (shared by the window and the warning). Rich text."""
+    merged, _game_data = re_data_paths(organizer)
+    found = [tr("%s (%s, files: %d)") % (label, src, count_files(src))
+             for label, src in re_data_sources(organizer) if count_files(src)]
+    return (tr("A reframework\\data folder exists separately in these places:<br>%s<br><br>"
+               "REFramework only looks for files in the one place where this folder really exists. Split "
+               "like this, the presets and settings files of mods (body sliders and the like) are not found "
+               "and scripts may fail.<br><br>"
+               "Press 'Fix' to move those files into the data folder shared by every profile (%s). "
+               "A file whose name already exists there is not moved and stays where it is "
+               "(sort those out yourself).")
+            % ("<br>".join(found), merged))
+
+
+def too_many_text(count):
+    return (tr("The enabled mods have %d paks in total. In testing, only up to %d mod paks were loaded. "
+               "Paks beyond that are not loaded (with older REFramework the game crashed during startup). "
+               "The limit may differ between setups. Reduce the mods or options that contain paks.")
+            % (count, core.PAK_LIMIT))
+
+
+def too_many_short(count):
+    """Short text of the pak-limit window (the warning keeps the long text)."""
+    return (tr("The enabled mods have %d paks, so paks beyond %d may not be applied to the game. "
+               "Reduce the mods or options that contain paks.") % (count, core.PAK_LIMIT))
+
+
+def import_re_data(organizer):
+    """Move the reframework\\data files of the game folder and overwrite into the data folder shared by every profile.
+
+    A file whose name already exists in the data folder is not moved and stays. Returns {'moved', 'left', 'failed'}
+    """
+    merged, _game_data = re_data_paths(organizer)
+    total = {"moved": 0, "left": 0, "failed": 0}
+    for label, src in re_data_sources(organizer):
+        if not os.path.isdir(src):
+            continue
+        rep = core.move_tree_no_overwrite(src, merged)
+        log("import re data:", label, src, rep)
+        total["moved"] += rep["moved"]
+        total["left"] += rep["left"]
+        total["failed"] += rep["failed"]
+    return total
+
+
+def empty_dir():
+    """Empty folder mapped onto the pak_mods place first. Uses the first place where it can be made. None if none."""
+    for base in (data_dir(), PLUGIN_DIR, os.path.join(tempfile.gettempdir(), "fluffylike_wilds")):
+        path = os.path.normpath(os.path.join(base, "_empty_pak_mods"))
+        try:
+            os.makedirs(path, exist_ok=True)
+            if not os.listdir(path):
+                return path
+        except OSError:
+            continue
+    return None
+
+
+class PreviewTab(QtWidgets.QWidget):
+    """Tab that shows the image and description of the mod selected in the mod list (next to Data, Saves, Downloads)."""
+
+    def __init__(self, owner, parent):
+        super().__init__(parent)
+        self.setObjectName("fluffylikeWildsPreview")
+        self._owner = owner
+        self._mod_name = None
+        self.image = ImageView(zoomable=False)      # next to the mod list, so it does not react to the wheel
+        self.title = QtWidgets.QLabel()
+        f = self.title.font()
+        f.setBold(True)
+        self.title.setFont(f)
+        self.title.setWordWrap(True)
+        self.desc = QtWidgets.QLabel()
+        self.desc.setWordWrap(True)
+        self.desc.setTextFormat(Qt.TextFormat.PlainText)
+        self.desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.button = QtWidgets.QPushButton(tr("Change options…"))
+        # on dark themes the default button looks like plain text, so it gets a white face with a black outline
+        self.button.setStyleSheet(
+            "QPushButton { background: white; color: black; border: 2px solid black; border-radius: 3px;"
+            " padding: 6px 18px; font-weight: bold; }"
+            "QPushButton:hover { background: #e6e6e6; }"
+            "QPushButton:pressed { background: #cccccc; }")
+        self.button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.button.clicked.connect(self._on_button)
+        lay = QtWidgets.QVBoxLayout(self)
+        lay.addWidget(self.image, 1)
+        lay.addWidget(self.title)
+        lay.addWidget(self.desc)
+        lay.addWidget(self.button, 0, Qt.AlignmentFlag.AlignLeft)
+        self.show_mod(None)
+
+    def _on_button(self):
+        if self._mod_name:
+            self._owner._change_by_name(self._mod_name)
+
+    def show_mod(self, mod, force=False):
+        """Unless force is set, the same mod as the one shown is not read again (it walks the whole folder)."""
+        if not force and mod is not None and not mod.isSeparator() and mod.name() == self._mod_name:
+            return
+        self._mod_name = None
+        if mod is None or mod.isSeparator():
+            self.image.set_image(None, tr("Select a mod to see its image"))
+            self.title.setText("")
+            self.desc.setText("")
+            self.button.setVisible(False)
+            return
+        self._mod_name = mod.name()
+        info = core.mod_preview(mod.absolutePath())
+        self.image.set_image(info["image"])
+        self.title.setText(mod.name())
+        lines = [info["description"]] if info["description"] else []
+        extra = [tr(label) % info[k] for k, label in (("version", "Version %s"), ("author", "Author %s")) if info[k]]
+        if extra:
+            lines.append(" · ".join(extra))
+        for source, count in core.added_sources(mod.absolutePath()):
+            lines.append(tr("+ Added: %s (%d options)") % (source, count))
+        self.desc.setText("\n".join(lines))
+        self.desc.setVisible(bool(lines))
+        # the button is shown only for mods with options to choose
+        self.button.setVisible(bool(info["managed"] and info["options"] > 1))
+
+
+tool_instance = None      # the tool, so the installer can select a mod in the mod list (select_mod)
+
+
+class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
+    def __init__(self):
+        mobase.IPluginTool.__init__(self)
+        mobase.IPluginFileMapper.__init__(self)
+        self._organizer = None
+        self._main_window = None
+        self._mod_list = None
+        self._preview = None
+        self._tabs = None
+        self._watcher = _MenuWatcher(self)
+        self._restart_needed = set()      # profiles given the force-load entry after MO2 had opened them
+        # only one refresh is ever scheduled: however many signals arrive, it runs once, 0.3 s after the last one
+        self._refresh_timer = QtCore.QTimer()
+        self._refresh_timer.setSingleShot(True)
+        self._refresh_timer.setInterval(300)
+        self._refresh_timer.timeout.connect(self._refresh)
+
+    # ---- IPlugin ----
+    def init(self, organizer):
+        global tool_instance
+        tool_instance = self
+        self._organizer = organizer
+        i18n.init(organizer)
+        ui.set_store(organizer, self.name())
+        set_data_dir(organizer)
+        self._forced_load("start")
+        self._ref_settings_at_start()
+        organizer.onUserInterfaceInitialized(self._ui_ready)
+        organizer.modList().onModStateChanged(lambda _changes: self._refresh_later())
+        organizer.modList().onModInstalled(lambda _mod: self._refresh_later())
+        organizer.modList().onModRemoved(lambda _name: self._refresh_later())
+        organizer.modList().onModMoved(lambda _mod, _old, _new: self._refresh_later())
+        organizer.onAboutToRun(self._about_to_run)
+        return True
+
+    def _about_to_run(self, app_path):
+        """Just before the game starts: if there are numbered mod paks, ask whether to rename them; if there are mod
+        paks in the game folder, tell about them. The run is stopped only when the user chose to open the game folder."""
+        try:
+            if not is_wilds(self._organizer):
+                return True
+            binary = self._organizer.managedGame().binaryName()
+            if os.path.basename(str(app_path)).lower() != os.path.basename(binary).lower():
+                return True
+            if not self._tell_restart():
+                return False        # MO2 has to be restarted first
+            self._ask_numbered("about to run", tr("Rename and run"), tr("Run as is"))
+            if self._tell_game_paks("about to run", tr("Run as is")):
+                return False        # the user is sorting out the game folder first
+            self._ask_re_data("about to run", tr("Fix and run"), tr("Run as is"))
+            if not self._tell_too_many():
+                return False        # the user chose not to run
+        except Exception:
+            log_exc("about to run")
+        return True
+
+    def _forced_load(self, when):
+        """Add the REFramework force-load entry if it is missing. If MO2 already had the profile open, it will not
+        see the entry until it is started again: such profiles are remembered."""
+        try:
+            opened = self._organizer.profile() is not None
+            log(when + ": profile open", opened)
+            if not opened:
+                ensure_forced_load_all(self._organizer)
+                return
+            written = ensure_forced_load(self._organizer, self._organizer.profilePath())
+            if written:
+                self._restart_needed.add(written)
+        except Exception:
+            log_exc("forced load")
+
+    def _ref_settings_at_start(self):
+        """When MO2 starts: move REFramework's own settings left in overwrite to where they are kept.
+        Read from the files: no profile is open."""
+        try:
+            on = self._organizer.pluginSetting(self.name(), "map_paks")
+            log("start: map_paks", repr(on))      # read in init(): shows whether MO2 has the settings loaded yet
+            info = read_mo2_instance(self._organizer)
+            if info is None or info["game"] != GAME_NAME:
+                return
+            if on:
+                # settings REFramework left in overwrite last time (first run, or the game outlived MO2)
+                log_ref_gather("start", core.gather_ref_settings(info["overwrite"],
+                                                                 ref_dir(self._organizer.basePath())))
+        except Exception:
+            log_exc("ref settings at start")
+
+    def forced_load_now(self, when):
+        """After REFramework was installed while MO2 runs: add the force-load entry if missing. True when it was
+        added (MO2 reads it only when it starts again)."""
+        try:
+            written = ensure_forced_load(self._organizer, self._organizer.profilePath(), ref_enabled=True)
+            log(when + ": forced load added", bool(written))
+            if written:
+                self._restart_needed.add(written)
+            return bool(written)
+        except Exception:
+            log_exc("forced load now")
+            return False
+
+    def _tell_restart(self):
+        """Just before the game starts: if MO2 has not read the force-load entry yet, say that REFramework will not
+        start until MO2 is restarted. Returns False when the user chose not to run."""
+        self._forced_load("about to run")
+        cur = os.path.normcase(os.path.normpath(self._organizer.profilePath()))
+        if cur not in self._restart_needed:
+            return True
+        box = QtWidgets.QMessageBox(self._main_window)
+        box.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+        box.setWindowTitle(tr("Fluffylike: REFramework"))
+        box.setText(tr("Close and reopen MO2 to use REFramework."))
+        run = box.addButton(tr("Run as is"), QtWidgets.QMessageBox.ButtonRole.AcceptRole)
+        stop = box.addButton(tr("Don't run"), QtWidgets.QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(stop)
+        if PROMPT_HOOK is not None:
+            QtCore.QTimer.singleShot(600, lambda: PROMPT_HOOK(box))
+        box.exec()
+        go = box.clickedButton() is run
+        box.deleteLater()
+        log("about to run: restart needed for forced load, run", go)
+        return go
+
+    def _startup_check(self):
+        """Right after MO2 starts: if there are numbered mod paks, ask whether to rename them."""
+        try:
+            tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename"), tr("Leave as is")))
+            self._tell_game_paks("startup", tr("Leave as is"))
+            self._ask_re_data("startup", tr("Fix"), tr("Leave as is"))
+            self._tell_other_installers("startup")
+        except Exception:
+            log_exc("startup check")
+
+    def _tell_other_installers(self, when):
+        """If a plugin that does not work with Fluffylike is on (another installer of Fluffy layout mods, LootPaks),
+        say so before anything is installed. Only the triangle warning told this before."""
+        found = other_installers(self._organizer)
+        paths = [path for _label, path in found]
+        if not found or only_known(self._organizer, self.name(), SKIP_OTHERS_KEY, paths):
+            return
+        box = QtWidgets.QMessageBox(self._main_window)
+        box.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+        box.setWindowTitle("Fluffylike")
+        # the file names are shown on their own lines: the user looks for them in the folder opened from here
+        extra = {path: plugin_translations(path) for _label, path in found}
+        box.setText(tr("Plugins that do not work with Fluffylike: %s")
+                    % "".join("\n\n%s%s\n(%s)\n→ %s" % (os.path.basename(path),
+                                                          "".join("\n+ translations\\" + os.path.basename(q)
+                                                                  for q in extra[path]), label, plugin_reason(path))
+                              for label, path in found))
+        delete_btn = box.addButton(tr("Delete (to Recycle Bin)"), QtWidgets.QMessageBox.ButtonRole.DestructiveRole)
+        open_btn = box.addButton(tr("Open plugins folder"), QtWidgets.QMessageBox.ButtonRole.ActionRole)
+        box.addButton(tr("OK"), QtWidgets.QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(delete_btn)
+        again = QtWidgets.QCheckBox(tr("Don't ask again about this"))
+        box.setCheckBox(again)
+        if PROMPT_HOOK is not None:
+            QtCore.QTimer.singleShot(600, lambda: PROMPT_HOOK(box))
+        opened = False
+        while True:
+            box.exec()
+            if box.clickedButton() is not open_btn:
+                break
+            # the window stays (shown again) so the file names can be read while deleting
+            opened = True
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(os.path.dirname(PLUGIN_DIR)))
+        delete = box.clickedButton() is delete_btn
+        skip = again.isChecked()
+        box.deleteLater()
+        if skip:
+            remember(self._organizer, self.name(), SKIP_OTHERS_KEY, paths)
+        log(when + ": other installers", paths, "open folder", opened, "delete", delete, "skip next", skip)
+        if delete:
+            self._trash_plugins(paths + [q for p in paths for q in extra[p]])
+
+    def _trash_plugins(self, paths):
+        """Send the given plugin files and their translation files to the Recycle Bin (only when the user pressed
+        the button). MO2 keeps a plugin it already loaded until it is restarted."""
+        failed = []
+        for path in paths:
+            try:
+                res = QtCore.QFile.moveToTrash(path)
+                ok = res[0] if isinstance(res, tuple) else bool(res)
+            except Exception:
+                ok = False
+            log("other installers: to Recycle Bin", path, ok)
+            if not ok:
+                failed.append(os.path.basename(path))
+        if failed:
+            text = tr("Could not delete: %s\nDelete it from the plugins folder yourself.") % ", ".join(failed)
+            QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike", text)
+        else:
+            QtWidgets.QMessageBox.information(self._main_window, "Fluffylike",
+                                              tr("Moved to the Recycle Bin. Restart MO2."))
+
+    def _warning_box(self, title, text, yes_text, no_text, again_text=None):
+        """Warning window with two buttons and a 'Don't ask again' check (again_text, default 'Don't ask again about
+        this'). Returns (box, yes button, check)."""
+        box = QtWidgets.QMessageBox(self._main_window)
+        box.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+        box.setWindowTitle(title)
+        box.setText(text)
+        yes = box.addButton(yes_text, QtWidgets.QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(no_text, QtWidgets.QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(yes)
+        again = QtWidgets.QCheckBox(again_text or tr("Don't ask again about this"))
+        box.setCheckBox(again)
+        box.rename_button = yes
+        if PROMPT_HOOK is not None:
+            QtCore.QTimer.singleShot(600, lambda: PROMPT_HOOK(box))
+        box.exec()
+        return box, yes, again
+
+    def _ask_re_data(self, when, yes_text, no_text):
+        """If reframework\\data exists separately, ask whether to move its files into the data folder."""
+        items = re_data_items(self._organizer)
+        if not items or only_known(self._organizer, self.name(), SKIP_RE_DATA_KEY, items):
+            return
+        box, yes, again = self._warning_box(tr("Fluffylike: REFramework data"), re_data_short(self._organizer),
+                                          yes_text, no_text)
+        do_fix = box.clickedButton() is yes
+        skip = again.isChecked()
+        box.deleteLater()
+        if skip:
+            remember(self._organizer, self.name(), SKIP_RE_DATA_KEY, items)
+        log(when + ": separate re data", len(items), "fix", do_fix, "skip next", skip)
+        if not do_fix:
+            return
+        rep = import_re_data(self._organizer)
+        log(when + ": import re data", rep)
+        pak_changed()       # lets the warning plugin look again
+        show_re_data_result(self._main_window, rep)
+
+    def _tell_too_many(self):
+        """Just before the game starts: if more paks are enabled than are loaded, say so. Returns False when the
+        user chose not to run. Asks again only when the count goes above the one the user was last told about."""
+        count, _failed = pak_status(self._organizer)
+        if count <= core.PAK_LIMIT:
+            return True
+        try:
+            told = int(self._organizer.persistent(self.name(), SKIP_TOO_MANY_KEY, 0) or 0)
+        except Exception:
+            told = 0
+        if count <= told:
+            return True
+        box, yes, again = self._warning_box(tr("Fluffylike: pak limit"), too_many_short(count),
+                                          tr("Run as is"), tr("Don't run"))
+        run = box.clickedButton() is yes
+        skip = again.isChecked()
+        box.deleteLater()
+        if skip:
+            self._organizer.setPersistent(self.name(), SKIP_TOO_MANY_KEY, count, True)
+        log("about to run: paks", count, "run", run, "skip next", skip)
+        return run
+
+    def _tell_game_paks(self, when, no_text):
+        """If mod paks were put straight into the game folder, tell about them in a window.
+        Returns True when the user chose to open the game folder."""
+        names = game_folder_paks(self._organizer)
+        if not names or only_known(self._organizer, self.name(), SKIP_GAME_PAKS_KEY, names):
+            return False
+        game = game_dir(self._organizer)
+        box, open_btn, again = self._warning_box(tr("Fluffylike: mod paks in the game folder"), game_paks_short(names),
+                                                 tr("Open game folder"), no_text,
+                                                 tr("Don't ask again about these paks"))
+        do_open = box.clickedButton() is open_btn
+        skip = again.isChecked()
+        box.deleteLater()
+        if skip:
+            remember(self._organizer, self.name(), SKIP_GAME_PAKS_KEY, names)
+        log(when + ": game folder paks", len(names), "open folder", do_open, "skip next", skip)
+        if do_open:
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(game))
+        return do_open
+
+    def _ask_numbered(self, when, yes_text, no_text):
+        """If there are numbered mod paks, ask in a window and rename them if told to. Returns the names of the mods renamed."""
+        found = numbered_pak_mods(self._organizer)
+        if not found:
+            return []
+        items = ["%s/%s" % (mod, pak) for mod, paks in found for pak in paks]
+        if only_known(self._organizer, self.name(), SKIP_NUMBERED_KEY, items):
+            return []
+        box, rename, again = self._warning_box(tr("Fluffylike: numbered pak names"), numbered_short(found),
+                                               yes_text, no_text, tr("Don't ask again about these paks"))
+        do_rename = box.clickedButton() is rename
+        skip = again.isChecked()
+        box.deleteLater()
+        if skip:
+            remember(self._organizer, self.name(), SKIP_NUMBERED_KEY, items)
+        log(when + ": numbered paks", sum(len(n) for _m, n in found), "rename", do_rename, "skip next", skip)
+        if not do_rename:
+            return []
+        mods, _count = strip_numbered_paks(self._organizer)
+        pak_changed()
+        return mods
+
+    def name(self):
+        return MASTER_NAME
+
+    def localizedName(self):
+        return "Fluffylike"
+
+    def author(self):
+        return AUTHOR
+
+    def description(self):
+        return tr("Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes "
+                  "mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and "
+                  "REFramework settings in folders shared by every profile, and adds REFramework to the forced load "
+                  "list of the game's executable.")
+
+    def version(self):
+        return mobase.VersionInfo(*VERSION)
+
+    def settings(self):
+        return [
+            # Setting descriptions are always English: MO2 reads them once while loading plugins, before init(),
+            # when the language setting cannot be read yet (they showed in the system language whatever was chosen).
+            mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
+            mobase.PluginSetting(i18n.SETTING_KEY, "Language: auto (follows MO2) or one of: %s. Windows opened "
+                                 "after the change use it; the tab title and menu names change after MO2 restarts."
+                                 % ", ".join(i18n.available()), "auto"),
+        ]
+
+    def requirements(self):
+        return wilds_only()
+
+    # ---- IPluginTool ----
+    def displayName(self):
+        return tr("Fluffylike: open preview tab")
+
+    def tooltip(self):
+        return tr("Opens the preview tab on the right. Right-click a mod to change its options.")
+
+    def icon(self):
+        return QtGui.QIcon()
+
+    def display(self):
+        if self._preview is not None and self._tabs is not None:
+            self._tabs.setCurrentWidget(self._preview)
+
+    def _find_right_tabs(self, main_window):
+        """The tab group that holds Data, Saves and Downloads. Found by walking up from the downloads tab (objectName downloadTab)."""
+        for name in ("downloadTab", "dataTab", "savesTab"):
+            w = main_window.findChild(QtWidgets.QWidget, name)
+            while w is not None:
+                if isinstance(w, QtWidgets.QTabWidget):
+                    return w
+                w = w.parentWidget()
+        return None
+
+    # ---- IPluginFileMapper ----
+    def mappings(self):
+        try:
+            if not is_wilds(self._organizer) or not self._organizer.pluginSetting(self.name(), "map_paks"):
+                return []
+            game = game_dir(self._organizer)
+            return self._pak_mappings(game) + self._re_data_mappings(game) + self._ref_settings_mappings(game)
+        except Exception:
+            log_exc("mappings")
+            return []
+
+    def _pak_mappings(self, game):
+        try:
+            failed = []
+            plan = pak_plan(self._organizer, failed)
+            for path, why in failed:
+                log("mappings: skipped mod", path, why)
+            if not plan:
+                return []
+            dst = os.path.join(game, "pak_mods")
+            # Files cannot be mapped into a folder that does not exist, so an empty folder is mapped there first
+            empty = empty_dir()
+            if empty is None:
+                log("mappings: could not make an empty folder, paks not mapped")
+                return []
+            out = [mobase.Mapping(empty, dst, True, False)]
+            for src, name in plan:
+                out.append(mobase.Mapping(src, os.path.join(dst, name), False, False))
+            log("mappings:", len(plan), "paks ->", dst, "| empty dir", empty)
+            return out
+        except Exception:
+            log_exc("pak mappings")
+            return []
+
+    def _ref_settings_mappings(self, game):
+        """REFramework's own settings (menu key and so on), kept in <base>\\fluffylike_ref and shared by every
+        profile: gather them from overwrite first, then map them to the top of the game folder.
+
+        Tested 2026-12-17: REFramework reads and saves a file mapped this way, and a mapped file is used even when
+        overwrite holds a file of the same name. A file a mod or the real game folder already has is not mapped."""
+        try:
+            kept = ref_dir(self._organizer.basePath())
+            log_ref_gather("mappings", core.gather_ref_settings(os.path.normpath(self._organizer.overwritePath()), kept))
+            mods = active_mod_paths(self._organizer)
+            out = []
+            for n in core.REF_SETTINGS_FILES:
+                src = os.path.join(kept, n)
+                if not os.path.isfile(src):
+                    continue
+                if os.path.isfile(os.path.join(game, n)) or any(os.path.isfile(os.path.join(m, n)) for m in mods):
+                    log("mappings: ref settings", n, "is in a mod or the game folder; the kept copy is not used")
+                    continue
+                out.append(mobase.Mapping(src, os.path.join(game, n), False, False))
+            log("mappings: ref settings", [os.path.basename(m.source) for m in out])
+            return out
+        except Exception:
+            log_exc("ref settings mappings")
+            return []
+
+    def _re_data_mappings(self, game):
+        """Gather the reframework\\data files of the active mods into one folder and make it appear as the game's
+        reframework\\data.
+
+        REFramework's folder listing (fs.glob) only finds files in the one real location of the data folder
+        (found by testing). Spread over the mods they are not found, so they are gathered in one place. Files
+        the game creates also end up in that folder.
+        """
+        try:
+            # in the instance's base folder: one per instance, shared by every profile (profiles are mostly used to
+            # turn mods on and off, and the mods' settings should stay as they are)
+            merged, dst = re_data_paths(self._organizer)
+            rep = core.sync_re_data(active_mod_paths(self._organizer), merged)
+            log("mappings: re data", rep, "->", dst, "| merged", merged)
+            if os.path.isdir(dst):
+                log("mappings: reframework\\data really exists in the game folder; the gathered folder may be ignored")
+            return [mobase.Mapping(merged, dst, True, True)]
+        except Exception:
+            log_exc("re data mappings")
+            return []
+
+    # ---- user interface ----
+    def _ui_ready(self, main_window):
+        try:
+            self._main_window = main_window
+            if not is_wilds(self._organizer):
+                return
+            self._mod_list = main_window.findChild(QtWidgets.QAbstractItemView, "modList")
+            if self._mod_list is None:
+                log("modList widget not found")
+                return
+            QtWidgets.QApplication.instance().installEventFilter(self._watcher)
+            self._tabs = self._find_right_tabs(main_window)
+            if self._tabs is None:
+                log("right tab group not found: no preview tab")
+            else:
+                self._preview = PreviewTab(self, self._tabs)
+                self._tabs.addTab(self._preview, tr("Preview"))
+                log("preview tab added at", self._tabs.indexOf(self._preview), "in", self._tabs.objectName())
+            self._mod_list.selectionModel().currentChanged.connect(lambda cur, _prev: self._on_current(cur))
+            self._mod_list.clicked.connect(self._on_current)
+            self._on_current(self._mod_list.currentIndex())
+            self._refresh_later()
+            QtCore.QTimer.singleShot(800, self._startup_check)      # ask once the window is fully up
+        except Exception:
+            log_exc("ui_ready")
+
+    def _on_current(self, index):
+        try:
+            if self._preview is not None:
+                self._preview.show_mod(self.mod_at(index))
+        except Exception:
+            log_exc("preview")
+
+    def _refresh_later(self):
+        self._refresh_timer.start()        # if already scheduled, the countdown starts over
+
+    def _refresh(self):
+        try:
+            if self._preview is None:
+                return
+            # the mod content may have changed, so read it again even if it is the same mod
+            self._preview.show_mod(self.current_mod(), force=True)
+        except Exception:
+            log_exc("refresh")
+
+    def mod_at(self, index):
+        """A row of the mod list -> IModInterface (None for separators and the like)."""
+        if index is None or not index.isValid():
+            return None
+        name = index.sibling(index.row(), 0).data(Qt.ItemDataRole.DisplayRole)
+        if not name:
+            return None
+        return self._organizer.modList().getMod(str(name))
+
+    def current_mod(self):
+        if self._mod_list is None:
+            return None
+        return self.mod_at(self._mod_list.currentIndex())
+
+    def select_mod(self, name):
+        """Select the mod of that name in the mod list (after options were added to it from another archive)."""
+        self._reselect(name)
+
+    def _reselect(self, name):
+        """Select the row of that name in the mod list again (left alone if it is already selected)."""
+        try:
+            view = self._mod_list
+            if view is None:
+                return
+            cur = self.current_mod()
+            selected = view.selectionModel().hasSelection()
+            log("reselect", name, "| current", cur.name() if cur is not None else None, "| selected", selected)
+            if cur is not None and cur.name() == name and selected:
+                return
+            model = view.model()
+            hits = model.match(model.index(0, 0), Qt.ItemDataRole.DisplayRole, name, 1,
+                               Qt.MatchFlag.MatchExactly | Qt.MatchFlag.MatchRecursive)
+            if hits:
+                view.setCurrentIndex(hits[0])
+                view.scrollTo(hits[0])
+                cur = self.current_mod()
+                log("reselect done | current", cur.name() if cur is not None else None,
+                    "| selected", view.selectionModel().hasSelection())
+        except Exception:
+            log_exc("reselect")
+
+    def on_menu_show(self, menu):
+        if menu.property("fluffylike_added"):
+            return
+        w = menu.parentWidget()
+        while w is not None and w is not self._mod_list:
+            w = w.parentWidget()
+        if w is None:
+            return
+        # Only the outermost menu gets the entry. Submenus such as "Send to" and "Change Categories" also hang
+        # directly off the mod list (found by testing), so the parent alone cannot tell them apart. If another
+        # menu is already showing, this one is taken to be a submenu.
+        for other in QtWidgets.QApplication.topLevelWidgets():
+            if other is not menu and isinstance(other, QtWidgets.QMenu) and other.isVisible():
+                return
+        mod = self.current_mod()
+        if mod is None or not core.is_managed(mod.absolutePath()):
+            return
+        # a mod with one option has nothing to choose (same rule as the preview tab's button)
+        if sum(1 for o in core.scan_installed(mod.absolutePath()) if o.kind == "option") < 2:
+            return
+        menu.setProperty("fluffylike_added", True)
+        act = QtGui.QAction(tr("Change options…"), menu)
+        act.triggered.connect(lambda _checked=False, name=mod.name(): self._change_by_name(name))
+        first = menu.actions()[0] if menu.actions() else None
+        menu.insertAction(first, act)
+        if first is not None:
+            menu.insertSeparator(first)
+
+    def _change_by_name(self, name):
+        # open the window after the menu has closed
+        QtCore.QTimer.singleShot(0, lambda: self._change_now(name))
+
+    def _change_now(self, name):
+        mod = self._organizer.modList().getMod(name)
+        if mod is not None:
+            self.change_options(mod)
+
+    # ---- changing options ----
+    def change_options(self, mod):
+        try:
+            path = mod.absolutePath()
+            if core.locked_files(path):
+                # the running game holds deployed files: changing now would leave files behind
+                QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike", tr("A file of this mod is in use by another program (usually the game). Close it and try again."))
+                return False
+            options = core.scan_installed(path)
+            name = mod.name()
+            length, longest = core.longest_option_path(path, options)
+            if length > core.MAX_PATH_CHARS:
+                # Windows reports a too-long path as missing: old files would stay behind unlisted
+                log("change options: path too long", length, longest)
+                over = length - core.MAX_PATH_CHARS
+                text = tr("Some file paths are too long for Windows (longest %d characters, limit %d).") % (
+                    length, core.MAX_PATH_CHARS)
+                if over < len(name.strip()):
+                    text += "\n" + tr("Shorten the mod name by %d characters, or move MO2 to a shorter folder.") % over
+                else:
+                    text += "\n" + tr("Move MO2 to a shorter folder.")
+                QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike", text)
+                return False
+            state = core.load_state(path)
+            dlg = OptionsDialog(name, options, state["enabled"], self._main_window,
+                                other_paks=other_paks(self._organizer, name), sources=core.option_sources(path))
+            # take the values out first, then delete the window (otherwise it stays until MO2 closes)
+            ok = run_dialog(dlg)
+            enabled = dlg.enabled() if ok else None
+            dlg.deleteLater()
+            if not ok:
+                return False
+            try:
+                rep = core.apply_options(path, enabled)
+            except Exception:
+                # part of the files changed (the state lists what is really there): MO2 still has to be told
+                tell_changed(self._organizer, [name])
+                raise
+            log("options changed", name, enabled, "| loose files", rep,
+                "| paks", len(core.mod_paks(path)), "(linked into pak_mods when the game starts)")
+            tell_skipped(self._main_window, rep["skipped"])
+            # MO2 may have rebuilt its list while the window was open, so the mod is looked up again by name
+            tell_changed(self._organizer, [name])
+            # rebuilding the list drops the selected row, so select it again by name
+            QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+            self._refresh_later()
+            pak_changed()
+            return True
+        except Exception:
+            log_exc("change_options")
+            QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike",
+                                          tr("Something went wrong while changing options. "
+                                             "Check fluffylike.log in the plugin folder."))
+            return False
+
+
+PROBLEM_TOO_MANY = 0       # the mod paks are close to the limit
+PROBLEM_UNREADABLE = 1     # some mods could not be read and their paks were left out
+PROBLEM_GAME_RE_DATA = 2   # reframework\data has files in the game folder or overwrite, apart from the gathered data
+PROBLEM_NUMBERED_PAK = 3   # there are mod paks with numbered names (not loaded by the latest REFramework)
+PROBLEM_OTHER_INSTALLER = 4    # a plugin that does not work with Fluffylike is active (other installer, LootPaks)
+PROBLEM_GAME_FOLDER_PAK = 5    # mod paks were put straight into the game folder (not loaded, not managed by MO2)
+diagnose_instance = None   # used by the test harness to find the warning plugin
+
+# Other MO2 plugins that also install Fluffy layout archives: (file in the plugins folder, plugin name, label).
+# Without a known plugin name only the file is checked (then it warns even if that plugin is turned off).
+OTHER_INSTALLERS = (
+    ("installer_monsterhunterwilds.py", "Monster Hunter Wilds Installer",
+     "Mod Organizer 2 Support Plugin - Monster Hunter Wilds (Nexus site/1783)"),
+    ("MhwsInstaller.py", None, "Fluffy installer plugin by aqeqqq"),
+    # not an installer: a tool that renames mod paks to numbered names (re_chunk_000...patch_NNN.pak), which the
+    # latest REFramework does not load and Fluffylike renames back
+    ("LootPaks.py", "LootPaks", "LootPaks by aqeqqq"),
+)
+
+
+def plugin_reason(plugin_path):
+    """Why a plugin in OTHER_INSTALLERS has to go, in one short line."""
+    if os.path.basename(plugin_path).lower() == "lootpaks.py":
+        return tr("Renames mod paks to numbered names, which the latest REFramework does not load.")
+    return tr("Installs Fluffy layout mods in place of Fluffylike, so their options cannot be changed.")
+
+
+def plugin_translations(plugin_path):
+    """Translation files that came with a plugin file: MO2's translations\\<plugin file name>_<language>.qm."""
+    stem = os.path.splitext(os.path.basename(plugin_path))[0].lower()
+    folder = os.path.join(os.path.dirname(os.path.dirname(plugin_path)), "translations")
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return []
+    return [os.path.join(folder, n) for n in sorted(names)
+            if n.lower().startswith(stem + "_") and n.lower().endswith(".qm")]
+
+
+def other_installers(organizer):
+    """Labels and files of the plugins that do not work with Fluffylike (other Fluffy layout installers, LootPaks)
+    that are present and not turned off."""
+    plugins = os.path.dirname(PLUGIN_DIR)
+    found = []
+    for file_name, plugin_name, label in OTHER_INSTALLERS:
+        path = os.path.join(plugins, file_name)
+        if not os.path.isfile(path):
+            continue
+        if plugin_name is None:
+            found.append((label, path))
+            continue
+        try:
+            if not organizer.isPluginEnabled(plugin_name):
+                continue
+        except Exception:
+            pass
+        try:
+            if organizer.pluginSetting(plugin_name, "enabled") is False:     # that plugin's own on/off setting
+                continue
+        except Exception:
+            pass
+        found.append((label, path))
+    return found
+
+
+class FluffylikeDiagnose(mobase.IPluginDiagnose):
+    """Reports problems to the MO2 warnings (triangle icon), such as mod paks getting close to the limit."""
+
+    def __init__(self):
+        super().__init__()
+        self._organizer = None
+        self._cached = None            # (time measured, (pak count, mods left out))
+        global diagnose_instance
+        diagnose_instance = self
+
+    def init(self, organizer):
+        self._organizer = organizer
+        i18n.init(organizer)
+        # recompute the warnings on everything that may change the pak count
+        organizer.modList().onModStateChanged(lambda _changes: self._changed())
+        organizer.modList().onModInstalled(lambda _mod: self._changed())
+        organizer.modList().onModRemoved(lambda _name: self._changed())
+        organizer.onProfileChanged(lambda _old, _new: self._changed())
+        _pak_listeners.append(self._changed)       # options changed in the options window (pak_changed)
+        return True
+
+    def _changed(self):
+        try:
+            self._cached = None
+            self._invalidate()
+        except Exception:
+            log_exc("diagnose changed")
+
+    def name(self):
+        return "Fluffylike Pak Count"
+
+    def master(self):
+        return MASTER_NAME      # shown under Fluffylike in the settings
+
+    def localizedName(self):
+        return "Fluffylike Checks"     # plugin names stay English everywhere; descriptions are translated
+
+    def author(self):
+        return AUTHOR
+
+    def description(self):
+        return (tr("Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), "
+                   "numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could "
+                   "not be read, and plugins that do not work with Fluffylike.")
+                % (core.PAK_WARN, core.PAK_LIMIT))
+
+    def version(self):
+        return mobase.VersionInfo(*VERSION)
+
+    def settings(self):
+        return []
+
+    def requirements(self):
+        return wilds_only()
+
+    def _status(self):
+        """(pak count, names of the mods left out as unreadable).
+
+        MO2 asks for the problems, the short and the long description one after another. So that every mod is not
+        walked again each time, the result is kept for 2 seconds only (short, so a new value shows soon after
+        options change).
+        """
+        now = time.monotonic()
+        if self._cached is not None and now - self._cached[0] < 2.0:
+            return self._cached[1]
+        try:
+            value = pak_status(self._organizer)
+        except Exception:
+            log_exc("diagnose")
+            value = (0, [])
+        self._cached = (now, value)
+        return value
+
+    def _count(self):
+        return self._status()[0]
+
+    def _game_re_data_blocks(self):
+        """Whether the game folder or overwrite has files in its own reframework\\data (then the data is split and may not be read)."""
+        try:
+            if not mapping_on(self._organizer):
+                return False
+            return any(count_files(src) for _label, src in re_data_sources(self._organizer))   # empty: nothing split
+        except Exception:
+            log_exc("diagnose re data")
+            return False
+
+    def activeProblems(self):
+        n, failed = self._status()
+        out = []
+        if n >= core.PAK_WARN:
+            out.append(PROBLEM_TOO_MANY)
+        if failed:
+            out.append(PROBLEM_UNREADABLE)
+        if self._game_re_data_blocks():
+            out.append(PROBLEM_GAME_RE_DATA)
+        if self._numbered():
+            out.append(PROBLEM_NUMBERED_PAK)
+        if self._others():
+            out.append(PROBLEM_OTHER_INSTALLER)
+        if self._game_paks():
+            out.append(PROBLEM_GAME_FOLDER_PAK)
+        return out
+
+    def _game_paks(self):
+        try:
+            return game_folder_paks(self._organizer)
+        except Exception:
+            log_exc("diagnose game folder paks")
+            return []
+
+    def _others(self):
+        try:
+            return other_installers(self._organizer)
+        except Exception:
+            log_exc("diagnose other installers")
+            return []
+
+    def _numbered(self):
+        try:
+            return numbered_pak_mods(self._organizer)
+        except Exception:
+            log_exc("diagnose numbered")
+            return []
+
+    def shortDescription(self, key):
+        if key == PROBLEM_GAME_FOLDER_PAK:
+            return tr("Mod paks put directly in the game folder are not loaded: %d") % len(self._game_paks())
+        if key == PROBLEM_OTHER_INSTALLER:
+            return tr("A plugin that does not work with Fluffylike is active")
+        if key == PROBLEM_NUMBERED_PAK:
+            return tr("Some mod paks have a number in their name and are not loaded by the latest REFramework")
+        if key == PROBLEM_GAME_RE_DATA:
+            return tr("A separate reframework\\data exists, so the REFramework data of mods may not be read")
+        if key == PROBLEM_UNREADABLE:
+            return tr("Mods whose paks were left out because they could not be read: %d") % len(self._status()[1])
+        return tr("Mod paks enabled: %d (limit %d)") % (self._count(), core.PAK_LIMIT)
+
+    def fullDescription(self, key):
+        if key == PROBLEM_GAME_FOLDER_PAK:
+            found = self._game_paks()
+            if not found:
+                return ""
+            return game_paks_text(game_dir(self._organizer), found).replace("\n", "<br>")
+        if key == PROBLEM_OTHER_INSTALLER:
+            found = self._others()
+            if not found:
+                return ""
+            return (tr("These plugins do not work with Fluffylike:<br>%s<br><br>"
+                       "Another installer may install Fluffy layout mods instead of Fluffylike; their options then "
+                       "cannot be changed. LootPaks gives mod paks numbered names, which the latest REFramework does "
+                       "not load. Turn them off in Settings > Plugins, or remove their files from the plugins folder "
+                       "and restart MO2.")
+                    % "<br>".join("%s (%s)" % (label, path) for label, path in found))
+        if key == PROBLEM_NUMBERED_PAK:
+            found = self._numbered()
+            if not found:
+                return ""
+            return (numbered_text(found).replace("\n", "<br>")
+                    + "<br><br>" + tr("Press 'Fix' to rename the files of those paks."))
+        if key == PROBLEM_GAME_RE_DATA:
+            return re_data_text(self._organizer)
+        if key == PROBLEM_UNREADABLE:
+            return (tr("Reading the folders of these mods failed, so their paks are left out when the game starts "
+                       "(other mods are fine): %s. The detailed error is in fluffylike.log in the plugin folder. "
+                       "Try installing the mod again.")
+                    % ", ".join(self._status()[1]))
+        return too_many_text(self._count())
+
+    def hasGuidedFix(self, key):
+        return key in (PROBLEM_GAME_RE_DATA, PROBLEM_NUMBERED_PAK)
+
+    def startGuidedFix(self, key):
+        if key == PROBLEM_NUMBERED_PAK:
+            try:
+                mods, count = strip_numbered_paks(self._organizer)
+                log("guided fix: numbered paks", count, mods)
+                tell_changed(self._organizer, mods)
+                self._changed()
+            except Exception:
+                log_exc("guided fix numbered")
+            return
+        if key != PROBLEM_GAME_RE_DATA or not mapping_on(self._organizer):
+            return
+        try:
+            rep = import_re_data(self._organizer)
+            log("guided fix: import re data", rep)
+            self._changed()
+            show_re_data_result(QtWidgets.QApplication.activeWindow(), rep)
+        except Exception:
+            log_exc("guided fix")
+
+
+class ReDataDialog(QtWidgets.QDialog):
+    """Window with the two folders shared by every profile: the REFramework data folder (with a button that moves
+    data files kept separately in the game folder or overwrite into it) and the REFramework settings folder."""
+
+    def __init__(self, organizer, parent=None):
+        super().__init__(parent)
+        self._organizer = organizer
+        self.setWindowTitle(tr("Fluffylike: REFramework data"))
+        self.setMinimumWidth(640)
+        lay = QtWidgets.QVBoxLayout(self)
+
+        # mod data: reframework\data of script mods
+        box, self.data_path, self.data_count = self._folder_box(
+            lay, tr("Mod data"), tr("Settings and presets of REFramework script mods (reframework\\data)"),
+            self._merged)
+        self.sep_label = QtWidgets.QLabel()
+        self.sep_label.setWordWrap(True)
+        self.import_btn = QtWidgets.QPushButton()
+        self.import_btn.clicked.connect(self.do_import)
+        sep_row = QtWidgets.QHBoxLayout()
+        sep_row.addWidget(self.sep_label, 1)
+        sep_row.addWidget(self.import_btn)
+        box.layout().addLayout(sep_row)
+        self.note = QtWidgets.QLabel()
+        self.note.setWordWrap(True)
+        box.layout().addWidget(self.note)
+
+        # REFramework's own settings (re2_fw_config.txt ...)
+        _box, self.ref_path, self.ref_count = self._folder_box(
+            lay, tr("REFramework settings"), tr("REFramework's own settings, such as fonts and window positions"),
+            self._ref)
+
+        row = QtWidgets.QHBoxLayout()
+        row.addStretch(1)
+        close_btn = QtWidgets.QPushButton(tr("Close"))
+        close_btn.clicked.connect(self.accept)
+        row.addWidget(close_btn)
+        lay.addLayout(row)
+        self.refresh()
+
+    def _folder_box(self, lay, title, about, where):
+        """A titled box: one line about the folder, its path and file count, and an 'Open folder' button."""
+        box = QtWidgets.QGroupBox(title)
+        inner = QtWidgets.QVBoxLayout(box)
+        about_label = QtWidgets.QLabel(about)
+        about_label.setWordWrap(True)
+        inner.addWidget(about_label)
+        row = QtWidgets.QHBoxLayout()
+        path = QtWidgets.QLabel()
+        path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        count = QtWidgets.QLabel()
+        open_btn = QtWidgets.QPushButton(tr("Open folder"))
+        open_btn.clicked.connect(lambda: self.open_folder(where()))
+        row.addWidget(path, 1)
+        row.addWidget(count)
+        row.addWidget(open_btn)
+        inner.addLayout(row)
+        lay.addWidget(box)
+        return box, path, count
+
+    def _merged(self):
+        return re_data_paths(self._organizer)[0]
+
+    def _ref(self):
+        return ref_dir(self._organizer.basePath())
+
+    def refresh(self, note=""):
+        for path_label, count_label, where in ((self.data_path, self.data_count, self._merged()),
+                                               (self.ref_path, self.ref_count, self._ref())):
+            path_label.setText(where)
+            count_label.setText(tr("Files: %d") % count_files(where))
+        on = mapping_on(self._organizer)
+        # with map_paks off this folder is not used by the game and the separate files are the real ones: no moving
+        found = []
+        if on:
+            for label, src in re_data_sources(self._organizer):
+                n = count_files(src)
+                if n:
+                    found.append((label, src, n))     # the separate reframework\\data places that hold files
+        total = sum(n for _label, _src, n in found)
+        # the separate files line and its button show only when there is something to move
+        if on:
+            self.sep_label.setText("\n".join(tr("⚠ Separate files in %s: %d") % (label, n)
+                                             for label, _src, n in found))
+        else:
+            self.sep_label.setText(tr("Pak mapping (map_paks) is off, so the game does not use this folder."))
+        self.sep_label.setToolTip("\n".join(src for _label, src, _n in found))
+        self.import_btn.setText(tr("Move into this folder (%d)") % total)
+        self.sep_label.setVisible(bool(found) or not on)
+        self.import_btn.setVisible(bool(found))
+        self.note.setText(note)
+        self.note.setVisible(bool(note))
+
+    def open_folder(self, folder):
+        os.makedirs(folder, exist_ok=True)
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(folder))
+
+    def do_import(self):
+        try:
+            rep = import_re_data(self._organizer)
+            self.refresh(" ".join(re_data_result_lines(rep)))
+            pak_changed()                   # make the warnings recompute
+        except Exception:
+            log_exc("import re data")
+            self.refresh(tr("Moving failed. Check fluffylike.log in the plugin folder."))
+
+
+class FluffylikeDataTool(mobase.IPluginTool):
+    """The 'REFramework data folder' entry in the tools menu."""
+
+    def __init__(self):
+        super().__init__()
+        self._organizer = None
+        self._parent = None
+
+    def init(self, organizer):
+        self._organizer = organizer
+        i18n.init(organizer)
+        return True
+
+    def name(self):
+        return "Fluffylike RE Data"
+
+    def master(self):
+        return MASTER_NAME
+
+    def localizedName(self):
+        return "Fluffylike REFramework Data"     # plugin names stay English everywhere; descriptions are translated
+
+    def author(self):
+        return AUTHOR
+
+    def description(self):
+        return tr("Opens the REFramework mod data and settings folders, and moves data files kept separately in "
+                  "the game folder or overwrite into the mod data folder.")
+
+    def version(self):
+        return mobase.VersionInfo(*VERSION)
+
+    def settings(self):
+        return []
+
+    def requirements(self):
+        return wilds_only()
+
+    def displayName(self):
+        return tr("Fluffylike: REFramework data folder")
+
+    def tooltip(self):
+        return tr("Opens the folder where the settings and presets of script mods are gathered, or imports data "
+                  "files kept elsewhere.")
+
+    def icon(self):
+        return QtGui.QIcon()
+
+    def setParentWidget(self, widget):
+        self._parent = widget
+
+    def display(self):
+        try:
+            dlg = ReDataDialog(self._organizer, self._parent)
+            run_dialog(dlg)
+            dlg.deleteLater()
+        except Exception:
+            log_exc("re data tool")

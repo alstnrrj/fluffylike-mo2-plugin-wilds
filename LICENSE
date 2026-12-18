@@ -1,21 +1,32 @@
-MIT License
+Fluffylike - Mod Organizer 2 plugin for Monster Hunter Wilds
+Copyright (c) 2026 alstnrrj. All rights reserved.
 
-Copyright (c) 2026 alstnrrj
+The source code is published here so that it can be read, checked and used to
+report problems. It is not open source. The terms match the permissions on the
+Nexus Mods page (https://www.nexusmods.com/monsterhunterwilds/mods/5639).
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You may:
+- download the plugin and use it for yourself;
+- change your own copy for your own use, without sharing it.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You may not, under any circumstances:
+- upload this plugin, or a changed version of it, to other sites;
+- convert it to work on other games.
+
+You must get the author's permission before you:
+- modify it to improve it, and share the result;
+- use any of its code or files in other projects;
+- modify it with generative AI, or use it to train generative AI models;
+- use it to create forks or parallel versions ("unofficial" versions,
+  upgrades, updates and other alternative versions, including ones made with
+  generative AI).
+
+You may not use its code or files in mods or files that are being sold, for
+money, on Steam Workshop or other platforms. Mods that use its code or files
+with the author's permission may earn Nexus Mods Donation Points.
+
+To ask for permission, contact the author on Nexus Mods or GitHub.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.

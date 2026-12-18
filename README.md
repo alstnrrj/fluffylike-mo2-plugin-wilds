@@ -30,7 +30,7 @@ See the Nexus page for how to use it and for details.
 
 ## Languages
 
-English, Korean, Japanese, Simplified Chinese, Traditional Chinese (`lang\*.json`). Japanese and Chinese are machine translations: corrections are welcome. To add a language, copy `lang\en.json` and translate it.
+English, Korean, Japanese, Simplified Chinese, Traditional Chinese (`lang\*.json`). Japanese and Chinese are machine translations: corrections are welcome. To add a language, copy `lang\en.json`, translate it and send it to me. I will add it.
 
 ## Credits
 
@@ -41,4 +41,4 @@ English, Korean, Japanese, Simplified Chinese, Traditional Chinese (`lang\*.json
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+All rights reserved. You may use the plugin and read the source, but do not re-upload it or share changed versions without permission. See [LICENSE](LICENSE).

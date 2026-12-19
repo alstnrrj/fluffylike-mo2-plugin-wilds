@@ -57,6 +57,25 @@ def equip_check_on(organizer):
         return True
 
 
+EQUIP_LANGUAGES = ("en", "ja", "ko", "zh_CN", "zh_TW", "fr", "it", "de", "es", "ru", "pl", "pt_BR", "ar", "th",
+                   "es_419")   # the languages of armor_names.json and weapon_names.json
+
+
+def equip_names_language(organizer):
+    """Language of armor and weapon names (setting equip_names_language): one of EQUIP_LANGUAGES, matched like the
+    plugin's language ('pl_PL' -> 'pl'). auto, empty or unknown: the plugin's language."""
+    try:
+        choice = str(organizer.pluginSetting(MASTER_NAME, "equip_names_language") or "").strip().replace("-", "_")
+    except Exception:
+        choice = ""
+    codes = dict((c.lower(), c) for c in EQUIP_LANGUAGES)
+    if choice and choice.lower() != "auto":
+        for c in (choice.lower(), choice.split("_")[0].lower()):
+            if c in codes:
+                return codes[c]
+    return i18n.language()
+
+
 def armor_status(organizer):
     """({(armor, body): [enabled mods that change it]} for armors two or more change on the same body,
     {armor: name}). Loose files only. Weapons too: ((model, core.WEAPON), [mods]).
@@ -68,7 +87,7 @@ def armor_status(organizer):
     found = core.armor_overlaps({os.path.basename(p): p for p in paths})
     if not found:
         return found, {}
-    return found, core.equip_display_names(i18n.language(), core.armor_list_names(paths))
+    return found, core.equip_display_names(equip_names_language(organizer), core.armor_list_names(paths))
 
 
 def armor_others(organizer, exclude):
@@ -92,7 +111,7 @@ def armor_info(organizer, exclude):
     try:
         started = time.monotonic()
         paths = active_mod_paths(organizer)
-        info = (core.equip_display_names(i18n.language(), core.armor_list_names(paths)),
+        info = (core.equip_display_names(equip_names_language(organizer), core.armor_list_names(paths)),
                 armor_others(organizer, exclude))
         log("armor line: other mods' armors", len(info[1]), "%.3fs" % (time.monotonic() - started))
         return info
@@ -558,7 +577,7 @@ class PreviewTab(QtWidgets.QWidget):
         self._armor_rows = QtWidgets.QVBoxLayout(self.armor_warn)
         self._armor_rows.setContentsMargins(0, 2, 0, 2)
         self._armor_rows.setSpacing(2)
-        self._armor_names = None                # read once: the names do not change while MO2 runs
+        self._armor_names = None                # (language, names): read again only when the language changes
         text.addWidget(self.armor)
         text.addWidget(self.weapon)
         text.addWidget(self.armor_warn)
@@ -650,11 +669,12 @@ class PreviewTab(QtWidgets.QWidget):
             spots = core.equip_spots(path)
             if not spots:
                 return
-            if self._armor_names is None:
-                organizer = self._owner._organizer
-                self._armor_names = core.equip_display_names(i18n.language(),
-                                                             core.armor_list_names(active_mod_paths(organizer)))
-            names = self._armor_names
+            organizer = self._owner._organizer
+            lang = equip_names_language(organizer)
+            if self._armor_names is None or self._armor_names[0] != lang:
+                self._armor_names = (lang, core.equip_display_names(
+                    lang, core.armor_list_names(active_mod_paths(organizer))))
+            names = self._armor_names[1]
             if not core.is_essentials(path):
                 ui.show_armors(self.armor, {s for s in spots if not core.is_weapon(s)}, names, {})
             ui.show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, names, {}, weapons=True)
@@ -1022,6 +1042,9 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             mobase.PluginSetting(i18n.SETTING_KEY, "Language: auto (follows MO2) or one of: %s. Windows opened "
                                  "after the change use it; the tab title and menu names change after MO2 restarts."
                                  % ", ".join(i18n.available()), "auto"),
+            mobase.PluginSetting("equip_names_language", "Language of armor and weapon names: auto (same as "
+                                 "the plugin's language) or one of: %s. Windows opened after the change use it."
+                                 % ", ".join(EQUIP_LANGUAGES), "auto"),
             mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
             mobase.PluginSetting("map_re_data", "Gather the mods' reframework\\data files into one folder and make it "
                                  "appear as the game's reframework\\data", True),

@@ -30,7 +30,34 @@ See the Nexus page for how to use it and for details.
 
 ## Languages
 
-English, Korean, Japanese, Simplified Chinese, Traditional Chinese (`lang\*.json`). Japanese and Chinese are machine translations: corrections are welcome. To add a language, copy `lang\en.json`, translate it and send it to me. I will add it.
+All 15 of the game's languages (`lang\*.json`). Languages other than English and Korean are machine translations: corrections are welcome. To add a language, copy `lang\en.json`, translate it and send it to me. I will add it.
+
+The plugin follows MO2's language (or the system language). To change it:
+
+1. In MO2, open Settings (the wrench button on the toolbar).
+2. Go to the Plugins tab and pick Fluffylike.
+3. Double-click the value of `language` (the plugin's text) or `equip_names_language` (armor and weapon names) and type a code from the table, or `auto`.
+4. Windows opened after the change use it. The tab title and menu names change after MO2 restarts.
+
+`equip_names_language` is `auto` by default: names follow the plugin's language. Set it to `en`, for example, to see the English armor names that most mod pages use. Arabic, Thai and Latin American Spanish are not MO2 languages, so `auto` never picks them: type their code.
+
+| Code | Language |
+|---|---|
+| `en` | English |
+| `ko` | Korean |
+| `ja` | Japanese |
+| `zh_CN` | Simplified Chinese |
+| `zh_TW` | Traditional Chinese |
+| `fr` | French |
+| `it` | Italian |
+| `de` | German |
+| `es` | Spanish (Spain) |
+| `es_419` | Spanish (Latin America) |
+| `ru` | Russian |
+| `pl` | Polish |
+| `pt_BR` | Portuguese (Brazil) |
+| `ar` | Arabic |
+| `th` | Thai |
 
 ## Credits
 

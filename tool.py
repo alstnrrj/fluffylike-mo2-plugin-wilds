@@ -338,6 +338,15 @@ def ref_dir(base):
     return os.path.join(os.path.normpath(base), core.REF_DIR)
 
 
+def log_ref_logs(when, rep):
+    if rep["moved"]:
+        log(when + ": ref logs moved from overwrite to", core.REF_DIR + "\\" + core.REF_LOGS_DIR, rep["moved"])
+    if rep["left"]:
+        log(when + ": ref logs", rep["left"], "in overwrite are older than the kept ones; left as is")
+    if rep["dirs"]:
+        log(when + ": empty folders removed from overwrite", rep["dirs"])
+
+
 def log_ref_gather(when, rep):
     if rep["moved"]:
         log(when + ": ref settings moved from overwrite to", core.REF_DIR, rep["moved"])
@@ -742,6 +751,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         organizer.modList().onModRemoved(lambda _name: self._refresh_later())
         organizer.modList().onModMoved(lambda _mod, _old, _new: self._refresh_later())
         organizer.onAboutToRun(self._about_to_run)
+        organizer.onFinishedRun(self._finished_run)
         return True
 
     def _move_old_storage(self):
@@ -775,6 +785,17 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             log_exc("about to run")
         return True
 
+    def _finished_run(self, app_path, exit_code):
+        """After a run: move the crash dump REFramework may have written to overwrite (it is not mapped) and any log
+        that got there, to fluffylike_ref\\logs."""
+        try:
+            if not is_wilds(self._organizer) or not self._organizer.pluginSetting(self.name(), "map_ref_settings"):
+                return
+            log_ref_logs("after run", core.gather_ref_logs(os.path.normpath(self._organizer.overwritePath()),
+                                                           ref_dir(self._organizer.basePath())))
+        except Exception:
+            log_exc("finished run")
+
     def _forced_load(self, when):
         """Add the REFramework force-load entry if it is missing. If MO2 already had the profile open, it will not
         see the entry until it is started again: such profiles are remembered."""
@@ -805,6 +826,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                 # settings REFramework left in overwrite last time (first run, or the game outlived MO2)
                 log_ref_gather("start", core.gather_ref_settings(info["overwrite"],
                                                                  ref_dir(self._organizer.basePath())))
+                log_ref_logs("start", core.gather_ref_logs(info["overwrite"], ref_dir(self._organizer.basePath())))
         except Exception:
             log_exc("ref settings at start")
 
@@ -1049,7 +1071,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             mobase.PluginSetting("map_re_data", "Gather the mods' reframework\\data files into one folder and make it "
                                  "appear as the game's reframework\\data", True),
             mobase.PluginSetting("map_ref_settings", "Keep REFramework's own settings (menu key and so on) in "
-                                 "fluffylike_ref, shared by every profile, and make them appear in the game folder",
+                                 "fluffylike_ref, shared by every profile, and make them appear in the game folder. Its logs and crash "
+                                 "dumps are kept in fluffylike_ref\\logs instead of overwrite",
                                  True),
             mobase.PluginSetting("equip_check", "Check which armor and weapons mods change: overlap alerts and the "
                                  "armor/weapon lines in the Preview tab and the option window", True),
@@ -1139,7 +1162,17 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                     continue
                 out.append(mobase.Mapping(src, os.path.join(game, n), False, False))
             log("mappings: ref settings", [os.path.basename(m.source) for m in out])
-            return out
+            # REFramework's logs: kept in fluffylike_ref\\logs, written there through the mapping
+            log_ref_logs("mappings", core.gather_ref_logs(os.path.normpath(self._organizer.overwritePath()), kept))
+            logs = []
+            for src in core.ref_log_placeholders(kept):
+                n = os.path.basename(src)
+                if os.path.isfile(os.path.join(game, n)) or any(os.path.isfile(os.path.join(m, n)) for m in mods):
+                    log("mappings: ref log", n, "is in a mod or the game folder; not mapped")
+                    continue
+                logs.append(mobase.Mapping(src, os.path.join(game, n), False, False))
+            log("mappings: ref logs", len(logs))
+            return out + logs
         except Exception:
             log_exc("ref settings mappings")
             return []

@@ -1265,8 +1265,12 @@ def _sig(path):
     return [st.st_size, st.st_mtime_ns]
 
 
+RE_DATA_LINK_EXTS = (".otf", ".ttf", ".ttc")   # fonts: big and never written by the game, so hard-linked, not copied
+
+
 def sync_re_data(mod_paths, merged):
-    """Gather the reframework\\data files of the active mods into one merged folder (by copying).
+    """Gather the reframework\\data files of the active mods into one merged folder (by copying; fonts by hard link,
+    see RE_DATA_LINK_EXTS, or by copying where a link cannot be made, as across drives).
 
     - If several mods have the same path, the later (higher priority) mod wins.
     - A file in merged that the game changed is left alone. Only unchanged files are refreshed when the mod's
@@ -1321,6 +1325,7 @@ def sync_re_data(mod_paths, merged):
     for low, (rel, src) in sorted(wanted.items()):
         dst = os.path.join(merged, rel)
         entry = manifest.get(low)
+        linkable = os.path.splitext(rel)[1].lower() in RE_DATA_LINK_EXTS
         try:
             src_sig = _sig(src)
             if os.path.lexists(dst):
@@ -1334,16 +1339,27 @@ def sync_re_data(mod_paths, merged):
                     rep["kept_changed"] += 1         # changed by the game: leave it
                     continue
                 if entry.get("src") == src_sig:
-                    continue                         # nothing changed
-                rep["updated"] += 1
+                    if not (linkable and "link" not in entry):
+                        continue                     # nothing changed
+                    # a font copied before fonts were linked: link it once (the mark says it was tried)
+                else:
+                    rep["updated"] += 1
             else:
                 rep["copied"] += 1
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             # through a temporary name: a copy cut halfway would stay under the real name, taken for a file the
             # game made, and never be copied again
             part = dst + ".fluffylike_tmp"
+            linked = False
             try:
-                shutil.copy2(src, part)
+                if linkable:
+                    try:
+                        os.link(src, part)
+                        linked = True
+                    except OSError:
+                        pass
+                if not linked:
+                    shutil.copy2(src, part)
                 os.replace(part, dst)
             except OSError:
                 try:
@@ -1352,6 +1368,8 @@ def sync_re_data(mod_paths, merged):
                     pass
                 raise
             manifest[low] = {"rel": rel, "src": src_sig, "copy": _sig(dst)}
+            if linkable:
+                manifest[low]["link"] = linked       # False: a copy, the link is not tried again
         except OSError:
             continue
 
@@ -2404,6 +2422,59 @@ RE_DATA_DIR = "fluffylike_re_data"     # in the instance's base folder: reframew
 REF_SETTINGS_FILES = ("re2_fw_config.txt", "ref_ui.ini", "ref_dropdown_status.ini")
 REF_DIR = "fluffylike_ref"             # in the instance's base folder: REFramework's own settings (menu key and so on)
 REF_PREVIOUS_DIR = "previous"         # in REF_DIR: the kept file a newer one from overwrite replaced (one copy)
+REF_LOGS_DIR = "logs"                 # in REF_DIR: REFramework's logs and crash dump
+# Logs REFramework writes at the top of the game folder. Mapped from REF_LOGS_DIR (tested 2026-12-19: written there,
+# and the log -> log.prev rename at start works there too)
+REF_LOG_FILES = ("re2_framework_log.txt", "re2_framework_log.prev.txt", "reframework_faulty_files.txt",
+                 "reframework_accessed_files.txt", "reframework_loose_files.txt")
+REF_DUMP_FILE = "reframework_crash.dmp"   # written only on a crash, not tested mapped: moved after the run instead
+REF_EMPTY_DIRS = ("autorun", "fonts", "plugins")   # REFramework makes these under reframework\ in overwrite
+
+
+def gather_ref_logs(overwrite_dir, ref_dir):
+    """Move REFramework's logs and crash dump out of overwrite into ref_dir\\logs, and remove the empty folders
+    REFramework leaves there (a folder with anything in it is kept). A file in overwrite replaces the kept one when
+    it is newer, or the kept one is the empty file made for the mapping. Returns {'moved': [file], 'left': [file],
+    'dirs': [folder removed]}."""
+    rep = {"moved": [], "left": [], "dirs": []}
+    logs = os.path.join(ref_dir, REF_LOGS_DIR)
+    for n in REF_LOG_FILES + (REF_DUMP_FILE,):
+        src = os.path.join(overwrite_dir, n)
+        if not os.path.isfile(src):
+            continue
+        dst = os.path.join(logs, n)
+        if (os.path.isfile(dst) and os.path.getsize(dst) > 0
+                and os.path.getmtime(src) <= os.path.getmtime(dst)):
+            rep["left"].append(n)
+            continue
+        os.makedirs(logs, exist_ok=True)
+        tmp = dst + ".fluffylike_tmp"
+        shutil.copy2(src, tmp)
+        os.replace(tmp, dst)
+        os.remove(src)
+        rep["moved"].append(n)
+    rf = os.path.join(overwrite_dir, "reframework")
+    for d in REF_EMPTY_DIRS + ("",):
+        path = os.path.join(rf, d) if d else rf
+        try:
+            os.rmdir(path)              # only an empty folder goes
+            rep["dirs"].append(os.path.join("reframework", d) if d else "reframework")
+        except OSError:
+            pass
+    return rep
+
+
+def ref_log_placeholders(ref_dir):
+    """The log files in ref_dir\\logs, made empty where missing (a mapping needs a file that exists)."""
+    logs = os.path.join(ref_dir, REF_LOGS_DIR)
+    os.makedirs(logs, exist_ok=True)
+    out = []
+    for n in REF_LOG_FILES:
+        path = os.path.join(logs, n)
+        if not os.path.isfile(path):
+            open(path, "wb").close()
+        out.append(path)
+    return out
 
 
 def gather_ref_settings(overwrite_dir, ref_dir):

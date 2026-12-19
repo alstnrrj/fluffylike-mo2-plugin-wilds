@@ -585,6 +585,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.gone.setVisible(False)
             self.button.setVisible(False)
             self.armor.setVisible(False)
+            self.weapon.setVisible(False)
             self.armor_warn.setVisible(False)
             return
         self._mod_name = mod.name()

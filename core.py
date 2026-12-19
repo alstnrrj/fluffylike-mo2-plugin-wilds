@@ -1723,6 +1723,82 @@ def mod_paks(mod_path):
     return out
 
 
+def exe_icon(path):
+    """The largest icon of a Windows program as the bytes of a one-image .ico file (Qt reads it), or None. Read from
+    the program's resources (group icon 14 lists the sizes, icon 3 holds each image); nothing is written. Used to show
+    the user's own game icon for a mod without an image (never shipped with the plugin)."""
+    try:
+        with open(path, "rb") as f:
+            def rd(at, n):
+                f.seek(at)
+                b = f.read(n)
+                if len(b) != n:
+                    raise ValueError("short read")
+                return b
+            if rd(0, 2) != b"MZ":
+                return None
+            pe = struct.unpack("<I", rd(0x3C, 4))[0]
+            if rd(pe, 4) != b"PE\0\0":
+                return None
+            nsec, = struct.unpack("<H", rd(pe + 6, 2))
+            optsz, = struct.unpack("<H", rd(pe + 20, 2))
+            opt = pe + 24
+            magic, = struct.unpack("<H", rd(opt, 2))
+            rsrc_rva, _size = struct.unpack("<II", rd(opt + (112 if magic == 0x20B else 96) + 16, 8))
+            if not rsrc_rva:
+                return None
+            secs = []
+            for i in range(nsec):
+                sec = rd(opt + optsz + i * 40, 40)
+                va, vsz = struct.unpack("<II", sec[12:20])
+                rawsz, raw = struct.unpack("<II", sec[16:24])
+                secs.append((va, max(vsz, rawsz), raw))
+
+            def at(rva):
+                for va, sz, raw in secs:
+                    if va <= rva < va + sz:
+                        return rva - va + raw
+                raise ValueError("rva outside sections")
+            base = at(rsrc_rva)
+
+            def entries(d):
+                n1, n2 = struct.unpack("<HH", rd(base + d + 12, 4))
+                return [struct.unpack("<II", rd(base + d + 16 + i * 8, 8)) for i in range(n1 + n2)]
+
+            def leaf(o):
+                while o & 0x80000000:
+                    sub = entries(o & 0x7FFFFFFF)
+                    if not sub:
+                        return None
+                    o = sub[0][1]
+                rva, size = struct.unpack("<II", rd(base + o, 8))
+                return rd(at(rva), size)
+            top = dict(entries(0))
+            if 14 not in top or 3 not in top:
+                return None
+            groups = entries(top[14] & 0x7FFFFFFF)
+            if not groups:
+                return None
+            group = leaf(groups[0][1])
+            images = dict((name, o) for name, o in entries(top[3] & 0x7FFFFFFF))
+            best = None
+            for i in range(struct.unpack("<H", group[4:6])[0]):
+                w, h, colours, _r, planes, bpp, size, ident = struct.unpack("<BBBBHHIH", group[6 + i * 14:20 + i * 14])
+                key = ((w or 256) * (h or 256), bpp)
+                if ident in images and (best is None or key > best[0]):
+                    best = (key, (w, h, colours, planes, bpp, ident))
+            if best is None:
+                return None
+            w, h, colours, planes, bpp, ident = best[1]
+            data = leaf(images[ident])
+            if not data:
+                return None
+            return struct.pack("<HHH", 0, 1, 1) + struct.pack("<BBBBHHII", w, h, colours, 0, planes, bpp,
+                                                              len(data), 22) + data
+    except (OSError, ValueError, struct.error, KeyError, IndexError):
+        return None
+
+
 def pak_mods_paks(mod_paths):
     """Lowercase names of the paks the mods hold as pak_mods\\name.pak (put there by other installers). They are
     not mapped, but the game reads them since MO2 shows the mod folders over the game folder, so the pak count

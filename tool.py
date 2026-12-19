@@ -74,6 +74,29 @@ def pak_changed():
         QtCore.QTimer.singleShot(0, fn)
 
 
+_game_icon = []        # [QPixmap or None] once read (game_icon)
+
+
+def game_icon(organizer):
+    """The game's own icon, read once from the user's game exe (core.exe_icon), shown for a mod without an image.
+    None if it cannot be read (then only the text shows; no message)."""
+    if not _game_icon:
+        pix = None
+        try:
+            exe = os.path.join(game_dir(organizer), organizer.managedGame().binaryName().replace("/", "\\"))
+            data = core.exe_icon(exe)
+            if data:
+                pix = QtGui.QPixmap()
+                if not pix.loadFromData(data, "ICO") or pix.isNull():
+                    pix = None
+            log("game icon", exe, "|", "%dx%d" % (pix.width(), pix.height()) if pix is not None else "none")
+        except Exception:
+            log_exc("game icon")
+            pix = None
+        _game_icon.append(pix)
+    return _game_icon[0]
+
+
 def pak_status(organizer):
     """(pak count, names of the mods left out as unreadable). The count includes the paks mods hold in pak_mods
     (core.pak_mods_paks)."""
@@ -450,7 +473,7 @@ class PreviewTab(QtWidgets.QWidget):
             return
         self._mod_name = None
         if mod is None or mod.isSeparator():
-            self.image.set_image(None, tr("Select a mod to see its image"))
+            self.image.set_image(None, tr("Select a mod to see its image"), empty_icon=game_icon(self._owner._organizer))
             self.title.setText("")
             self.desc.setText("")
             self.added.setVisible(False)
@@ -459,7 +482,7 @@ class PreviewTab(QtWidgets.QWidget):
             return
         self._mod_name = mod.name()
         info = core.mod_preview(mod.absolutePath())
-        self.image.set_image(info["image"])
+        self.image.set_image(info["image"], empty_icon=game_icon(self._owner._organizer) if not info["image"] else None)
         self.title.setText(mod.name())
         lines = [info["description"]] if info["description"] else []
         extra = [tr(label) % info[k] for k, label in (("version", "Version %s"), ("author", "Author %s")) if info[k]]

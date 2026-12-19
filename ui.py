@@ -127,6 +127,7 @@ class ImageView(QtWidgets.QGraphicsView):
         self._item = None
         self._fitted = True
         self._empty_text = tr("No image")
+        self._empty_icon = None         # drawn above the text while there is no image (preview tab: the game icon)
         self._scene = QtWidgets.QGraphicsScene(self)
         self.setScene(self._scene)
         self.setMinimumSize(240, 180)
@@ -139,9 +140,11 @@ class ImageView(QtWidgets.QGraphicsView):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
-    def set_image(self, path, empty_text=None):
+    def set_image(self, path, empty_text=None, empty_icon=None):
+        """empty_icon: a QPixmap fitted to the cell (at most twice its size) above the text when there is no image."""
         self._pix = load_pixmap(path)
         self._empty_text = empty_text or tr("No image")
+        self._empty_icon = empty_icon
         self._scene.clear()
         self._item = None
         if self._pix is None:
@@ -232,8 +235,18 @@ class ImageView(QtWidgets.QGraphicsView):
         if self._pix is None:
             p = QtGui.QPainter(self.viewport())
             p.setPen(self.palette().color(QtGui.QPalette.ColorRole.PlaceholderText))
-            p.drawText(self.viewport().rect(),
-                       int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap), self._empty_text)
+            rect = self.viewport().rect()
+            icon = self._empty_icon
+            if icon is not None and not icon.isNull():
+                line = p.fontMetrics().lineSpacing()
+                # fitted like an image, but at most twice its own size: the game icon is 256 px, more is blurry
+                side = min(rect.width(), max(0, rect.height() - line * 3), icon.width() * 2, icon.height() * 2)
+                if side > 0:
+                    p.setRenderHint(QtGui.QPainter.RenderHint.SmoothPixmapTransform, True)
+                    top = rect.top() + (rect.height() - side - line * 2) // 2
+                    p.drawPixmap(QtCore.QRect(rect.left() + (rect.width() - side) // 2, top, side, side), icon)
+                    rect = QtCore.QRect(rect.left(), top + side + line // 2, rect.width(), line * 2)
+            p.drawText(rect, int(Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap), self._empty_text)
             p.end()
 
 

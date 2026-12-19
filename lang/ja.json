@@ -35,7 +35,7 @@
   "Run as is": "そのまま実行",
   "Rename": "名前を変える",
   "Leave as is": "そのままにする",
-  "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, and plugins that do not work with Fluffylike.": "Modが読み込まれなくなる問題を知らせます: 有効なpakが%d個以上(上限%d個)、番号付きのpak名、ゲームフォルダーのMod pak、別にあるreframework\\data、読めなかったMod、Fluffylikeと一緒に使えないプラグイン。",
+  "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor.": "Modが読み込まれなくなる問題を知らせます: 有効なpakが%d個以上(上限%d個)、番号付きのpak名、ゲームフォルダーのMod pak、別にあるreframework\\data、読めなかったMod、Fluffylikeと一緒に使えないプラグイン、同じ防具を変える有効なMod。",
   "Mod paks enabled: %d (limit %d)": "Modのpakが%d個です(上限%d個)",
   "Some mod paks have a number in their name and are not loaded by the latest REFramework": "名前に番号が入ったModのpakがあり、最新のREFrameworkでは読み込まれません",
   "A separate reframework\\data exists, so the REFramework data of mods may not be read": "reframework\\dataが別にあるため、ModのREFrameworkデータが読み込まれない可能性があります",
@@ -158,5 +158,15 @@
   "%s: the added options are kept.": "%s: 追加したオプションを残します。",
   "Update mod - %s": "Modを更新 - %s",
   "Delete the options deleted before again (%d)": "前に削除したオプションを再び削除 (%d個)",
-  "+ %d added to the installed mod": "+ インストール済みのModに追加されたオプション %d個"
+  "+ %d added to the installed mod": "+ インストール済みのModに追加されたオプション %d個",
+  "Some enabled mods change the same armor: %d": "同じ防具を変える有効なModがあります: %d件",
+  "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, the one with the higher priority shows in the game.": "どれか一つのModを無効にするか、別の防具に移してください。同じ防具を変えるModのうち、優先順位が高いほうがゲームに表示されます。",
+  "Armor files: %s": "防具ファイル: %s",
+  "also changed by %s": "%s も変更",
+  "and %d more": "ほか %d 件",
+  "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.": "意図した重複なら、プレビュータブでそのModを選び「通知をオフ」を押してください。",
+  "Turn on alert": "通知をオン",
+  "Turn off alert": "通知をオフ",
+  "If you overlapped them on purpose, click this. The MO2 notifications leave this overlap out.": "意図して重ねた場合は押してください。MO2 の通知からこの重複を外します。",
+  "Puts this overlap back in the MO2 notifications.": "この重複を MO2 の通知に戻します。"
 }

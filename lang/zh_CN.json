@@ -35,7 +35,7 @@
   "Run as is": "直接运行",
   "Rename": "重命名",
   "Leave as is": "保持不变",
-  "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, and plugins that do not work with Fluffylike.": "提示导致模组无法加载的问题: 启用的 pak 达到 %d 个以上(上限 %d 个)、带编号的 pak 名称、游戏文件夹中的模组 pak、单独存在的 reframework\\data、无法读取的模组、不能与 Fluffylike 一起使用的插件。",
+  "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor.": "提示导致模组无法加载的问题: 启用的 pak 达到 %d 个以上(上限 %d 个)、带编号的 pak 名称、游戏文件夹中的模组 pak、单独存在的 reframework\\data、无法读取的模组、不能与 Fluffylike 一起使用的插件、修改同一防具的已启用模组。",
   "Mod paks enabled: %d (limit %d)": "模组 pak 共 %d 个(上限 %d 个)",
   "Some mod paks have a number in their name and are not loaded by the latest REFramework": "部分模组 pak 的名称中带有编号，最新的 REFramework 不会加载它们",
   "A separate reframework\\data exists, so the REFramework data of mods may not be read": "存在单独的 reframework\\data，模组的 REFramework 数据可能无法读取",
@@ -158,5 +158,15 @@
   "%s: the added options are kept.": "%s: 保留已添加的选项。",
   "Update mod - %s": "更新模组 - %s",
   "Delete the options deleted before again (%d)": "再次删除之前删除的选项 (%d 个)",
-  "+ %d added to the installed mod": "+ 已安装模组中添加的选项 %d 个"
+  "+ %d added to the installed mod": "+ 已安装模组中添加的选项 %d 个",
+  "Some enabled mods change the same armor: %d": "有已启用的模组修改同一防具: %d 处",
+  "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, the one with the higher priority shows in the game.": "请停用其中一个模组，或将其移到其他防具。修改同一防具的模组中，优先级较高的会显示在游戏中。",
+  "Armor files: %s": "防具文件: %s",
+  "also changed by %s": "%s 也修改",
+  "and %d more": "另外 %d 个",
+  "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.": "如果是有意重叠，请在预览标签页选中该模组并点击“关闭提醒”。",
+  "Turn on alert": "开启提醒",
+  "Turn off alert": "关闭提醒",
+  "If you overlapped them on purpose, click this. The MO2 notifications leave this overlap out.": "如果是有意重叠，请点击。MO2 通知中将不再包含此重叠。",
+  "Puts this overlap back in the MO2 notifications.": "将此重叠重新加入 MO2 通知。"
 }

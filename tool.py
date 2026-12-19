@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """After-install features: changing options (right-click menu), the preview tab, and mapping paks into pak_mods."""
+import html
 import os
 import tempfile
 import time
@@ -45,6 +46,79 @@ def active_mod_paths(organizer):
             continue
         out.append(mod.absolutePath())
     return out
+
+
+def armor_status(organizer):
+    """({(armor, body): [enabled mods that change it]} for armors two or more change on the same body,
+    {armor: name}). Loose files only.
+    Names: the plugin's table (armor_names.json), then Mangie's armor list if a mod keeps it."""
+    paths = active_mod_paths(organizer)
+    found = core.armor_overlaps({os.path.basename(p): p for p in paths})
+    if not found:
+        return found, {}
+    return found, core.armor_display_names(i18n.language(), core.armor_list_names(paths))
+
+
+def armor_others(organizer, exclude):
+    """{(armor, body): [enabled mods that change it]}, the mod named exclude left out (the one whose options are
+    being chosen, or the installed mod an archive replaces). For the armor line of the options window."""
+    out = {}
+    for path in active_mod_paths(organizer):
+        name = os.path.basename(path)
+        if exclude and name.lower() == exclude.lower():
+            continue
+        for spot in core.armor_spots(path):
+            out.setdefault(spot, []).append(name)
+    return out
+
+
+def armor_info(organizer, exclude):
+    """(names, others) for the options window's armor line (see OptionsDialog); None if it cannot be read."""
+    try:
+        started = time.monotonic()
+        paths = active_mod_paths(organizer)
+        info = (core.armor_display_names(i18n.language(), core.armor_list_names(paths)),
+                armor_others(organizer, exclude))
+        log("armor line: other mods' armors", len(info[1]), "%.3fs" % (time.monotonic() - started))
+        return info
+    except Exception:
+        log_exc("armor info")
+        return None
+
+
+def armor_muted_path():
+    return os.path.join(data_dir(), "armor_overlaps_ok.json")
+
+
+def preview_overlaps(name, spots):
+    """{(armor, body): [other enabled mods]} for the armors of this mod that the warning found shared (its result,
+    kept until something changes). Empty when the mod is off or the warning plugin is not there."""
+    if diagnose_instance is None:
+        return {}
+    found = diagnose_instance._armors()[0]
+    out = {}
+    for spot in spots:
+        mods = found.get(spot) or []
+        if name in mods:
+            others = [m for m in mods if m != name]
+            if others:
+                out[spot] = others
+    return out
+
+
+def armor_overlap_text(found, names):
+    """One line per armor several enabled mods change, then what to do."""
+    lines = []
+    for armor, body in sorted(found):
+        if armor in names:
+            label = "%s (%s)" % (core.with_body(names[armor], body), armor)
+        else:
+            label = core.with_body(armor, body)
+        lines.append("%s: %s" % (label, ", ".join(found[(armor, body)])))
+    return "\n".join(lines) + "\n\n" + tr(
+        "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, the one with "
+        "the higher priority shows in the game.") + "\n" + tr(
+        "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.")
 
 
 def pak_plan(organizer, failed=None):
@@ -440,13 +514,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.desc.setWordWrap(True)
         self.desc.setTextFormat(Qt.TextFormat.PlainText)
         self.desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.button = QtWidgets.QPushButton(tr("Change options…"))
-        # on dark themes the default button looks like plain text, so it gets a white face with a black outline
-        self.button.setStyleSheet(
-            "QPushButton { background: white; color: black; border: 2px solid black; border-radius: 3px;"
-            " padding: 6px 18px; font-weight: bold; }"
-            "QPushButton:hover { background: #e6e6e6; }"
-            "QPushButton:pressed { background: #cccccc; }")
+        self.button = QtWidgets.QPushButton(tr("Change options…"))    # MO2's own button, as in the options window
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.button.clicked.connect(self._on_button)
         lay = QtWidgets.QVBoxLayout(self)
@@ -457,6 +525,16 @@ class PreviewTab(QtWidgets.QWidget):
         text = QtWidgets.QVBoxLayout()
         text.setSpacing(0)
         text.addWidget(self.desc)
+        self.armor = ui.armor_label()           # the armors this mod's files change (blue)
+        # the other enabled mods that change the same armors: a line each (amber), with a button to turn its alert
+        # off or on
+        self.armor_warn = QtWidgets.QWidget()
+        self._armor_rows = QtWidgets.QVBoxLayout(self.armor_warn)
+        self._armor_rows.setContentsMargins(0, 2, 0, 2)
+        self._armor_rows.setSpacing(2)
+        self._armor_names = None                # read once: the names do not change while MO2 runs
+        text.addWidget(self.armor)
+        text.addWidget(self.armor_warn)
         text.addWidget(self.added)
         text.addWidget(self.gone)
         lay.addLayout(text)
@@ -479,6 +557,8 @@ class PreviewTab(QtWidgets.QWidget):
             self.added.setVisible(False)
             self.gone.setVisible(False)
             self.button.setVisible(False)
+            self.armor.setVisible(False)
+            self.armor_warn.setVisible(False)
             return
         self._mod_name = mod.name()
         info = core.mod_preview(mod.absolutePath())
@@ -490,6 +570,7 @@ class PreviewTab(QtWidgets.QWidget):
             lines.append(" · ".join(extra))
         self.desc.setText("\n".join(lines))
         self.desc.setVisible(bool(lines))
+        self._show_armors(mod)
         groups = core.added_names(mod.absolutePath()) if info["managed"] else []
         n = sum(len(names) for _s, names in groups)
         self.added.setText(tr("+ Added options: %d") % n if n else "")
@@ -499,6 +580,77 @@ class PreviewTab(QtWidgets.QWidget):
                         tr("− Deleted: %d options"))
         # the button is shown only for mods with options to choose
         self.button.setVisible(bool(info["managed"] and info["options"] > 1))
+
+    def _clear_armor_rows(self):
+        while self._armor_rows.count():
+            row = self._armor_rows.takeAt(0).layout()
+            while row is not None and row.count():
+                w = row.takeAt(0).widget()
+                if w is not None:
+                    w.deleteLater()
+
+    def _armor_alert(self, key, off):
+        """Turn the alert of one overlap off or on, then let the warning count again and show the mod again."""
+        try:
+            path = armor_muted_path()
+            muted = core.load_armor_muted(path)
+            if off:
+                muted.add(key)
+            else:
+                muted.discard(key)
+            core.save_armor_muted(path, muted)
+            log("armor alert", "off" if off else "on", key)
+            pak_changed()                       # the warning plugin counts again
+            name = self._mod_name
+            mod = self._owner._organizer.modList().getMod(name) if name else None
+            if mod is not None:
+                self.show_mod(mod, force=True)
+        except Exception:
+            log_exc("armor alert link")
+
+    def _show_armors(self, mod):
+        """The armors the mod's loose files change (not for Mangie's Essentials: fixes for her outfits), and the
+        other enabled mods that change the same ones (also for the Essentials)."""
+        self.armor.setVisible(False)
+        self.armor_warn.setVisible(False)
+        self._clear_armor_rows()
+        try:
+            path = mod.absolutePath()
+            spots = core.armor_spots(path)
+            if not spots:
+                return
+            if self._armor_names is None:
+                organizer = self._owner._organizer
+                self._armor_names = core.armor_display_names(i18n.language(),
+                                                             core.armor_list_names(active_mod_paths(organizer)))
+            names = self._armor_names
+            if not core.is_essentials(path):
+                ui.show_armors(self.armor, spots, names, {})
+            over = preview_overlaps(mod.name(), spots)
+            if over:
+                found = diagnose_instance._armors()[0]
+                muted = core.load_armor_muted(armor_muted_path())
+                for a, b in sorted(over):
+                    key = core.armor_muted_key((a, b), found[(a, b)])
+                    text = "\u26a0 %s: %s" % (core.with_body(names.get(a, a), b), ", ".join(over[(a, b)]))
+                    off = key in muted
+                    row = QtWidgets.QHBoxLayout()
+                    label = QtWidgets.QLabel(text)       # turned off: grey, with "Turn on alert"
+                    label.setWordWrap(True)
+                    label.setStyleSheet("QLabel { color: %s; }" % (ui.ARMOR_GREY if off else ui.NOTE_WARN))
+                    button = QtWidgets.QPushButton(tr("Turn on alert") if off else tr("Turn off alert"))
+                    button.setToolTip(tr("Puts this overlap back in the MO2 notifications.") if off else tr(
+                        "If you overlapped them on purpose, click this. The MO2 notifications leave this overlap "
+                        "out."))
+                    button.clicked.connect(lambda _c=False, k=key, o=off: self._armor_alert(k, not o))
+                    row.addWidget(label, 0)
+                    row.addSpacing(12)              # a little room between the line and its button
+                    row.addWidget(button, 0)
+                    row.addStretch(1)               # the button right after its line, not at the far edge
+                    self._armor_rows.addLayout(row)
+                self.armor_warn.setVisible(True)
+        except Exception:
+            log_exc("preview armors")
 
 
 tool_instance = None      # the tool, so the installer can select a mod in the mod list (select_mod)
@@ -529,6 +681,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         i18n.init(organizer)
         ui.set_store(organizer, self.name())
         set_data_dir(organizer)
+        self._move_old_storage()
         self._forced_load("start")
         self._ref_settings_at_start()
         organizer.onUserInterfaceInitialized(self._ui_ready)
@@ -538,6 +691,16 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         organizer.modList().onModMoved(lambda _mod, _old, _new: self._refresh_later())
         organizer.onAboutToRun(self._about_to_run)
         return True
+
+    def _move_old_storage(self):
+        """Storage folders kept under the old name (mo2_options, before 0.2.0) get the name MO2 hides, all at once."""
+        try:
+            t = time.monotonic()
+            moved, failed = core.move_old_storage(self._organizer.modsPath())
+            if moved or failed:
+                log("storage folders renamed", len(moved), "failed", failed, "%.3fs" % (time.monotonic() - t))
+        except Exception:
+            log_exc("move old storage")
 
     def _about_to_run(self, app_path):
         """Just before the game starts: if there are numbered mod paks, ask whether to rename them; if there are mod
@@ -1089,7 +1252,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             state = core.load_state(path)
             dlg = OptionsDialog(name, options, state["enabled"], self._main_window,
                                 other_paks=other_paks(self._organizer, name), sources=core.option_sources(path),
-                                mod_path=path)
+                                mod_path=path, armors=armor_info(self._organizer, name))
             # take the values out first, then delete the window (otherwise it stays until MO2 closes)
             ok = run_dialog(dlg)
             enabled = dlg.enabled() if ok else None
@@ -1133,6 +1296,7 @@ PROBLEM_GAME_RE_DATA = 2   # reframework\data has files in the game folder or ov
 PROBLEM_NUMBERED_PAK = 3   # there are mod paks with numbered names (not loaded by the latest REFramework)
 PROBLEM_OTHER_INSTALLER = 4    # a plugin that does not work with Fluffylike is active (other installer, LootPaks)
 PROBLEM_GAME_FOLDER_PAK = 5    # mod paks were put straight into the game folder (not loaded, not managed by MO2)
+PROBLEM_ARMOR_OVERLAP = 6      # two or more enabled mods change the same armor (only one of them shows in the game)
 diagnose_instance = None   # used by the test harness to find the warning plugin
 
 # Other MO2 plugins that also install Fluffy layout archives: (file in the plugins folder, plugin name, label).
@@ -1199,6 +1363,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         super().__init__()
         self._organizer = None
         self._cached = None            # (time measured, (pak count, mods left out))
+        self._armor = None             # armor_status, kept until something changes
         global diagnose_instance
         diagnose_instance = self
 
@@ -1216,6 +1381,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
     def _changed(self):
         try:
             self._cached = None
+            self._armor = None
             self._invalidate()
         except Exception:
             log_exc("diagnose changed")
@@ -1235,7 +1401,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
     def description(self):
         return (tr("Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), "
                    "numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could "
-                   "not be read, and plugins that do not work with Fluffylike.")
+                   "not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor.")
                 % (core.PAK_WARN, core.PAK_LIMIT))
 
     def version(self):
@@ -1293,7 +1459,38 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             out.append(PROBLEM_OTHER_INSTALLER)
         if self._game_paks():
             out.append(PROBLEM_GAME_FOLDER_PAK)
+        if self._armors_alerted()[0]:
+            out.append(PROBLEM_ARMOR_OVERLAP)
         return out
+
+    def _armors_alerted(self):
+        """_armors without the overlaps turned off in the preview tab (forgetting those of removed mods)."""
+        found, names = self._armors()
+        if not found:
+            return found, names
+        try:
+            path = armor_muted_path()
+            muted = core.load_armor_muted(path)
+            if muted:
+                kept = core.prune_armor_muted(muted, self._organizer.modList().allMods())
+                if kept != muted:
+                    core.save_armor_muted(path, kept)
+                    log("armor alerts: forgot", len(muted) - len(kept), "of removed mods")
+                found = core.armor_unmuted(found, kept)
+        except Exception:
+            log_exc("armor alerts")
+        return found, names
+
+    def _armors(self):
+        if self._armor is None:
+            try:
+                started = time.monotonic()
+                self._armor = armor_status(self._organizer)
+                log("diagnose armors: overlaps", len(self._armor[0]), "%.3fs" % (time.monotonic() - started))
+            except Exception:
+                log_exc("diagnose armors")
+                self._armor = ({}, {})
+        return self._armor
 
     def _game_paks(self):
         try:
@@ -1317,6 +1514,8 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             return []
 
     def shortDescription(self, key):
+        if key == PROBLEM_ARMOR_OVERLAP:
+            return tr("Some enabled mods change the same armor: %d") % len(self._armors_alerted()[0])
         if key == PROBLEM_GAME_FOLDER_PAK:
             return tr("Mod paks put directly in the game folder are not loaded: %d") % len(self._game_paks())
         if key == PROBLEM_OTHER_INSTALLER:
@@ -1330,6 +1529,11 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         return tr("Mod paks enabled: %d (limit %d)") % (self._count(), core.PAK_LIMIT)
 
     def fullDescription(self, key):
+        if key == PROBLEM_ARMOR_OVERLAP:
+            found, names = self._armors_alerted()
+            if not found:
+                return ""
+            return html.escape(armor_overlap_text(found, names)).replace("\n", "<br>")
         if key == PROBLEM_GAME_FOLDER_PAK:
             found = self._game_paks()
             if not found:

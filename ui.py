@@ -348,6 +348,49 @@ def html_escape(text):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+ARMOR_COLOR = "#5aa9e6"     # light blue: the armor names (information, not a warning)
+ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how many more
+
+
+def armor_html(items, rest):
+    """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line)."""
+    parts = []
+    for label, others in items:
+        part = '<span style="color:%s">%s</span>' % (ARMOR_COLOR, html_escape(label))
+        if others:
+            part += '<span style="color:%s"> \u00b7 %s</span>' % (
+                ARMOR_GREY, html_escape(tr("also changed by %s") % ", ".join(others)))
+        parts.append(part)
+    if rest:
+        parts.append('<span style="color:%s">%s</span>' % (ARMOR_GREY, html_escape(tr("and %d more") % rest)))
+    return html_escape(tr("Armor files: %s") % "\x00").replace("\x00", ", ".join(parts))
+
+
+def armor_tip(items):
+    """Every armor of the line on its own line (the hover text)."""
+    return "\n".join(label + (" \u00b7 " + tr("also changed by %s") % ", ".join(others) if others else "")
+                     for label, others in items)
+
+
+def show_armors(label, spots, names, others):
+    """Fill an armor line label (rich text) for these (armor, body); hidden when there are none."""
+    if not spots:
+        label.setVisible(False)
+        return
+    items, rest = core.armor_line(spots, names, others)
+    label.setText(armor_html(items, rest))
+    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots))[0]))
+    label.setVisible(True)
+
+
+def armor_label():
+    label = QtWidgets.QLabel()
+    label.setTextFormat(Qt.TextFormat.RichText)
+    label.setWordWrap(True)
+    label.setVisible(False)
+    return label
+
+
 ADD_BAND_STYLE = ("#fluffylikeNameRow { background: #1f4e79; border-radius: 4px; }"
                   " #fluffylikeNameRow > QLabel, #fluffylikeNameRow > QCheckBox { color: white; }")
 
@@ -646,8 +689,11 @@ class OptionsDialog(QtWidgets.QDialog):
     """
 
     def __init__(self, title, options, enabled, parent=None, other_paks=0, names=None, previous=None, sources=None,
-                 added=None, mod_path=None, deleted=None, versions=None):
+                 added=None, mod_path=None, deleted=None, versions=None, armors=None):
         super().__init__(parent)
+        # armors: (names, others) for the armor line of the option shown: names from core.armor_display_names,
+        # others {(armor, body): [other enabled mods that change it]}. None: no line
+        self._armors = armors
         # deleted(installed mod name) -> its deleted options (core.deleted_options); versions(name) -> (installed,
         # new) version, for the title while updating
         self._deleted_of = deleted
@@ -759,6 +805,8 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.setContentsMargins(0, 0, 0, 0)
         rl.addWidget(self.image, 1)
         rl.addWidget(self.title)
+        self.armor = armor_label()
+        rl.addWidget(self.armor)
         rl.addWidget(desc_scroll)
         rl.addWidget(self.warn_scroll)
 
@@ -966,7 +1014,14 @@ class OptionsDialog(QtWidgets.QDialog):
             self.image.set_image(None)
             self.title.setText("")
             self.desc.setText("")
+            self.armor.setVisible(False)
             return
+        try:
+            spots = core.armor_spots_of_files(o.loose) if o.kind == "option" and self._armors else set()
+            show_armors(self.armor, spots, *(self._armors or ({}, {})))
+        except Exception:
+            log_exc("armor line")
+            self.armor.setVisible(False)
         path = o.image
         fallback = False
         if not path and self._cover is not None:

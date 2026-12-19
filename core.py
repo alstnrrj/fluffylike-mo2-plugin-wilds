@@ -13,8 +13,15 @@ import shutil
 import struct
 import uuid
 
-OPTIONS_DIR = "mo2_options"      # folder inside the mod folder that holds every option
-EXTRAS_DIR = "_extras"           # folder inside OPTIONS_DIR for the archive's files outside every option (kept, not deployed)
+# folder inside the mod folder that holds every option ("Fluffylike options"; short, as paths have a limit). MO2
+# hides names ending in .mohidden: the game's virtual folder leaves it out
+OPTIONS_DIR = "fo.mohidden"
+# its earlier names (0.1.0, then the first hidden one); moved to OPTIONS_DIR when MO2 starts or the mod is used
+OLD_OPTIONS_DIRS = ("mo2_options.mohidden", "mo2_options")
+OPTIONS_DIRS = (OPTIONS_DIR,) + OLD_OPTIONS_DIRS
+EXTRAS_DIR = "_extras"           # old name of the folder for the archive's files outside every option (kept, not deployed)
+EXTRAS_SUFFIX = "-extras"        # its name now: <tag[:6]>-extras, the mod's own, so no two mods share a path (MO2
+                                 # counts files under the same path in two mods as a conflict, even hidden ones)
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp")
 PAK_LIMIT = 87                   # mod pak limit found by testing (up to patch 102 with official patch 15; same for Nexus build 01240 and nightly 01473)
 PAK_WARN = 80
@@ -476,7 +483,255 @@ def folder_extras(options):
 # ---------------------------------------------------------------- installed mods
 
 def options_root(mod_path):
-    return os.path.join(mod_path, OPTIONS_DIR)
+    """The mod's storage folder. One under the old name is renamed to the new one first; if it cannot be (a program
+    holds a file in it), the old one keeps being used."""
+    new = os.path.join(mod_path, OPTIONS_DIR)
+    if os.path.isdir(new):
+        return new
+    for name in OLD_OPTIONS_DIRS:
+        old = os.path.join(mod_path, name)
+        if os.path.isdir(old):
+            try:
+                os.rename(old, new)
+            except OSError:
+                return old
+            break
+    return new
+
+
+def move_old_storage(mods_dir):
+    """Rename the old storage folder (mo2_options) of every mod in the mods folder to the new one, once, when MO2
+    starts. (names of the mods moved, names of those that could not be: they are tried again when used)."""
+    moved, failed = [], []
+    try:
+        mods = sorted(os.listdir(mods_dir), key=str.lower)
+    except OSError:
+        return moved, failed
+    for m in mods:
+        new = os.path.join(mods_dir, m, OPTIONS_DIR)
+        old = next((os.path.join(mods_dir, m, n) for n in OLD_OPTIONS_DIRS
+                    if os.path.isdir(os.path.join(mods_dir, m, n))), None)
+        if old and not os.path.isdir(new):
+            try:
+                os.rename(old, new)
+                moved.append(m)
+            except OSError:
+                failed.append(m)
+                continue
+        if os.path.isdir(os.path.join(new, EXTRAS_DIR)) and \
+                _move_extras(new, _state_tag(os.path.join(mods_dir, m))) == os.path.join(new, EXTRAS_DIR):
+            failed.append(m)
+    return moved, failed
+
+
+def extras_name(tag):
+    return tag[:6] + EXTRAS_SUFFIX
+
+
+def is_extras(folder):
+    """Whether a folder in the storage folder is the extras folder (old or new name), not an option."""
+    low = folder.lower()
+    return low == EXTRAS_DIR or (low.endswith(EXTRAS_SUFFIX) and len(low) == 6 + len(EXTRAS_SUFFIX)
+                                 and all(c in "0123456789abcdef" for c in low[:6]))
+
+
+def _move_extras(root, tag):
+    """Rename the old extras folder (_extras) in a storage folder to the mod's own name (tag: _state_tag of the mod).
+    The folder in use."""
+    old = os.path.join(root, EXTRAS_DIR)
+    if not tag:
+        return old
+    new = os.path.join(root, extras_name(tag))
+    if os.path.isdir(old) and not os.path.isdir(new):
+        try:
+            os.rename(old, new)
+        except OSError:
+            return old
+    return new if os.path.isdir(new) or not os.path.isdir(old) else old
+
+
+def extras_root(mod_path):
+    """The folder holding a mod's files outside every option (moved to the new name first, as options_root does)."""
+    return _move_extras(options_root(mod_path), _state_tag(mod_path))
+
+
+# --- armors the mods change. Armor mods (Mangie's and others) put the armor's files under folders named after its
+# number ("013_001": series 013, variant 001), in the prefabs and in the models of the female (ch03, mh03) and the
+# male (ch02, mh02) hunter. Mangie's Armor Replacement Editor (kept in the extras of her Essentials) names them.
+ARMOR_PATHS = (re.compile(r"[\\/]_prefab[\\/]armor[\\/](?:female|male)[\\/](\d{3})[\\/](\d{3})[\\/]", re.I),
+               re.compile(r"[\\/]character[\\/](?:ch|mh)0[23][\\/](\d{3})[\\/](\d{3})[\\/]", re.I))
+ARMOR_EDITOR_FOLDER = "Armor_Replacement_Editor"
+ARMOR_LIST = "armor_list.txt"
+
+
+def armor_match(folder):
+    """(armor "005_000", body "M"/"F") of an armor folder, or None. The body wearing it: the prefab folder
+    Male/Female, the model folder ch02/mh02 (male) or ch03/mh03 (female). Any body can wear either design: the
+    armor number's last part tells the design (000 male, 001 female, as armor_names.json gives it)."""
+    for pattern in ARMOR_PATHS:
+        m = pattern.search(folder + os.sep)
+        if m:
+            low = m.group(0).lower()
+            body = "F" if ("female" in low or re.search(r"[\\/](?:ch|mh)03[\\/]", low)) else "M"
+            return m.group(1) + "_" + m.group(2), body
+    return None
+
+
+def armor_spots(mod_path):
+    """{(armor, body)} the loose files at the top of a mod change (what the game gets from it). Paks are not read."""
+    out = set()
+    for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
+        if fn:
+            spot = armor_match(dp)
+            if spot:
+                out.add(spot)
+    return out
+
+
+def armors_in(mod_path):
+    """The armors ("005_000") the loose files at the top of a mod change, on any body."""
+    return {armor for armor, _body in armor_spots(mod_path)}
+
+
+def armor_overlaps(mods):
+    """mods {name: folder}: {(armor, body): [names of the mods that change it]} for the armors two or more of them
+    change on the same body (another body has files of its own)."""
+    by_spot = {}
+    for name, path in mods.items():
+        for spot in armor_spots(path):
+            by_spot.setdefault(spot, []).append(name)
+    return {s: sorted(names, key=str.lower) for s, names in by_spot.items() if len(names) > 1}
+
+
+# --- overlaps the user turned off in the preview tab (on purpose): left out of the MO2 warning. Kept by armor, body
+# and the mods together, so a third mod on the same armor is warned about again.
+def armor_muted_key(spot, mods):
+    return (spot[0], spot[1], tuple(sorted(mods, key=str.lower)))
+
+
+def load_armor_muted(path):
+    """The overlaps turned off ({armor_muted_key}); none if the file is missing or broken."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return {(a, b, tuple(m)) for a, b, m in data if isinstance(a, str) and isinstance(b, str)
+                and isinstance(m, list) and all(isinstance(x, str) for x in m)}
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def save_armor_muted(path, keys):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(sorted([a, b, list(m)] for a, b, m in keys), fh, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def prune_armor_muted(keys, installed):
+    """Forget the overlaps of mods no longer installed (installed: the names of the mods in MO2)."""
+    have = {n.lower() for n in installed}
+    return {k for k in keys if all(m.lower() in have for m in k[2])}
+
+
+def armor_unmuted(found, muted):
+    """The overlaps of armor_overlaps that were not turned off."""
+    return {spot: mods for spot, mods in found.items() if armor_muted_key(spot, mods) not in muted}
+
+
+def armor_spots_of_files(files):
+    """{(armor, body)} of these file paths (an option's files in the archive, before it is installed)."""
+    out = set()
+    for f in files:
+        folder = os.path.dirname("/" + f.replace("\\", "/"))
+        spot = armor_match(folder)
+        if spot:
+            out.add(spot)
+    return out
+
+
+MANGIE_TAG = "[mm]"                         # in the names of Mangie's options
+ESSENTIALS_KEYWORD = "essential files"      # in the names of her Essentials' options
+
+
+def is_essentials(mod_path):
+    """Whether a mod is Mangie's Essentials (one of its enabled options is her essential files). Its files fix
+    several armors for her outfits, so the preview tab does not list them as the armors the mod changes."""
+    return any(MANGIE_TAG in n.lower() and ESSENTIALS_KEYWORD in n.lower()
+               for n in load_state(mod_path).get("enabled") or [] if isinstance(n, str))
+
+
+ARMOR_LINE_MOST = 5     # armors named in the armor line; the rest are counted
+
+
+def armor_line(spots, names, others, most=ARMOR_LINE_MOST):
+    """([(label "Conga (F-F)", [other mods that change it]) sorted by label, the first `most`], how many more).
+    names from armor_display_names, others {(armor, body): [mods]}."""
+    items = sorted(((with_body(names.get(a, a), b), sorted(others.get((a, b), []), key=str.lower))
+                    for a, b in spots), key=lambda t: t[0].lower())
+    return items[:most], max(len(items) - most, 0)
+
+
+def with_body(label, body):
+    """"Conga (F)" on the female body: "Conga (F-F)" (body-design, as Ver.R names its mods); a model for both
+    designs gets the body alone: "Bale (F)"."""
+    if body not in ("M", "F"):
+        return label
+    m = re.match(r"^(.*) \(([MF])\)$", label)
+    if m:
+        return "%s (%s-%s)" % (m.group(1), body, m.group(2))
+    return "%s (%s)" % (label, body)
+
+
+def read_armor_list(path):
+    """{"005_000": "Leather (M)"} from an armor_list.txt; {} if it cannot be read."""
+    out = {}
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as fh:
+            for line in fh:
+                parts = line.strip().split(None, 1)
+                if len(parts) == 2 and re.match(r"^\d{3}_\d{3}$", parts[0]):
+                    out[parts[0]] = parts[1]
+    except OSError:
+        pass
+    return out
+
+
+ARMOR_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "armor_names.json")   # dev\build_armor_names.py
+
+
+def armor_display_names(lang, extra=None, path=None):
+    """{"013_001": "Conga (F)"}: the names in armor_names.json (made from the game's data) in that language (English
+    if it has none there), then extra (Mangie's list) for the numbers the table does not have."""
+    out = dict(extra or {})
+    try:
+        with open(path or ARMOR_NAMES, encoding="utf-8") as fh:
+            table = json.load(fh)
+    except (OSError, ValueError):
+        return out
+    if not isinstance(table, dict):
+        return out
+    for armor, entry in table.items():
+        if not isinstance(entry, dict):
+            continue
+        name = entry.get(lang) or entry.get("en")
+        if not isinstance(name, str) or not name:
+            continue
+        sex = entry.get("sex")
+        out[armor] = "%s (%s)" % (name, sex) if sex in ("M", "F") else name
+    return out
+
+
+def armor_list_names(mod_paths):
+    """Armor names from the armor list of the first of these mods that keeps Mangie's editor in its extras."""
+    for mod_path in mod_paths:
+        root = os.path.join(options_root(mod_path), "")
+        if not os.path.isdir(root):
+            continue
+        path = os.path.join(extras_root(mod_path), ARMOR_EDITOR_FOLDER, ARMOR_LIST)
+        if os.path.isfile(path):
+            return read_armor_list(path)
+    return {}
 
 
 def is_managed(mod_path):
@@ -498,7 +753,7 @@ def scan_installed(mod_path):
     table = option_names(mod_path)
     for folder in os.listdir(root):
         base = os.path.join(root, folder)
-        if not os.path.isdir(base) or folder.lower() == EXTRAS_DIR:
+        if not os.path.isdir(base) or is_extras(folder):
             continue
         rel = []
         for dp, _dn, fn in os.walk(base):
@@ -553,7 +808,7 @@ def installed_identity(mod_path):
         return set(), []
     for folder in folders:
         base = os.path.join(root, folder)
-        if folder.lower() == EXTRAS_DIR or not os.path.isdir(base):
+        if is_extras(folder) or not os.path.isdir(base):
             continue
         try:
             top = os.listdir(base)
@@ -606,10 +861,12 @@ def used_tags(mods_dir):
     except OSError:
         return out
     for m in mods:
-        try:
-            names = os.listdir(os.path.join(mods_dir, m, OPTIONS_DIR))
-        except OSError:
-            continue
+        names = []
+        for d in OPTIONS_DIRS:
+            try:
+                names += os.listdir(os.path.join(mods_dir, m, d))
+            except OSError:
+                pass
         for n in names:
             low = n.lower()
             if low.startswith("_state_") and low.endswith(".json") and len(low) >= len("_state_") + 6 + 5:
@@ -637,7 +894,7 @@ def option_names(mod_path):
         return {}
     out = {}
     for k, v in table.items():
-        if isinstance(k, str) and isinstance(v, str) and v and k and k.lower() != EXTRAS_DIR \
+        if isinstance(k, str) and isinstance(v, str) and v and k and not is_extras(k) \
                 and k == os.path.basename(k) and k not in (".", ".."):
             out[k] = v
     return out
@@ -695,7 +952,7 @@ def inside_mod(mod_path, rel):
     """Full path of a state-file entry, or None when it points outside the mod folder or into mo2_options
     (a broken or foreign state file must never make us remove other files)."""
     rel = str(rel).replace("\\", "/")
-    if not rel or rel.split("/")[0].lower() == OPTIONS_DIR:
+    if not rel or rel.split("/")[0].lower() in OPTIONS_DIRS:
         return None
     base = os.path.abspath(mod_path)
     full = os.path.abspath(os.path.join(base, rel))
@@ -770,7 +1027,7 @@ def apply_options(mod_path, enabled):
             continue
         base = os.path.join(options_root(mod_path), o.dir)
         for rel in o.loose:
-            if rel.split("/")[0].lower() == OPTIONS_DIR or rel.lower() == "meta.ini":
+            if rel.split("/")[0].lower() in OPTIONS_DIRS or rel.lower() == "meta.ini":
                 continue
             if rel.lower() in winners:
                 overridden += 1
@@ -1046,7 +1303,7 @@ def mod_preview(mod_path):
             except OSError:
                 subs = []
             for n in subs:
-                if n.lower() in ("natives", "reframework", OPTIONS_DIR):
+                if n.lower() in ("natives", "reframework") + OPTIONS_DIRS:
                     continue
                 sub = os.path.join(mod_path, n)
                 if os.path.isdir(sub):
@@ -1622,7 +1879,7 @@ def _pak_dirs(mod_path):
         return []
     table = option_names(mod_path)
     return [(os.path.join(root, f), table.get(f, f) + "\\") for f in names
-            if f.lower() != EXTRAS_DIR and os.path.isdir(os.path.join(root, f))]
+            if not is_extras(f) and os.path.isdir(os.path.join(root, f))]
 
 
 def _numbered_mod_pak(folder, name):

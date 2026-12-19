@@ -724,6 +724,14 @@ class OptionsDialog(QtWidgets.QDialog):
         self.warn.setWordWrap(True)
         self.warn.setTextFormat(Qt.TextFormat.PlainText)
         self.warn.setStyleSheet("QLabel { color: #ffb347; }")
+        # many warnings (every option turned on) would push the image down to nothing: they scroll in a box of at
+        # most WARN_LINES lines, as high as the text when it is shorter
+        self.warn_scroll = QtWidgets.QScrollArea()
+        self.warn_scroll.setWidgetResizable(True)
+        self.warn_scroll.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
+        self.warn_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.warn_scroll.setWidget(self.warn)
+        self.warn_scroll.setVisible(False)
         self.status = QtWidgets.QLabel()
         self.gone_label = faint_label(self.list)    # options deleted before and in this window, left of the status
         self._before = core.deleted_options(mod_path) if mod_path is not None else []
@@ -739,7 +747,7 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.addWidget(self.image, 1)
         rl.addWidget(self.title)
         rl.addWidget(desc_scroll)
-        rl.addWidget(self.warn)
+        rl.addWidget(self.warn_scroll)
 
         split = QtWidgets.QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.list)
@@ -974,6 +982,22 @@ class OptionsDialog(QtWidgets.QDialog):
             lines.append(" · ".join(extra))
         self.desc.setText("\n".join(lines))
 
+    def _fit_warn(self):
+        """Height of the warning box: the text's, at most WARN_LINES lines (the rest scrolls)."""
+        if not self.warn_scroll.isVisible() and not self.warn.text():
+            return
+        width = self.warn_scroll.viewport().width()
+        need = self.warn.heightForWidth(width) if width > 0 else -1
+        if need <= 0:
+            need = self.warn.sizeHint().height()
+        most = self.warn.fontMetrics().lineSpacing() * WARN_LINES + 2
+        self.warn_scroll.setFixedHeight(min(need, most))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "warn_scroll"):
+            self._fit_warn()      # a narrower window wraps the warnings into more lines
+
     def _update_warnings(self):
         on = set(self.enabled())
         msgs = []
@@ -988,7 +1012,8 @@ class OptionsDialog(QtWidgets.QDialog):
             msgs.append(tr("⚠ Paks enabled in total: %d. Paks beyond %d are not loaded.")
                         % (total, core.PAK_LIMIT))
         self.warn.setText("\n".join(msgs))
-        self.warn.setVisible(bool(msgs))
+        self.warn_scroll.setVisible(bool(msgs))
+        self._fit_warn()
         n_opt = sum(1 for o in self._options if o.kind == "option" and o.folder not in self._gone)
         text = tr("Enabled options %d / %d") % (len(on), n_opt)
         if paks:
@@ -1073,6 +1098,7 @@ class OptionsDialog(QtWidgets.QDialog):
 
 
 # ---- window size store: the hidden per-plugin storage MO2 provides (persistent). Nothing is left outside MO2 ----
+WARN_LINES = 4      # the warnings of the option window take at most this many lines; more scroll inside
 GEOMETRY_KEY = "options_dialog_geometry"
 _organizer = None
 _plugin_name = None

@@ -96,12 +96,12 @@ _empty_image = []      # [QPixmap or None] once read (empty_image_pixmap)
 
 def empty_image_pixmap():
     """Fluffylike's own picture (empty_image.svg, drawn for it) for a mod or option without an image, rendered at
-    512 px. None if it cannot be read (MO2 reads SVG with its qsvg image plugin); then only the text shows."""
+    1024 px (shown fitted to the cell: drawn at 512 it was blurry in a big one). None if it cannot be read (MO2 reads SVG with its qsvg image plugin); then only the text shows."""
     if not _empty_image:
         pix = None
         try:
             reader = QtGui.QImageReader(os.path.join(os.path.dirname(os.path.abspath(__file__)), "empty_image.svg"))
-            reader.setScaledSize(QtCore.QSize(512, 512))
+            reader.setScaledSize(QtCore.QSize(1024, 1024))
             img = reader.read()
             if not img.isNull():
                 pix = QtGui.QPixmap.fromImage(img)

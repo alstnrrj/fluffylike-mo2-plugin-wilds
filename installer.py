@@ -993,6 +993,10 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 # the mod the added options were set aside from is no longer replaced and keeps them
                 log("keep: name changed, copy dropped")
                 self._drop_keep()
+            if self._carry:
+                # the deleted options were read from the mod that was to be replaced; the new name is another mod
+                log("deleted options: name changed, not carried", self._carry[0])
+                self._carry = None
             if replace:
                 self._answer_replace()
             else:

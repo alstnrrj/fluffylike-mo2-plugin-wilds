@@ -1196,6 +1196,15 @@ def added_sources(mod_path):
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0].lower()))
 
 
+def added_names(mod_path):
+    """[(file name, [names of the options added from it])], files as added_sources orders them, names in natural
+    order."""
+    by = {}
+    for name, src in option_sources(mod_path).items():
+        by.setdefault(src, []).append(name)
+    return [(src, sorted(by[src], key=natural_key)) for src, _n in added_sources(mod_path)]
+
+
 def mod_bundles(mod_path):
     """Lowercase bundle names (nameasbundle) in the modinfo.ini of a managed mod's options. Reads only those files."""
     out = set()
@@ -1357,6 +1366,21 @@ def deleted_options(mod_path):
     except OSError:
         present = set()
     return sorted(set(x for x in names if isinstance(x, str) and x and x not in present), key=natural_key)
+
+
+def carry_deleted(mod_path, old, again=False):
+    """After a mod was installed again (updated): old is the "deleted" list of the version it replaced. Its names
+    that are not options of the new version stay listed. With again, the new version's options of those names that
+    are turned off are deleted (delete_options), so they are listed too. Returns the names deleted."""
+    names = [x for x in old if isinstance(x, str) and x]
+    present = set(o.folder for o in scan_installed(mod_path) if o.kind == "option")
+    state = load_state(mod_path)
+    state["deleted"] = sorted(set(n for n in names if n not in present), key=natural_key)
+    save_state(mod_path, state)
+    if not again:
+        return []
+    done, _locked = delete_options(mod_path, [n for n in names if n in present])
+    return done
 
 
 def add_options(mod_path, new_options, source, chosen):

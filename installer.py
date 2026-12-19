@@ -9,9 +9,10 @@ that were enabled in it.
 import os
 import shutil
 import tempfile
+import time
 
 import mobase
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 from . import core, i18n
 from .common import AUTHOR, MASTER_NAME, VERSION, log, log_exc, tell_changed, wilds_only
@@ -60,6 +61,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._pending = None        # option folder names to turn on once installation ends
         self._store = None          # (state tag, {storage folder: option folder name}) of the options being installed
         self._version = None        # version read from the archive's modinfo.ini, when MO2 has none
+        self._new_version = ""      # version of the archive being installed (MO2's, else modinfo.ini's), for showing
+        self._carry = None          # (deleted options of the replaced mod, delete them again) for after installing
         self._current_name = None   # name of the installed mod MO2 says this archive belongs to
         self._nexus_id = 0          # Nexus id of the archive being installed (0 if none)
         self._file_name = None      # Nexus file name of the archive, from the .meta file MO2 writes next to it
@@ -122,6 +125,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._pending = None
         self._store = None
         self._version = None
+        self._new_version = ""
+        self._carry = None
         self._current_name = None
         self._file_name = None
         self._archive_file = os.path.basename(str(archive or ""))
@@ -200,12 +205,41 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             except OSError:
                 pass
 
-    def _added_sources(self, mod_name):
-        """core.added_sources of an installed mod managed by this plugin, else []."""
+    def _added_names(self, mod_name):
+        """core.added_names of an installed mod managed by this plugin, else []."""
         mod = self._organizer.modList().getMod(mod_name)
         if mod is None or not core.is_managed(mod.absolutePath()):
             return []
-        return core.added_sources(mod.absolutePath())
+        return core.added_names(mod.absolutePath())
+
+    def _deleted_of(self, mod_name):
+        """core.deleted_options of an installed mod managed by this plugin, else []."""
+        mod = self._organizer.modList().getMod(mod_name)
+        if mod is None or not core.is_managed(mod.absolutePath()):
+            return []
+        return core.deleted_options(mod.absolutePath())
+
+    @staticmethod
+    def _shown_version(text):
+        """A version as MO2 shows it ('' if none, or MO2's made-up date)."""
+        text = str(text or "").strip()
+        if not text or core.is_date_version(text):
+            return ""
+        try:
+            return mobase.VersionInfo(text).displayString()
+        except Exception:
+            return text
+
+    def _versions(self, mod_name):
+        """(version of the installed mod, version being installed) as MO2 shows them, '' where unknown."""
+        mod = self._organizer.modList().getMod(mod_name)
+        old = ""
+        if mod is not None:
+            try:
+                old = self._shown_version(mod.version().canonicalString())
+            except Exception:
+                log_exc("installed version")
+        return old, self._shown_version(self._new_version)
 
     def _stash_added(self, mod_name):
         """Set aside the options added to the installed mod about to be replaced. False (after telling the user) if
@@ -236,6 +270,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         pending, self._pending = self._pending, None
         store, self._store = self._store, None
         version, self._version = self._version, None
+        carry, self._carry = self._carry, None
         if new_mod is None or result != mobase.InstallResult.SUCCESS:
             return
         if version:
@@ -263,6 +298,13 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 log("keep: put back", sum(len(o) for _s, o, _c in keep), "options | enabled", restored)
                 pending = list(pending) + [n for n in restored if n not in pending]
             rep = core.apply_options(path, pending)
+            if carry:
+                try:        # only a record and a clean-up: the installation itself is done
+                    old, again = carry
+                    done = core.carry_deleted(path, old, again)
+                    log("deleted options carried over", core.deleted_options(path), "| deleted again", done)
+                except Exception:
+                    log_exc("carry deleted options")
             # Calling organizer.modDataChanged() here crashes MO2 2.5.2 (installation is still running).
             # Not telling MO2 at all means that, after installing over an active mod, MO2 does not know the files
             # just deployed (in testing getFileOrigins stayed empty until a refresh). So it is told after
@@ -681,10 +723,21 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         weighed together (core.match_installed). The mod MO2 points to only counts when its options match.
         A mod installed from the same Nexus file (_same_file) comes before all of that.
         """
+        # reading every installed mod can take seconds the first time after the PC starts: an hourglass meanwhile
+        QtWidgets.QApplication.setOverrideCursor(QtGui.QCursor(QtCore.Qt.CursorShape.WaitCursor))
+        try:
+            return self._find_same_mod(name, found)
+        finally:
+            QtWidgets.QApplication.restoreOverrideCursor()
+
+    def _find_same_mod(self, name, found):
+        t0 = time.perf_counter()
         by_file = self._same_file()
         if by_file:
             return by_file
         try:
+            t1 = time.perf_counter()
+            t_read = 0.0            # time reading the mods' option folders, the rest of the loop is asking MO2
             ml = self._organizer.modList()
             installed = []
             for mod_name in ml.allMods():
@@ -694,7 +747,10 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 if mod_name.strip().lower() in self._other_files:
                     continue        # another file of the same Nexus page: a different mod
                 try:
-                    bundles, keys = core.installed_identity(mod.absolutePath())
+                    path = mod.absolutePath()
+                    t_start = time.perf_counter()
+                    bundles, keys = core.installed_identity(path)
+                    t_read += time.perf_counter() - t_start
                 except Exception:
                     continue
                 if not bundles and not keys:
@@ -704,9 +760,13 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 except Exception:
                     nexus = 0
                 installed.append((mod_name, bundles, keys, nexus))
+            t2 = time.perf_counter()
             new_bundles, new_keys = core.option_identity([o for o, _e in found])
             cand = core.match_installed(self._guesses(name, found), new_bundles, new_keys, installed, self._nexus_id)
+            t3 = time.perf_counter()
             log("same mod as", repr(cand), "| guessed", str(name))
+            log("same mod timing | same file %.2fs | mods %d: loop %.2fs (reading folders %.2fs) | match %.2fs"
+                % (t1 - t0, len(installed), t2 - t1, t_read, t3 - t2))
             return cand
         except Exception:
             log_exc("same_mod")
@@ -745,7 +805,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         dlg = OptionsDialog(cands[0] if cands else str(name), [o for o, _e in found], start, self._parentWidget(),
                             other_paks=others,
                             names=(cands, self._installed_names(), self._adds(found, same)),
-                            previous=self._previous_enabled, added=self._added_sources)
+                            previous=self._previous_enabled, added=self._added_names,
+                            deleted=self._deleted_of, versions=self._versions)
         # take the values out first, then delete the window (otherwise it stays until MO2 closes)
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""
@@ -753,9 +814,16 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._add_to = dlg.add_to() if ok else None
         replace = dlg.name_row.existing() if ok else None
         keep = bool(ok and dlg.keep_added())
+        again = bool(ok and dlg.delete_again())
         dlg.deleteLater()
         if not ok:
             return None
+        if replace:
+            # read now: MO2 removes the old mod folder before the new version is put in place
+            old = self._deleted_of(replace)
+            if old:
+                self._carry = (old, again)
+                log("deleted options of", replace, old, "| delete again", again)
         if keep and not self._stash_added(replace):
             return None
         self._set_name(name, chosen)
@@ -769,7 +837,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         cands = self._name_candidates(name, [root], found, same)
         log("name candidates", cands)
         dlg = NameDialog(cands, self._installed_names(), self._parentWidget(),
-                         adds=self._adds(found, same) if found else None, added=self._added_sources,
+                         adds=self._adds(found, same) if found else None, added=self._added_names,
                          keep=bool(found))     # a plain mod has no option storage to put added options back into
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""
@@ -979,6 +1047,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             if not str(version or "").strip() or core.is_date_version(version):     # MO2 passes its made-up date
                 self._version = core.options_version([o for o, _e in found])
             log("install | MO2 version", repr(version), "| modinfo version", repr(self._version))
+            self._new_version = self._version or str(version or "")
             if len(found) == 1 and found[0][0].kind == "option":
                 # a lone option leaves nothing to choose: only the name is asked, and it is installed like any
                 # option mod (in mo2_options, turned on). Left at the top of the mod folder, its modinfo.ini and

@@ -424,10 +424,12 @@ class PreviewTab(QtWidgets.QWidget):
         lay = QtWidgets.QVBoxLayout(self)
         lay.addWidget(self.image, 1)
         lay.addWidget(self.title)
+        self.added = QtWidgets.QLabel()        # options added from other files: one line, the names on hover
         self.gone = ui.faint_label(self)         # options deleted from this mod (right under the "+ Added" lines)
         text = QtWidgets.QVBoxLayout()
         text.setSpacing(0)
         text.addWidget(self.desc)
+        text.addWidget(self.added)
         text.addWidget(self.gone)
         lay.addLayout(text)
         lay.addWidget(self.button, 0, Qt.AlignmentFlag.AlignLeft)
@@ -446,6 +448,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.image.set_image(None, tr("Select a mod to see its image"))
             self.title.setText("")
             self.desc.setText("")
+            self.added.setVisible(False)
             self.gone.setVisible(False)
             self.button.setVisible(False)
             return
@@ -457,10 +460,13 @@ class PreviewTab(QtWidgets.QWidget):
         extra = [tr(label) % info[k] for k, label in (("version", "Version %s"), ("author", "Author %s")) if info[k]]
         if extra:
             lines.append(" · ".join(extra))
-        for source, count in core.added_sources(mod.absolutePath()):
-            lines.append(tr("+ Added: %s (%d options)") % (source, count))
         self.desc.setText("\n".join(lines))
         self.desc.setVisible(bool(lines))
+        groups = core.added_names(mod.absolutePath()) if info["managed"] else []
+        n = sum(len(names) for _s, names in groups)
+        self.added.setText(tr("+ Added options: %d") % n if n else "")
+        self.added.setToolTip(ui.added_tip(groups))
+        self.added.setVisible(bool(n))
         ui.show_deleted(self.gone, core.deleted_options(mod.absolutePath()) if info["managed"] else [],
                         tr("− Deleted: %d options"))
         # the button is shown only for mods with options to choose

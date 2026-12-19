@@ -45,6 +45,27 @@ def faint_label(like):
     return FaintLabel(like)
 
 
+def added_tip(groups):
+    """Hover text for added options: each file with the names of the options added from it
+    (groups: core.added_names)."""
+    return "\n\n".join(src + "\n" + "\n".join("  " + n for n in names) for src, names in groups)
+
+
+def update_title(name, versions):
+    """Window title while the name replaces (updates) an installed mod, with its versions: "(old → new)",
+    "(version)" when they are the same, none when either is unknown. versions(mod name) -> (old, new) or None."""
+    title = tr("Update mod - %s") % name
+    try:
+        old, new = versions(name) if versions is not None else ("", "")
+    except Exception:
+        log_exc("versions")
+        old, new = "", ""
+    if old and new:
+        same = old.lstrip("vV") == new.lstrip("vV")
+        title += " (%s)" % new if same else " (%s \u2192 %s)" % (old, new)
+    return title
+
+
 def show_deleted(label, names, text):
     """Show the deleted options (core.deleted_options) on label: text with their count, their names on hover."""
     label.setText(text % len(names) if names else "")
@@ -330,7 +351,7 @@ class NameRow(QtWidgets.QWidget):
 
     def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True):
         super().__init__(parent)
-        self._added = added         # added(installed mod name) -> core.added_sources of it, or None
+        self._added = added         # added(installed mod name) -> core.added_names of it, or None
         self._can_keep = keep       # False for an archive without options: added options cannot be put back there
         candidates = core.name_candidates(candidates)
         self._installed = dict((n.lower(), n) for n in installed)
@@ -401,6 +422,11 @@ class NameRow(QtWidgets.QWidget):
             self.target.currentTextChanged.connect(lambda _t: self.changed.emit())
             self._mode_changed(emit=False)
         lay.addWidget(self.note)
+        # the options added to the replaced mod: one short line, which files and what the buttons do on hover
+        self.added_label = QtWidgets.QLabel()
+        self.added_label.setTextFormat(Qt.TextFormat.RichText)
+        self.added_label.setVisible(False)
+        lay.addWidget(self.added_label)
         self.box.editTextChanged.connect(lambda _t: self.changed.emit())
 
     def _mode_changed(self, emit=True):
@@ -439,7 +465,7 @@ class NameRow(QtWidgets.QWidget):
         return self._installed.get(self.mod_name().lower())
 
     def added_here(self):
-        """[(file, number of options)] added from other archives to the installed mod this name replaces, or []."""
+        """[(file, [option names])] added from other archives to the installed mod this name replaces, or []."""
         name = self.existing()
         if not name or self._added is None:
             return []
@@ -468,12 +494,20 @@ class NameRow(QtWidgets.QWidget):
             # MO2's question with Replace): the first sentence in amber
             lines.append([(tr("This mod is already installed."), NOTE_WARN),
                           (tr("It is removed and installed again. To install it separately, change the name."), None)])
-            added = self.added_here()
-            if added:
-                lines.append((tr("It has added options: %s.")
-                              % ", ".join(tr("%d (%s)") % (n, src) for src, n in added), None))
-                if not self._can_keep:
-                    lines.append((tr("This version has no options, so they are removed."), NOTE_WARN))
+        added = self.added_here() if self.existing() and not self.add_to() else []
+        if added:
+            # not in this archive: options put into the installed mod from other files
+            text = html_escape(tr("+ %d added to the installed mod") % sum(len(names) for _s, names in added))
+            tip = added_tip(added)
+            if self._can_keep:
+                tip += "\n\n" + tr("%s: the added options are removed too.") % tr("Replace") + "\n" \
+                    + tr("%s: the added options are kept.") % tr("Keep added options and replace")
+            else:
+                text += '<br><span style="color:%s">%s</span>' % (
+                    NOTE_WARN, html_escape(tr("This version has no options, so they are removed.")))
+            self.added_label.setText(text)
+            self.added_label.setToolTip(tip)
+        self.added_label.setVisible(bool(added))
         if extra:
             lines.extend((x, None) for x in extra.split("\n"))
         html = []
@@ -573,8 +607,14 @@ class OptionsDialog(QtWidgets.QDialog):
     """
 
     def __init__(self, title, options, enabled, parent=None, other_paks=0, names=None, previous=None, sources=None,
-                 added=None, mod_path=None):
+                 added=None, mod_path=None, deleted=None, versions=None):
         super().__init__(parent)
+        # deleted(installed mod name) -> its deleted options (core.deleted_options); versions(name) -> (installed,
+        # new) version, for the title while updating
+        self._deleted_of = deleted
+        self._versions = versions
+        self._again_names = []                 # deleted options of the replaced mod that this version has again
+        self._again_for = None
         # mod_path: the installed mod, when changing its options. Its turned-off options can then be deleted from
         # the right-click menu (core.delete_options, at once); the deleted names end up in self.deleted
         self._mod_path = mod_path
@@ -611,6 +651,7 @@ class OptionsDialog(QtWidgets.QDialog):
         on = set(enabled)
         extras = core.folder_extras(self._options)
         sources = sources or {}
+        self._sources = sources
         for i, o in enumerate(self._options):
             source = sources.get(o.folder) if o.kind == "option" else None   # only option rows get the "+"
             it = QtWidgets.QTreeWidgetItem([ADDED_ROOM + o.name if source else o.name])
@@ -660,6 +701,11 @@ class OptionsDialog(QtWidgets.QDialog):
         self.status = QtWidgets.QLabel()
         self.gone_label = faint_label(self.list)    # options deleted before and in this window, left of the status
         self._before = core.deleted_options(mod_path) if mod_path is not None else []
+        self.added_count = faint_label(self.list)   # options added from other files, between the two
+        # when updating: delete again the options deleted from the old version (off at first, not remembered)
+        self.again_box = QtWidgets.QCheckBox()
+        self.again_box.setStyleSheet("QCheckBox { color: %s; font-weight: bold; }" % NOTE_WARN)
+        self.again_box.setVisible(False)
 
         right = QtWidgets.QWidget()
         rl = QtWidgets.QVBoxLayout(right)
@@ -679,9 +725,10 @@ class OptionsDialog(QtWidgets.QDialog):
         all_off = QtWidgets.QPushButton(tr("Disable all"))
         all_on.clicked.connect(lambda: self._set_all(True))
         all_off.clicked.connect(lambda: self._set_all(False))
-        self.one_colour = QtWidgets.QCheckBox(tr("Only one of overlapping options"))
+        self.one_colour = QtWidgets.QCheckBox(tr("Pick one per colour"))
         self.one_colour.setToolTip(tr("Rows with circles of the same colour are options that overwrite the same files.\n"
-                                      "While this is on, turning one on turns off the others of its colour."))
+                                      "While this is on, turning one on turns off the others of its colour.\n"
+                                      "While it is off, Enable all turns them all on too."))
         self.one_colour.setChecked(load_one_colour())
         self.one_colour.toggled.connect(save_one_colour)
         buttons = QtWidgets.QDialogButtonBox()
@@ -702,6 +749,8 @@ class OptionsDialog(QtWidgets.QDialog):
         bottom.addStretch(1)
         bottom.addWidget(self.gone_label)
         bottom.addSpacing(8)
+        bottom.addWidget(self.added_count)
+        bottom.addSpacing(8)
         bottom.addWidget(self.status)
         bottom.addSpacing(8)
         bottom.addWidget(buttons)
@@ -709,6 +758,7 @@ class OptionsDialog(QtWidgets.QDialog):
         lay = QtWidgets.QVBoxLayout(self)
         if self.name_row is not None:
             lay.addWidget(self.name_row)
+            lay.addWidget(self.again_box)
         lay.addWidget(split, 1)
         lay.addLayout(bottom)
 
@@ -743,6 +793,10 @@ class OptionsDialog(QtWidgets.QDialog):
         """Whether "keep added options and replace" closed the window."""
         return bool(self._keep_pressed and self.name_row is not None and self.name_row.added_here())
 
+    def delete_again(self):
+        """Whether to delete again the options deleted from the replaced mod (the check box was on)."""
+        return bool(self._again_names and self.again_box.isChecked())
+
     def enabled(self):
         out = []
         for i in range(self.list.topLevelItemCount()):
@@ -773,12 +827,14 @@ class OptionsDialog(QtWidgets.QDialog):
         return n
 
     def _set_all(self, on):
-        """Disable all turns everything off. Enable all leaves the pick-one groups alone and turns on the rest."""
+        """Disable all turns everything off. Enable all turns on the rest; while "only one of overlapping options"
+        is on, it leaves the pick-one groups alone."""
         self._touched = True
+        skip_groups = on and self.one_colour.isChecked()
         self.list.blockSignals(True)
         for i in range(self.list.topLevelItemCount()):
             o = self._options[i]
-            if o.kind != "option" or o.folder in self._gone or (on and o.folder in self._group_of):
+            if o.kind != "option" or o.folder in self._gone or (skip_groups and o.folder in self._group_of):
                 continue
             self.list.topLevelItem(i).setCheckState(
                 0, Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
@@ -813,7 +869,11 @@ class OptionsDialog(QtWidgets.QDialog):
         self._ok.setEnabled(bool(row.mod_name()))
         self._ok.setText(ok_text(row))
         update_keep(self._keep, self._ok, row)
-        self.setWindowTitle(add_title(row) or self._title)
+        title = add_title(row)
+        if not title and row.existing():
+            title = update_title(row.existing(), self._versions)
+        self.setWindowTitle(title or self._title)
+        self._update_again(row)
         adding = row.add_to()
         existing = adding or row.existing()
         prev = None
@@ -824,17 +884,32 @@ class OptionsDialog(QtWidgets.QDialog):
                 log_exc("previous options")
                 prev = None
         key = ("+" if adding else "") + existing.lower() if prev is not None else None
-        extra = ""
         if key != self._loaded_from and not self._touched:
             self._loaded_from = key
             want = core.match_enabled(prev, self._options) if prev is not None else self._default_enabled
             self._loaded_count = self._set_checked(want)
-        if key is not None and key == self._loaded_from:
-            if self._loaded_count:
-                extra = tr("Options carried over from this mod: %d") % self._loaded_count
-            elif prev:
-                extra = tr("None of the options that were enabled in this mod match by name. Please choose again.")
-        row.set_note(extra)
+        row.set_note()
+
+    def _update_again(self, row):
+        """Show "delete the options deleted before again" while the name replaces a mod that has deleted options
+        this version has again. It starts off each time the mod it is for changes."""
+        existing = row.existing() if not row.add_to() else None
+        names = []
+        if existing and self._deleted_of is not None:
+            try:
+                gone = set(self._deleted_of(existing) or [])
+            except Exception:
+                log_exc("deleted options")
+                gone = set()
+            names = sorted((o.folder for o in self._options if o.kind == "option" and o.folder in gone),
+                           key=core.natural_key)
+        if existing != self._again_for:
+            self._again_for = existing
+            self.again_box.setChecked(False)
+        self._again_names = names
+        self.again_box.setText(tr("Delete the options deleted before again (%d)") % len(names))
+        self.again_box.setToolTip("\n".join(names))
+        self.again_box.setVisible(bool(names))
 
     def _show(self, item):
         o = self._options[item.data(0, ROLE_INDEX)] if item is not None else self._cover
@@ -892,7 +967,21 @@ class OptionsDialog(QtWidgets.QDialog):
             text += " · " + tr("paks: %d") % paks
         self.status.setText(text)
         names = sorted(set(self._before) | set(self.deleted), key=core.natural_key)
-        show_deleted(self.gone_label, names, tr("%d deleted"))
+        show_deleted(self.gone_label, names, tr("\u2212 %d deleted"))
+        if self._mod_path is not None:
+            by = {}
+            for o in self._options:
+                src = self._sources.get(o.folder) if o.kind == "option" and o.folder not in self._gone else None
+                if src:
+                    by.setdefault(src, []).append(o.folder)
+            groups = sorted(((s, sorted(n, key=core.natural_key)) for s, n in by.items()),
+                            key=lambda g: (-len(g[1]), g[0].lower()))
+            n = sum(len(g[1]) for g in groups)
+            self.added_count.setText(tr("+ %d added") % n if n else "")
+            self.added_count.setToolTip(added_tip(groups))
+            self.added_count.setVisible(bool(n))
+        else:
+            self.added_count.setVisible(False)
 
     # ---- deleting turned-off options (right-click, when changing an installed mod) ----
     def _deletable(self, i):

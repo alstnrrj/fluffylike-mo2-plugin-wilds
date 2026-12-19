@@ -149,5 +149,11 @@
   "This version has no options, so they are removed.": "This version has no options, so they are removed.",
   "Pick a mod": "Pick a mod",
   "Pick the mod to add the options to.": "Pick the mod to add the options to.",
-  "A file of this mod is in use by another program (usually the game). Close it and try again.": "A file of this mod is in use by another program (usually the game). Close it and try again."
+  "A file of this mod is in use by another program (usually the game). Close it and try again.": "A file of this mod is in use by another program (usually the game). Close it and try again.",
+  "Delete this option": "Delete this option",
+  "Delete all turned-off options (%d)": "Delete all turned-off options (%d)",
+  "Delete these options to free %.1f MB?": "Delete these options to free %.1f MB?",
+  "To use them again, install this mod again.": "To use them again, install this mod again.",
+  "%d deleted": "%d deleted",
+  "− Deleted: %d options": "− Deleted: %d options"
 }

@@ -1284,6 +1284,81 @@ def locked_added(mod_path, source):
     return out
 
 
+def _deletable(mod_path, names):
+    """[(option name, storage folder)] of names that are options of the mod and turned off."""
+    want = set(names) - set(load_state(mod_path)["enabled"])
+    return [(o.folder, o.dir) for o in scan_installed(mod_path) if o.kind == "option" and o.folder in want]
+
+
+def options_size(mod_path, names):
+    """Bytes the storage folders of these options take (turned-off options only, as delete_options deletes)."""
+    root = options_root(mod_path)
+    total = 0
+    for _name, d in _deletable(mod_path, names):
+        for dp, _dn, fn in os.walk(os.path.join(root, d)):
+            for f in fn:
+                try:
+                    total += os.path.getsize(os.path.join(dp, f))
+                except OSError:
+                    pass
+    return total
+
+
+def delete_options(mod_path, names):
+    """Delete the storage folders of these options to free space. Returns (deleted names, locked names).
+
+    Only options that are turned off are deleted: an enabled option's files are deployed at the top of the mod.
+    Each folder is first renamed and renamed back (as locked_added) to find files the running game holds; if any
+    is held, nothing is deleted. Their names are listed in the state ("deleted"; to get them back the mod is
+    installed again) and their sources forgotten. The folder table ("dirs") keeps their rows, so add_options does
+    not give their folder numbers again."""
+    root = options_root(mod_path)
+    targets = _deletable(mod_path, names)
+    locked = []
+    for name, d in targets:
+        base = os.path.join(root, d)
+        probe = base + ".flk_check"
+        try:
+            os.rename(base, probe)
+        except OSError:
+            locked.append(name)
+            continue
+        os.rename(probe, base)
+    if locked:
+        return [], locked
+    done = []
+    for name, d in targets:
+        base = os.path.join(root, d)
+        shutil.rmtree(base, ignore_errors=True)
+        if not os.path.exists(base):
+            done.append(name)
+    if not done:
+        return [], []
+    state = load_state(mod_path)
+    if isinstance(state.get("sources"), dict):
+        state["sources"] = dict((k, v) for k, v in state["sources"].items() if k not in done)
+    old = state.get("deleted") if isinstance(state.get("deleted"), list) else []
+    state["deleted"] = sorted(set(x for x in old if isinstance(x, str)) | set(done), key=natural_key)
+    save_state(mod_path, state)
+    return done, []
+
+
+def deleted_options(mod_path):
+    """Names in the state's "deleted" list (delete_options), leaving out any whose option is there again. Reads
+    only folder names, not files (the preview tab shows this for every mod selected)."""
+    st = load_state(mod_path)
+    names = st.get("deleted")
+    if not isinstance(names, list):
+        return []
+    root = options_root(mod_path)
+    table = option_names(mod_path)
+    try:
+        present = set(table.get(n, n) for n in os.listdir(root) if os.path.isdir(os.path.join(root, n)))
+    except OSError:
+        present = set()
+    return sorted(set(x for x in names if isinstance(x, str) and x and x not in present), key=natural_key)
+
+
 def add_options(mod_path, new_options, source, chosen):
     """Put the options of another archive into an installed (managed) mod. Returns the option names to enable.
 
@@ -1311,7 +1386,8 @@ def add_options(mod_path, new_options, source, chosen):
 
     prefix = tag[:6] + "-"
     top = 0
-    for n in os.listdir(root):
+    # rows of deleted options stay in the table (their folders are gone): their numbers are not given again
+    for n in set(os.listdir(root)) | set(dirs):
         if n.lower().startswith(prefix) and n[len(prefix):].isdigit():
             top = max(top, int(n[len(prefix):]))
     width = max(2, len(str(top + len(new_options))))
@@ -1350,6 +1426,11 @@ def add_options(mod_path, new_options, source, chosen):
     for final, d, _files, _f in plan:
         table[d] = final
         new_sources[final] = source.strip()
+    # a deleted option whose name is back: its old row (folder gone) is no longer a record of a deletion
+    back = set(final for final, _d, _files, _f in plan)
+    table = dict((d, f) for d, f in table.items() if f not in back or os.path.isdir(os.path.join(root, d)))
+    if isinstance(state.get("deleted"), list):
+        state["deleted"] = [x for x in state["deleted"] if x not in back]
     state["dirs"] = table
     state["sources"] = new_sources
     by_archive = dict((f, final) for final, _d, _files, f in plan)

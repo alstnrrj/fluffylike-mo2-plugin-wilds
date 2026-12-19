@@ -424,7 +424,12 @@ class PreviewTab(QtWidgets.QWidget):
         lay = QtWidgets.QVBoxLayout(self)
         lay.addWidget(self.image, 1)
         lay.addWidget(self.title)
-        lay.addWidget(self.desc)
+        self.gone = ui.faint_label(self)         # options deleted from this mod (right under the "+ Added" lines)
+        text = QtWidgets.QVBoxLayout()
+        text.setSpacing(0)
+        text.addWidget(self.desc)
+        text.addWidget(self.gone)
+        lay.addLayout(text)
         lay.addWidget(self.button, 0, Qt.AlignmentFlag.AlignLeft)
         self.show_mod(None)
 
@@ -441,6 +446,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.image.set_image(None, tr("Select a mod to see its image"))
             self.title.setText("")
             self.desc.setText("")
+            self.gone.setVisible(False)
             self.button.setVisible(False)
             return
         self._mod_name = mod.name()
@@ -455,6 +461,8 @@ class PreviewTab(QtWidgets.QWidget):
             lines.append(tr("+ Added: %s (%d options)") % (source, count))
         self.desc.setText("\n".join(lines))
         self.desc.setVisible(bool(lines))
+        ui.show_deleted(self.gone, core.deleted_options(mod.absolutePath()) if info["managed"] else [],
+                        tr("− Deleted: %d options"))
         # the button is shown only for mods with options to choose
         self.button.setVisible(bool(info["managed"] and info["options"] > 1))
 
@@ -1041,12 +1049,20 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                 return False
             state = core.load_state(path)
             dlg = OptionsDialog(name, options, state["enabled"], self._main_window,
-                                other_paks=other_paks(self._organizer, name), sources=core.option_sources(path))
+                                other_paks=other_paks(self._organizer, name), sources=core.option_sources(path),
+                                mod_path=path)
             # take the values out first, then delete the window (otherwise it stays until MO2 closes)
             ok = run_dialog(dlg)
             enabled = dlg.enabled() if ok else None
+            deleted = list(dlg.deleted)
             dlg.deleteLater()
+            if deleted:
+                # deleted at once from the right-click menu, whether or not the window was then cancelled
+                log("options deleted", name, deleted)
             if not ok:
+                if deleted:
+                    tell_changed(self._organizer, [name])
+                    self._refresh_later()
                 return False
             try:
                 rep = core.apply_options(path, enabled)

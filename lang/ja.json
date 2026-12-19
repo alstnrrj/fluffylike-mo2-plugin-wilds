@@ -149,5 +149,11 @@
   "This version has no options, so they are removed.": "このバージョンにはオプションがないため、追加されたオプションは削除されます。",
   "Pick a mod": "MODを選んでください",
   "Pick the mod to add the options to.": "オプションを追加するMODを選んでください。",
-  "A file of this mod is in use by another program (usually the game). Close it and try again.": "このMODのファイルを別のプログラム(通常はゲーム)が使用しています。閉じてからもう一度お試しください。"
+  "A file of this mod is in use by another program (usually the game). Close it and try again.": "このMODのファイルを別のプログラム(通常はゲーム)が使用しています。閉じてからもう一度お試しください。",
+  "Delete this option": "このオプションを削除",
+  "Delete all turned-off options (%d)": "オフのオプションをすべて削除 (%d)",
+  "Delete these options to free %.1f MB?": "これらのオプションを削除して %.1f MB を空けますか?",
+  "To use them again, install this mod again.": "再び使うには、このModを再インストールしてください。",
+  "%d deleted": "削除したオプション %d個",
+  "− Deleted: %d options": "− 削除したオプション: %d個"
 }

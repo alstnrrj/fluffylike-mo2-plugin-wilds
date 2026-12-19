@@ -24,6 +24,34 @@ _pix_cache = collections.OrderedDict()   # path -> ((mtime, size), QPixmap). The
 TEST_HOOK = None        # development testing: function that receives a window just before it opens
 
 
+class FaintLabel(QtWidgets.QLabel):
+    """A label in the grey the option list draws folder name parts in (PlaceholderText of the widget like).
+    The colour is read when the label is shown: before that the MO2 theme's style sheet is not applied yet and
+    the palette still holds the default (near black on a dark theme)."""
+
+    def __init__(self, like):
+        super().__init__()
+        self._like = like
+
+    def showEvent(self, event):
+        self._like.ensurePolished()
+        c = self._like.palette().color(QtGui.QPalette.ColorRole.PlaceholderText)
+        # with its see-through part: Qt's faint colour is the text colour at half strength (name() would drop that)
+        self.setStyleSheet("QLabel { color: rgba(%d, %d, %d, %d); }" % (c.red(), c.green(), c.blue(), c.alpha()))
+        super().showEvent(event)
+
+
+def faint_label(like):
+    return FaintLabel(like)
+
+
+def show_deleted(label, names, text):
+    """Show the deleted options (core.deleted_options) on label: text with their count, their names on hover."""
+    label.setText(text % len(names) if names else "")
+    label.setToolTip("\n".join(list(names) + ["", tr("To use them again, install this mod again.")]) if names else "")
+    label.setVisible(bool(names))
+
+
 def tell_skipped(parent, skipped):
     """Say which option files were not deployed because a file of the same name was already there."""
     if not skipped:
@@ -545,8 +573,14 @@ class OptionsDialog(QtWidgets.QDialog):
     """
 
     def __init__(self, title, options, enabled, parent=None, other_paks=0, names=None, previous=None, sources=None,
-                 added=None):
+                 added=None, mod_path=None):
         super().__init__(parent)
+        # mod_path: the installed mod, when changing its options. Its turned-off options can then be deleted from
+        # the right-click menu (core.delete_options, at once); the deleted names end up in self.deleted
+        self._mod_path = mod_path
+        self._saved_on = set(enabled)          # enabled in the mod now: their files are deployed, not deletable
+        self._gone = set()                     # options deleted while the window is open
+        self.deleted = []
         # the window opened later from "Change options…" has no name row
         self._title = (tr("Choose options - %s") if names is not None else tr("Change options - %s")) % title
         self.setWindowTitle(self._title)
@@ -624,6 +658,8 @@ class OptionsDialog(QtWidgets.QDialog):
         self.warn.setTextFormat(Qt.TextFormat.PlainText)
         self.warn.setStyleSheet("QLabel { color: #ffb347; }")
         self.status = QtWidgets.QLabel()
+        self.gone_label = faint_label(self.list)    # options deleted before and in this window, left of the status
+        self._before = core.deleted_options(mod_path) if mod_path is not None else []
 
         right = QtWidgets.QWidget()
         rl = QtWidgets.QVBoxLayout(right)
@@ -664,6 +700,8 @@ class OptionsDialog(QtWidgets.QDialog):
         bottom.addSpacing(16)
         bottom.addWidget(self.one_colour)
         bottom.addStretch(1)
+        bottom.addWidget(self.gone_label)
+        bottom.addSpacing(8)
         bottom.addWidget(self.status)
         bottom.addSpacing(8)
         bottom.addWidget(buttons)
@@ -676,6 +714,9 @@ class OptionsDialog(QtWidgets.QDialog):
 
         self.list.currentItemChanged.connect(lambda cur, _prev: self._show(cur))
         self.list.itemChanged.connect(self._on_item_changed)
+        if mod_path is not None:
+            self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            self.list.customContextMenuRequested.connect(self._menu)
         self._restore_geometry()
         self._show(None)
         self._update_warnings()
@@ -737,7 +778,7 @@ class OptionsDialog(QtWidgets.QDialog):
         self.list.blockSignals(True)
         for i in range(self.list.topLevelItemCount()):
             o = self._options[i]
-            if o.kind != "option" or (on and o.folder in self._group_of):
+            if o.kind != "option" or o.folder in self._gone or (on and o.folder in self._group_of):
                 continue
             self.list.topLevelItem(i).setCheckState(
                 0, Qt.CheckState.Checked if on else Qt.CheckState.Unchecked)
@@ -845,11 +886,63 @@ class OptionsDialog(QtWidgets.QDialog):
                         % (total, core.PAK_LIMIT))
         self.warn.setText("\n".join(msgs))
         self.warn.setVisible(bool(msgs))
-        n_opt = sum(1 for o in self._options if o.kind == "option")
+        n_opt = sum(1 for o in self._options if o.kind == "option" and o.folder not in self._gone)
         text = tr("Enabled options %d / %d") % (len(on), n_opt)
         if paks:
             text += " · " + tr("paks: %d") % paks
         self.status.setText(text)
+        names = sorted(set(self._before) | set(self.deleted), key=core.natural_key)
+        show_deleted(self.gone_label, names, tr("%d deleted"))
+
+    # ---- deleting turned-off options (right-click, when changing an installed mod) ----
+    def _deletable(self, i):
+        """Whether row i is an option that is off in the mod and in the window, so its folder can be deleted."""
+        o = self._options[i]
+        return o.kind == "option" and o.folder not in self._gone and o.folder not in self._saved_on \
+            and self.list.topLevelItem(i).checkState(0) == Qt.CheckState.Unchecked
+
+    def _menu(self, pos):
+        item = self.list.itemAt(pos)
+        rows = [i for i in range(self.list.topLevelItemCount()) if self._deletable(i)]
+        menu = QtWidgets.QMenu(self)
+        one = menu.addAction(tr("Delete this option"))
+        one.setEnabled(item is not None and self._deletable(item.data(0, ROLE_INDEX)))
+        every = menu.addAction(tr("Delete all turned-off options (%d)") % len(rows))
+        every.setEnabled(bool(rows))
+        picked = menu.exec(self.list.viewport().mapToGlobal(pos))
+        if picked is one:
+            self._delete([item.data(0, ROLE_INDEX)])
+        elif picked is every:
+            self._delete(rows)
+
+    def _delete(self, rows):
+        names = [self._options[i].folder for i in rows]
+        size = core.options_size(self._mod_path, names) / (1024.0 * 1024.0)
+        shown = [self._options[i].name for i in rows[:10]] + (["…"] if len(rows) > 10 else [])
+        text = "%s\n\n%s\n\n%s" % (tr("Delete these options to free %.1f MB?") % size, "\n".join(shown),
+                                   tr("To use them again, install this mod again."))
+        if QtWidgets.QMessageBox.question(self, "Fluffylike", text) != QtWidgets.QMessageBox.StandardButton.Yes:
+            return
+        try:
+            done, locked = core.delete_options(self._mod_path, names)
+        except Exception:
+            log_exc("delete options")
+            QtWidgets.QMessageBox.warning(self, "Fluffylike", tr("Something went wrong while changing options. "
+                                                                 "Check fluffylike.log in the plugin folder."))
+            return
+        if locked:
+            QtWidgets.QMessageBox.warning(self, "Fluffylike", tr(
+                "A file of this mod is in use by another program (usually the game). Close it and try again."))
+            return
+        gone = set(done)
+        for i in range(self.list.topLevelItemCount()):
+            if self._options[i].folder in gone:
+                self.list.topLevelItem(i).setHidden(True)
+        self._gone |= gone
+        self.deleted += done
+        cur = self.list.currentItem()
+        self._show(cur if cur is not None and not cur.isHidden() else None)
+        self._update_warnings()
 
     # ---- remember window size ----
     def _restore_geometry(self):

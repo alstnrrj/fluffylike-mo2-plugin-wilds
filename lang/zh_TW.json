@@ -149,5 +149,11 @@
   "This version has no options, so they are removed.": "此版本沒有選項，因此已加入的選項會被刪除。",
   "Pick a mod": "請選擇模組",
   "Pick the mod to add the options to.": "請選擇要加入選項的模組。",
-  "A file of this mod is in use by another program (usually the game). Close it and try again.": "此模組的檔案正被其他程式(通常是遊戲)使用。請關閉後再試一次。"
+  "A file of this mod is in use by another program (usually the game). Close it and try again.": "此模組的檔案正被其他程式(通常是遊戲)使用。請關閉後再試一次。",
+  "Delete this option": "刪除此選項",
+  "Delete all turned-off options (%d)": "刪除所有已關閉的選項 (%d)",
+  "Delete these options to free %.1f MB?": "刪除這些選項以釋放 %.1f MB?",
+  "To use them again, install this mod again.": "要再次使用,請重新安裝此模組。",
+  "%d deleted": "已刪除選項 %d 個",
+  "− Deleted: %d options": "− 已刪除: %d 個選項"
 }

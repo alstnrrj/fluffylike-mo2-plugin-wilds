@@ -616,14 +616,54 @@ def equip_match(folder):
 
 
 def equip_spots(mod_path):
-    """armor_spots and the weapons: what the warning and the preview tab look at."""
+    """armor_spots and the weapons: what the warning and the preview tab look at. The paks at the top of the mod too,
+    by the hashes of their files known from equip_hashes.json (pak_spots)."""
     out = set()
     for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
         if fn:
             spot = equip_match(dp)
             if spot:
                 out.add(spot)
+    try:
+        names = os.listdir(mod_path)
+    except OSError:
+        names = []
+    for name in names:
+        if name.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, name)):
+            out |= pak_spots(os.path.join(mod_path, name))
     return out
+
+
+EQUIP_HASHES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "equip_hashes.json")  # dev\build_equip_hashes.py
+_equip_hashes = {}
+
+
+def equip_hash_table(path=None):
+    """{path hash: (armor, body) or (model, WEAPON)} from equip_hashes.json (read once). A missing or broken table
+    gives {}: the paks are then not read."""
+    path = path or EQUIP_HASHES
+    if path not in _equip_hashes:
+        out = {}
+        try:
+            with open(path, encoding="utf-8") as fh:
+                for key, hashes in json.load(fh)["spots"].items():
+                    spot = tuple(key.split("|", 1))
+                    for h in hashes:
+                        out[h] = spot
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            out = {}
+        _equip_hashes[path] = out
+    return _equip_hashes[path]
+
+
+def pak_spots(pak_path, table=None):
+    """The spots of the files in a mod pak whose paths are in the table (a pak keeps only their hashes). An unreadable
+    pak gives none."""
+    toc = pak_toc(pak_path)
+    if not toc:
+        return set()
+    table = equip_hash_table() if table is None else table
+    return {table[h] for h in toc if h in table}
 
 
 def armors_in(mod_path):

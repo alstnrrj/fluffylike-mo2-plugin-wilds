@@ -788,6 +788,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
     def _finished_run(self, app_path, exit_code):
         """After a run: move the crash dump REFramework may have written to overwrite (it is not mapped) and any log
         that got there, to fluffylike_ref\\logs."""
+        log("finished run:", app_path, "exit", exit_code)     # always: shows whether MO2 sent the signal
         try:
             if not is_wilds(self._organizer) or not self._organizer.pluginSetting(self.name(), "map_ref_settings"):
                 return

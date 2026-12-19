@@ -589,17 +589,21 @@ def armor_spots(mod_path):
 
 
 # --- weapons: their model folders art/model/item/itNN/XX/YYYY (NN the weapon type 00-13, XXYYYY the model number;
-# other itNN are other items). A spot is ("it03/00/0022", WEAPON), beside the armors' (armor, body).
+# other itNN are other items), or its prefab GameDesign/Equip/_Prefab/Weapon/WpNN/XX/YYYY (a mod pointing the weapon
+# at a model of its own elsewhere). A spot is ("it03/00/0022", WEAPON), beside the armors' (armor, body).
 WEAPON = "W"
 WEAPON_TYPES = 14
-WEAPON_PATH = re.compile(r"[\\/]art[\\/]model[\\/]item[\\/]it(\d{2})[\\/](\d{2})[\\/](\d{4})[\\/]", re.I)
+WEAPON_PATHS = (re.compile(r"/art/model/item/it(\d{2})/(\d{2})/(\d{4})/", re.I),
+                re.compile(r"/_prefab/weapon/wp(\d{2})/(\d{2})/(\d{4})/", re.I))
 
 
 def weapon_match(folder):
-    """("it03/00/0022", WEAPON) of a weapon model folder (or a folder in it), or None."""
-    m = WEAPON_PATH.search(folder.replace("\\", "/") + "/")
-    if m and int(m.group(1)) < WEAPON_TYPES:
-        return "it%s/%s/%s" % m.groups(), WEAPON
+    """("it03/00/0022", WEAPON) of a weapon model or prefab folder (or a folder in it), or None."""
+    folder = folder.replace("\\", "/") + "/"
+    for pattern in WEAPON_PATHS:
+        m = pattern.search(folder)
+        if m and int(m.group(1)) < WEAPON_TYPES:
+            return "it%s/%s/%s" % m.groups(), WEAPON
     return None
 
 

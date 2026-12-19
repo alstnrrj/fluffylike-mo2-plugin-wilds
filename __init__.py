@@ -19,7 +19,7 @@ def createPlugins():
     if FluffylikeDevHook is not None:
         plugins.append(FluffylikeDevHook(tool))
     try:
-        from .mangie_skin_patch import FluffylikeMangieTool    # optional download: Mangie skin patch
+        from .mangie_mod_tools import FluffylikeMangieTool    # optional download: Mangie mod tools
         plugins.append(FluffylikeMangieTool())
     except ImportError:
         pass

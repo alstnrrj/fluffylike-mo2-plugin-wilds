@@ -1703,7 +1703,7 @@ class ReDataDialog(QtWidgets.QDialog):
 
         # mod data: reframework\data of script mods
         box, self.data_path, self.data_count = self._folder_box(
-            lay, tr("Mod data"), tr("Settings and presets of REFramework script mods (reframework\\data)"),
+            lay, tr("Mod data"), tr("Settings and presets of REFramework script mods (reframework\\data). Gathered from the active mods when the game starts"),
             self._merged)
         self.sep_label = QtWidgets.QLabel()
         self.sep_label.setWordWrap(True)
@@ -1719,7 +1719,7 @@ class ReDataDialog(QtWidgets.QDialog):
 
         # REFramework's own settings (re2_fw_config.txt ...)
         _box, self.ref_path, self.ref_count = self._folder_box(
-            lay, tr("REFramework settings"), tr("REFramework's own settings, such as fonts and window positions"),
+            lay, tr("REFramework settings"), tr("REFramework's own settings, such as fonts and window positions, and its logs (logs folder)"),
             self._ref)
 
         row = QtWidgets.QHBoxLayout()

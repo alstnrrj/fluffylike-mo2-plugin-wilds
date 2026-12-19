@@ -91,6 +91,27 @@ def run_dialog(dlg):
     return dlg.exec() == QtWidgets.QDialog.DialogCode.Accepted
 
 
+_empty_image = []      # [QPixmap or None] once read (empty_image_pixmap)
+
+
+def empty_image_pixmap():
+    """Fluffylike's own picture (empty_image.svg, drawn for it) for a mod or option without an image, rendered at
+    512 px. None if it cannot be read (MO2 reads SVG with its qsvg image plugin); then only the text shows."""
+    if not _empty_image:
+        pix = None
+        try:
+            reader = QtGui.QImageReader(os.path.join(os.path.dirname(os.path.abspath(__file__)), "empty_image.svg"))
+            reader.setScaledSize(QtCore.QSize(512, 512))
+            img = reader.read()
+            if not img.isNull():
+                pix = QtGui.QPixmap.fromImage(img)
+        except Exception:
+            log_exc("empty image")
+            pix = None
+        _empty_image.append(pix)
+    return _empty_image[0]
+
+
 def load_pixmap(path):
     """Load an image. Only the latest PIX_CACHE_MAX are remembered; a changed file (mtime, size) is read again."""
     if not path:
@@ -1016,7 +1037,7 @@ class OptionsDialog(QtWidgets.QDialog):
     def _show(self, item):
         o = self._options[item.data(0, ROLE_INDEX)] if item is not None else self._cover
         if o is None:
-            self.image.set_image(None)
+            self.image.set_image(None, empty_icon=empty_image_pixmap())
             self.title.setText("")
             self.desc.setText("")
             self.armor.setVisible(False)
@@ -1035,7 +1056,7 @@ class OptionsDialog(QtWidgets.QDialog):
         fallback = False
         if not path and self._cover is not None:
             path, fallback = self._cover.image, True
-        self.image.set_image(path)
+        self.image.set_image(path, empty_icon=None if path else empty_image_pixmap())
         self.title.setText(o.name)
         lines = []
         if o.description:

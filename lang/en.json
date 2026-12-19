@@ -124,7 +124,7 @@
   "Install %s": "Install %s",
   "Update to %s": "Update to %s",
   "Revert to %s": "Revert to %s",
-  "Pak mapping (map_paks) is off, so the game does not use this folder.": "Pak mapping (map_paks) is off, so the game does not use this folder.",
+  "Data mapping (map_re_data) is off, so the game does not use this folder.": "Data mapping (map_re_data) is off, so the game does not use this folder.",
   "The options could not be put in place. Check fluffylike.log in the plugin folder, then try Change options.": "The options could not be put in place. Check fluffylike.log in the plugin folder, then try Change options.",
   "Add as options to an installed mod": "Add as options to an installed mod",
   "Add to": "Add to",

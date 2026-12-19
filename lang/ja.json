@@ -124,7 +124,7 @@
   "Install %s": "%s をインストール",
   "Update to %s": "%s に更新",
   "Revert to %s": "%s に戻す",
-  "Pak mapping (map_paks) is off, so the game does not use this folder.": "pakの接続(map_paks)がオフなので、ゲームはこのフォルダーを使いません。",
+  "Data mapping (map_re_data) is off, so the game does not use this folder.": "データの接続(map_re_data)がオフなので、ゲームはこのフォルダーを使いません。",
   "The options could not be put in place. Check fluffylike.log in the plugin folder, then try Change options.": "オプションを配置できませんでした。プラグインフォルダーのfluffylike.logを確認してから、オプション変更をもう一度試してください。",
   "Add as options to an installed mod": "インストール済みのMODにオプションとして追加",
   "Add to": "追加先のMOD",

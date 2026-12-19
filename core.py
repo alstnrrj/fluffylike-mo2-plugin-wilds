@@ -616,21 +616,26 @@ def equip_match(folder):
 
 
 def equip_spots(mod_path):
-    """armor_spots and the weapons: what the warning and the preview tab look at. The paks at the top of the mod too,
-    by the hashes of their files known from equip_hashes.json (pak_spots)."""
+    """armor_spots and the weapons: what the warning and the preview tab look at. The mod's paks too, by the hashes
+    of their files known from equip_hashes.json (pak_spots): of an option mod the paks of its enabled options
+    (mod_paks), of any other mod the paks at its top (numbered names included: the game reads those itself)."""
     out = set()
     for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
         if fn:
             spot = equip_match(dp)
             if spot:
                 out.add(spot)
-    try:
-        names = os.listdir(mod_path)
-    except OSError:
-        names = []
-    for name in names:
-        if name.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, name)):
-            out |= pak_spots(os.path.join(mod_path, name))
+    if is_managed(mod_path):
+        paks = [p for p, _k, _n in mod_paks(mod_path)]
+    else:
+        try:
+            names = os.listdir(mod_path)
+        except OSError:
+            names = []
+        paks = [os.path.join(mod_path, n) for n in names
+                if n.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, n))]
+    for path in paks:
+        out |= pak_spots(path)
     return out
 
 
@@ -2398,14 +2403,17 @@ def find_mo2_ini(base_dir, folders):
 RE_DATA_DIR = "fluffylike_re_data"     # in the instance's base folder: reframework\data gathered from the mods
 REF_SETTINGS_FILES = ("re2_fw_config.txt", "ref_ui.ini", "ref_dropdown_status.ini")
 REF_DIR = "fluffylike_ref"             # in the instance's base folder: REFramework's own settings (menu key and so on)
+REF_PREVIOUS_DIR = "previous"         # in REF_DIR: the kept file a newer one from overwrite replaced (one copy)
 
 
 def gather_ref_settings(overwrite_dir, ref_dir):
     """Move REFramework's own settings out of overwrite into ref_dir (<base>\\fluffylike_ref), where they are kept
     even when overwrite is emptied. REFramework writes there only a file not mapped yet (first run, or one left from
     before), so a file in overwrite replaces the kept one only when it is newer; an older leftover is left as is.
-    Returns {'moved': [file], 'left': [file]}."""
-    rep = {"moved": [], "left": []}
+    Newer is not better: after a run without the mapping REFramework writes its defaults there. So the kept file it
+    replaces, when its content differs, is saved first under REF_PREVIOUS_DIR (one copy, replaced the next time).
+    Returns {'moved': [file], 'left': [file], 'previous': [file saved under REF_PREVIOUS_DIR]}."""
+    rep = {"moved": [], "left": [], "previous": []}
     for n in REF_SETTINGS_FILES:
         src = os.path.join(overwrite_dir, n)
         if not os.path.isfile(src):
@@ -2415,6 +2423,11 @@ def gather_ref_settings(overwrite_dir, ref_dir):
             rep["left"].append(n)
             continue
         os.makedirs(ref_dir, exist_ok=True)
+        if os.path.isfile(dst) and not filecmp.cmp(src, dst, shallow=False):
+            prev = os.path.join(ref_dir, REF_PREVIOUS_DIR)
+            os.makedirs(prev, exist_ok=True)
+            shutil.copy2(dst, os.path.join(prev, n))
+            rep["previous"].append(n)
         tmp = dst + ".fluffylike_tmp"
         shutil.copy2(src, tmp)
         os.replace(tmp, dst)

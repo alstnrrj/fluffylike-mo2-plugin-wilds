@@ -124,7 +124,7 @@
   "Install %s": "安装 %s",
   "Update to %s": "更新到 %s",
   "Revert to %s": "恢复到 %s",
-  "Pak mapping (map_paks) is off, so the game does not use this folder.": "pak 映射(map_paks)已关闭，游戏不会使用此文件夹。",
+  "Data mapping (map_re_data) is off, so the game does not use this folder.": "数据映射(map_re_data)已关闭，游戏不会使用此文件夹。",
   "The options could not be put in place. Check fluffylike.log in the plugin folder, then try Change options.": "无法放置选项。请查看插件文件夹中的 fluffylike.log，然后再试一次更改选项。",
   "Add as options to an installed mod": "作为选项添加到已安装的模组",
   "Add to": "添加到",

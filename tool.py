@@ -48,10 +48,22 @@ def active_mod_paths(organizer):
     return out
 
 
+def equip_check_on(organizer):
+    """Whether the armors and weapons mods change are checked (setting equip_check): the overlap alerts and the
+    armor/weapon lines of the Preview tab and the option window. Off, no folder or pak is read for them."""
+    try:
+        return bool(organizer.pluginSetting(MASTER_NAME, "equip_check"))
+    except Exception:
+        return True
+
+
 def armor_status(organizer):
     """({(armor, body): [enabled mods that change it]} for armors two or more change on the same body,
     {armor: name}). Loose files only. Weapons too: ((model, core.WEAPON), [mods]).
-    Names: the plugin's tables (armor_names.json, weapon_names.json), then Mangie's armor list if a mod keeps it."""
+    Names: the plugin's tables (armor_names.json, weapon_names.json), then Mangie's armor list if a mod keeps it.
+    Nothing when equip_check is off."""
+    if not equip_check_on(organizer):
+        return {}, {}
     paths = active_mod_paths(organizer)
     found = core.armor_overlaps({os.path.basename(p): p for p in paths})
     if not found:
@@ -73,7 +85,10 @@ def armor_others(organizer, exclude):
 
 
 def armor_info(organizer, exclude):
-    """(names, others) for the options window's armor line (see OptionsDialog); None if it cannot be read."""
+    """(names, others) for the options window's armor line (see OptionsDialog); None if it cannot be read, or when
+    equip_check is off (then the line is not shown)."""
+    if not equip_check_on(organizer):
+        return None
     try:
         started = time.monotonic()
         paths = active_mod_paths(organizer)
@@ -168,6 +183,13 @@ def game_icon(organizer):
             pix = None
         _game_icon.append(pix)
     return _game_icon[0]
+
+
+def empty_image(organizer):
+    """Fluffylike's own picture for a mod without an image (ui.empty_image_pixmap); the game icon if it cannot be
+    read."""
+    pix = ui.empty_image_pixmap()
+    return pix if pix is not None else game_icon(organizer)
 
 
 def pak_status(organizer):
@@ -302,6 +324,9 @@ def log_ref_gather(when, rep):
         log(when + ": ref settings moved from overwrite to", core.REF_DIR, rep["moved"])
     if rep["left"]:
         log(when + ": ref settings", rep["left"], "in overwrite are older than the kept ones; left as is")
+    if rep.get("previous"):
+        log(when + ": ref settings replaced; the old ones saved in", core.REF_DIR + "\\" + core.REF_PREVIOUS_DIR,
+            rep["previous"])
 
 
 def game_folder_paks(organizer):
@@ -386,10 +411,11 @@ def count_files(path):
 
 
 def mapping_on(organizer):
-    """Whether Fluffylike maps paks and data into the game (setting map_paks). When it is off nothing is mapped, so
-    reframework\\data elsewhere is where the game really keeps it and must not be moved into the shared data folder."""
+    """Whether Fluffylike maps the mods' reframework\\data into the game (setting map_re_data). When it is off that
+    is not mapped, so reframework\\data elsewhere is where the game really keeps it and must not be moved into the
+    shared data folder."""
     try:
-        return bool(organizer.pluginSetting(MASTER_NAME, "map_paks"))
+        return bool(organizer.pluginSetting(MASTER_NAME, "map_re_data"))
     except Exception:
         return True
 
@@ -552,7 +578,7 @@ class PreviewTab(QtWidgets.QWidget):
             return
         self._mod_name = None
         if mod is None or mod.isSeparator():
-            self.image.set_image(None, tr("Select a mod to see its image"), empty_icon=game_icon(self._owner._organizer))
+            self.image.set_image(None, tr("Select a mod to see its image"), empty_icon=empty_image(self._owner._organizer))
             self.title.setText("")
             self.desc.setText("")
             self.added.setVisible(False)
@@ -563,7 +589,7 @@ class PreviewTab(QtWidgets.QWidget):
             return
         self._mod_name = mod.name()
         info = core.mod_preview(mod.absolutePath())
-        self.image.set_image(info["image"], empty_icon=game_icon(self._owner._organizer) if not info["image"] else None)
+        self.image.set_image(info["image"], empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
         self.title.setText(mod.name())
         lines = [info["description"]] if info["description"] else []
         extra = [tr(label) % info[k] for k, label in (("version", "Version %s"), ("author", "Author %s")) if info[k]]
@@ -617,6 +643,8 @@ class PreviewTab(QtWidgets.QWidget):
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
         try:
+            if not equip_check_on(self._owner._organizer):
+                return
             path = mod.absolutePath()
             spots = core.equip_spots(path)
             if not spots:
@@ -745,8 +773,10 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         """When MO2 starts: move REFramework's own settings left in overwrite to where they are kept.
         Read from the files: no profile is open."""
         try:
-            on = self._organizer.pluginSetting(self.name(), "map_paks")
-            log("start: map_paks", repr(on))      # read in init(): shows whether MO2 has the settings loaded yet
+            on = self._organizer.pluginSetting(self.name(), "map_ref_settings")
+            log("start: map_paks", repr(self._organizer.pluginSetting(self.name(), "map_paks")),
+                "map_re_data", repr(self._organizer.pluginSetting(self.name(), "map_re_data")),
+                "map_ref_settings", repr(on))      # read in init(): shows whether MO2 has the settings loaded yet
             info = read_mo2_instance(self._organizer)
             if info is None or info["game"] != GAME_NAME:
                 return
@@ -988,10 +1018,17 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         return [
             # Setting descriptions are always English: MO2 reads them once while loading plugins, before init(),
             # when the language setting cannot be read yet (they showed in the system language whatever was chosen).
-            mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
             mobase.PluginSetting(i18n.SETTING_KEY, "Language: auto (follows MO2) or one of: %s. Windows opened "
                                  "after the change use it; the tab title and menu names change after MO2 restarts."
                                  % ", ".join(i18n.available()), "auto"),
+            mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
+            mobase.PluginSetting("map_re_data", "Gather the mods' reframework\\data files into one folder and make it "
+                                 "appear as the game's reframework\\data", True),
+            mobase.PluginSetting("map_ref_settings", "Keep REFramework's own settings (menu key and so on) in "
+                                 "fluffylike_ref, shared by every profile, and make them appear in the game folder",
+                                 True),
+            mobase.PluginSetting("equip_check", "Check which armor and weapons mods change: overlap alerts and the "
+                                 "armor/weapon lines in the Preview tab and the option window", True),
         ]
 
     def requirements(self):
@@ -1024,10 +1061,13 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
     # ---- IPluginFileMapper ----
     def mappings(self):
         try:
-            if not is_wilds(self._organizer) or not self._organizer.pluginSetting(self.name(), "map_paks"):
+            if not is_wilds(self._organizer):
                 return []
             game = game_dir(self._organizer)
-            return self._pak_mappings(game) + self._re_data_mappings(game) + self._ref_settings_mappings(game)
+            on = lambda key: self._organizer.pluginSetting(self.name(), key)
+            return ((self._pak_mappings(game) if on("map_paks") else [])
+                    + (self._re_data_mappings(game) if on("map_re_data") else [])
+                    + (self._ref_settings_mappings(game) if on("map_ref_settings") else []))
         except Exception:
             log_exc("mappings")
             return []
@@ -1664,7 +1704,7 @@ class ReDataDialog(QtWidgets.QDialog):
             path_label.setText(where)
             count_label.setText(tr("Files: %d") % count_files(where))
         on = mapping_on(self._organizer)
-        # with map_paks off this folder is not used by the game and the separate files are the real ones: no moving
+        # with map_re_data off this folder is not used by the game and the separate files are the real ones: no moving
         found = []
         if on:
             for label, src in re_data_sources(self._organizer):
@@ -1677,7 +1717,7 @@ class ReDataDialog(QtWidgets.QDialog):
             self.sep_label.setText("\n".join(tr("⚠ Separate files in %s: %d") % (label, n)
                                              for label, _src, n in found))
         else:
-            self.sep_label.setText(tr("Pak mapping (map_paks) is off, so the game does not use this folder."))
+            self.sep_label.setText(tr("Data mapping (map_re_data) is off, so the game does not use this folder."))
         self.sep_label.setToolTip("\n".join(src for _label, src, _n in found))
         self.import_btn.setText(tr("Move into this folder (%d)") % total)
         self.sep_label.setVisible(bool(found) or not on)

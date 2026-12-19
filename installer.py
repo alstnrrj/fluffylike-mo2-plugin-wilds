@@ -866,7 +866,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         log("name candidates", cands)
         dlg = NameDialog(cands, self._installed_names(), self._parentWidget(),
                          adds=self._adds(found, same) if found else None, added=self._added_names,
-                         keep=bool(found))     # a plain mod has no option storage to put added options back into
+                         keep=bool(found),     # a plain mod has no option storage to put added options back into
+                         versions=self._versions)
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""
         self._add_to = dlg.add_to() if ok else None
@@ -1054,6 +1055,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                     return mobase.InstallResult.NOT_ATTEMPTED
                 if len(roots) == 1:
                     # plain mod (game folder layout as is, or only paks): strip the wrapper folder and install as is
+                    self._new_version = str(version or "")      # MO2's own (no modinfo.ini), for the update title
                     if not self._ask_name(name, roots[0]):
                         return mobase.InstallResult.CANCELED
                     log("install plain", str(name), "root", repr(roots[0]))
@@ -1076,8 +1078,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 self._version = core.options_version([o for o, _e in found])
             log("install | MO2 version", repr(version), "| modinfo version", repr(self._version))
             self._new_version = self._version or str(version or "")
-            if len(found) == 1 and found[0][0].kind == "option":
-                # a lone option leaves nothing to choose: only the name is asked, and it is installed like any
+            if core.asks_name_only([o for o, _e in found]):
+                # a lone option without an image leaves nothing to choose or look at (with an image the option window
+                # shows it, so the user can look before installing): only the name is asked, and it is installed like any
                 # option mod (in mo2_options, turned on). Left at the top of the mod folder, its modinfo.ini and
                 # image would be files of the same path in every such mod, and MO2 marks those as conflicts
                 opt, _entry = found[0]

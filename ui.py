@@ -549,6 +549,21 @@ def ok_text(row):
     return tr("Replace") if row is not None and row.existing() else tr("OK")
 
 
+def shows_list_tools(options):
+    """Whether the option window shows Enable all, Disable all and "pick one per colour": only with two or more
+    options (cover and header rows do not count), since with one they have nothing to act on."""
+    return sum(1 for o in options if o.kind == "option") > 1
+
+
+def window_title(row, versions, default):
+    """Title of a window with a name row: adding options (add_title), updating an installed mod (update_title), else
+    default."""
+    title = add_title(row)
+    if not title and row.existing():
+        title = update_title(row.existing(), versions)
+    return title or default
+
+
 def add_title(row):
     """Window title while the name row adds the options to an installed mod, '' otherwise."""
     target = row.add_to() if row is not None else None
@@ -565,9 +580,10 @@ def add_title(row):
 class NameDialog(QtWidgets.QDialog):
     """Window that asks only for the name when a mod without options is installed."""
 
-    def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True):
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True, versions=None):
         super().__init__(parent)
         self._title = tr("Choose mod name")
+        self._versions = versions
         self.setWindowTitle(self._title)
         self.name_row = NameRow(candidates, installed, adds=adds, added=added, keep=keep)
         buttons = QtWidgets.QDialogButtonBox()
@@ -603,7 +619,7 @@ class NameDialog(QtWidgets.QDialog):
         self._ok.setText(ok_text(self.name_row))
         update_keep(self._keep, self._ok, self.name_row)
         self.name_row.set_note()
-        self.setWindowTitle(add_title(self.name_row) or self._title)
+        self.setWindowTitle(window_title(self.name_row, self._versions, self._title))
 
 
 class OptionsDialog(QtWidgets.QDialog):
@@ -741,6 +757,9 @@ class OptionsDialog(QtWidgets.QDialog):
                                       "While it is off, Enable all turns them all on too."))
         self.one_colour.setChecked(load_one_colour())
         self.one_colour.toggled.connect(save_one_colour)
+        if not shows_list_tools(options):
+            for w in (all_on, all_off, self.one_colour):
+                w.setVisible(False)
         buttons = QtWidgets.QDialogButtonBox()
         self._keep = keep_button(self, buttons)
         ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
@@ -879,10 +898,7 @@ class OptionsDialog(QtWidgets.QDialog):
         self._ok.setEnabled(bool(row.mod_name()))
         self._ok.setText(ok_text(row))
         update_keep(self._keep, self._ok, row)
-        title = add_title(row)
-        if not title and row.existing():
-            title = update_title(row.existing(), self._versions)
-        self.setWindowTitle(title or self._title)
+        self.setWindowTitle(window_title(row, self._versions, self._title))
         self._update_again(row)
         adding = row.add_to()
         existing = adding or row.existing()

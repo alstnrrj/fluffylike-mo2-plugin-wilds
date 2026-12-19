@@ -1265,6 +1265,12 @@ def _state_tag(mod_path):
     return n if len(n) >= 6 else None
 
 
+def asks_name_only(options):
+    """Whether installing these archive options only asks for the name: a lone option without an image. With an
+    image (or a cover, or more options) the option window is shown, so the image can be seen before installing."""
+    return len(options) == 1 and options[0].kind == "option" and not (options[0].image or options[0].image_name)
+
+
 def options_to_add(options):
     """Of an archive's options, those to add to an installed mod: all but its cover (the mod has its own)."""
     return [o for o in options if not o.is_cover]

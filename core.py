@@ -588,6 +588,40 @@ def armor_spots(mod_path):
     return out
 
 
+# --- weapons: their model folders art/model/item/itNN/XX/YYYY (NN the weapon type 00-13, XXYYYY the model number;
+# other itNN are other items). A spot is ("it03/00/0022", WEAPON), beside the armors' (armor, body).
+WEAPON = "W"
+WEAPON_TYPES = 14
+WEAPON_PATH = re.compile(r"[\\/]art[\\/]model[\\/]item[\\/]it(\d{2})[\\/](\d{2})[\\/](\d{4})[\\/]", re.I)
+
+
+def weapon_match(folder):
+    """("it03/00/0022", WEAPON) of a weapon model folder (or a folder in it), or None."""
+    m = WEAPON_PATH.search(folder.replace("\\", "/") + "/")
+    if m and int(m.group(1)) < WEAPON_TYPES:
+        return "it%s/%s/%s" % m.groups(), WEAPON
+    return None
+
+
+def is_weapon(spot):
+    return spot[1] == WEAPON
+
+
+def equip_match(folder):
+    return armor_match(folder) or weapon_match(folder)
+
+
+def equip_spots(mod_path):
+    """armor_spots and the weapons: what the warning and the preview tab look at."""
+    out = set()
+    for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
+        if fn:
+            spot = equip_match(dp)
+            if spot:
+                out.add(spot)
+    return out
+
+
 def armors_in(mod_path):
     """The armors ("005_000") the loose files at the top of a mod change, on any body."""
     return {armor for armor, _body in armor_spots(mod_path)}
@@ -595,10 +629,10 @@ def armors_in(mod_path):
 
 def armor_overlaps(mods):
     """mods {name: folder}: {(armor, body): [names of the mods that change it]} for the armors two or more of them
-    change on the same body (another body has files of its own)."""
+    change on the same body (another body has files of its own), and the weapons ((model, WEAPON)) the same way."""
     by_spot = {}
     for name, path in mods.items():
-        for spot in armor_spots(path):
+        for spot in equip_spots(path):
             by_spot.setdefault(spot, []).append(name)
     return {s: sorted(names, key=str.lower) for s, names in by_spot.items() if len(names) > 1}
 
@@ -639,15 +673,20 @@ def armor_unmuted(found, muted):
     return {spot: mods for spot, mods in found.items() if armor_muted_key(spot, mods) not in muted}
 
 
-def armor_spots_of_files(files):
+def armor_spots_of_files(files, match=None):
     """{(armor, body)} of these file paths (an option's files in the archive, before it is installed)."""
     out = set()
     for f in files:
         folder = os.path.dirname("/" + f.replace("\\", "/"))
-        spot = armor_match(folder)
+        spot = (match or armor_match)(folder)
         if spot:
             out.add(spot)
     return out
+
+
+def equip_spots_of_files(files):
+    """armor_spots_of_files with the weapons."""
+    return armor_spots_of_files(files, equip_match)
 
 
 MANGIE_TAG = "[mm]"                         # in the names of Mangie's options
@@ -664,11 +703,30 @@ def is_essentials(mod_path):
 ARMOR_LINE_MOST = 5     # armors named in the armor line; the rest are counted
 
 
-def armor_line(spots, names, others, most=ARMOR_LINE_MOST):
+def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_text="%d colors"):
     """([(label "Conga (F-F)", [other mods that change it]) sorted by label, the first `most`], how many more).
-    names from armor_display_names, others {(armor, body): [mods]}."""
-    items = sorted(((with_body(names.get(a, a), b), sorted(others.get((a, b), []), key=str.lower))
-                    for a, b in spots), key=lambda t: t[0].lower())
+    names from armor_display_names, others {(armor, body): [mods]}. group: the colour folders of a Gogma Artian
+    weapon (weapon_colors) and its model as one: "Headsman's Hamus (Long Sword) · 9 colors" (color_text)."""
+    colors = weapon_colors() if group else {}
+    merged = {}         # the spot shown for a group (the weapon's model): [colour count, {other mods}]
+    single = []
+    for spot in spots:
+        base = colors.get(spot[0]) if spot[1] == WEAPON else None
+        if base is None and spot[1] == WEAPON and any(colors.get(s[0]) == spot[0] for s in spots):
+            base = spot[0]          # the model of a weapon whose colours are here too
+        if base is None:
+            single.append((spot_label(spot, names), sorted(others.get(spot, []), key=str.lower)))
+            continue
+        entry = merged.setdefault(base, [0, set()])
+        if spot[0] != base:
+            entry[0] += 1
+        entry[1].update(others.get(spot, []))
+    for base, (count, mods) in merged.items():
+        label = spot_label((base, WEAPON), names)
+        if count:
+            label += " \u00b7 " + color_text % count
+        single.append((label, sorted(mods, key=str.lower)))
+    items = sorted(single, key=lambda t: t[0].lower())
     return items[:most], max(len(items) - most, 0)
 
 
@@ -681,6 +739,17 @@ def with_body(label, body):
     if m:
         return "%s (%s-%s)" % (m.group(1), body, m.group(2))
     return "%s (%s)" % (label, body)
+
+
+def spot_label(spot, names):
+    """The shown name of an armor ("Conga (F-F)") or a weapon ("Zoh Rafel (Long Sword)"); a weapon the table does not
+    name: its type and model number ("Long Sword 00/0040")."""
+    key, body = spot
+    if body == WEAPON:
+        if key in names:
+            return names[key]
+        return "%s %s" % (names.get(key[:4], key[:4]), key[5:])
+    return with_body(names.get(key, key), body)
 
 
 def read_armor_list(path):
@@ -719,6 +788,64 @@ def armor_display_names(lang, extra=None, path=None):
             continue
         sex = entry.get("sex")
         out[armor] = "%s (%s)" % (name, sex) if sex in ("M", "F") else name
+    return out
+
+
+WEAPON_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weapon_names.json")  # dev\build_weapon_names.py
+
+
+def weapon_display_names(lang, path=None):
+    """{"it03/00/0022": "Zoh Rafel (Long Sword)", "it03": "Long Sword"}: weapon_names.json in that language (English
+    if it has none there); the types alone are for the weapons it does not name."""
+    try:
+        with open(path or WEAPON_NAMES, encoding="utf-8") as fh:
+            table = json.load(fh)
+        types, models = table["types"], table["models"]
+        if not isinstance(types, dict) or not isinstance(models, dict):
+            return {}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
+
+    def pick(entry):
+        name = entry.get(lang) or entry.get("en") if isinstance(entry, dict) else None
+        return name if isinstance(name, str) and name else None
+    out = {}
+    for number, entry in types.items():
+        name = pick(entry)
+        if name:
+            out["it" + number] = name
+    for key, entry in models.items():
+        name = pick(entry)
+        if name:
+            kind = out.get(key[:4])
+            out[key] = "%s (%s)" % (name, kind) if kind else name
+    return out
+
+
+_weapon_colors = {}
+
+
+def weapon_colors(path=None):
+    """{colour folder "it03/10/0008": its Gogma Artian weapon's model "it03/00/0020"} from weapon_names.json (read
+    once)."""
+    path = path or WEAPON_NAMES
+    if path not in _weapon_colors:
+        out = {}
+        try:
+            with open(path, encoding="utf-8") as fh:
+                for key, entry in json.load(fh)["models"].items():
+                    if isinstance(entry, dict) and isinstance(entry.get("color_of"), str):
+                        out[key] = entry["color_of"]
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            pass
+        _weapon_colors[path] = out
+    return _weapon_colors[path]
+
+
+def equip_display_names(lang, extra=None):
+    """armor_display_names and weapon_display_names together (their keys do not clash)."""
+    out = armor_display_names(lang, extra)
+    out.update(weapon_display_names(lang))
     return out
 
 

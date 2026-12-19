@@ -35,7 +35,7 @@
   "Run as is": "Run as is",
   "Rename": "Rename",
   "Leave as is": "Leave as is",
-  "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor.": "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor.",
+  "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor or weapon.": "Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor or weapon.",
   "Mod paks enabled: %d (limit %d)": "Mod paks enabled: %d (limit %d)",
   "Some mod paks have a number in their name and are not loaded by the latest REFramework": "Some mod paks have a number in their name and are not loaded by the latest REFramework",
   "A separate reframework\\data exists, so the REFramework data of mods may not be read": "A separate reframework\\data exists, so the REFramework data of mods may not be read",
@@ -159,8 +159,8 @@
   "Update mod - %s": "Update mod - %s",
   "Delete the options deleted before again (%d)": "Delete the options deleted before again (%d)",
   "+ %d added to the installed mod": "+ %d added to the installed mod",
-  "Some enabled mods change the same armor: %d": "Some enabled mods change the same armor: %d",
-  "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, the one with the higher priority shows in the game.": "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, the one with the higher priority shows in the game.",
+  "Some enabled mods change the same armor or weapon: %d": "Some enabled mods change the same armor or weapon: %d",
+  "Turn one of the mods off, or move one to another armor. Of mods that change the same armor or weapon, the one with the higher priority shows in the game.": "Turn one of the mods off, or move one to another armor. Of mods that change the same armor or weapon, the one with the higher priority shows in the game.",
   "Armor files: %s": "Armor files: %s",
   "also changed by %s": "also changed by %s",
   "and %d more": "and %d more",
@@ -168,5 +168,7 @@
   "Turn on alert": "Turn on alert",
   "Turn off alert": "Turn off alert",
   "If you overlapped them on purpose, click this. The MO2 notifications leave this overlap out.": "If you overlapped them on purpose, click this. The MO2 notifications leave this overlap out.",
-  "Puts this overlap back in the MO2 notifications.": "Puts this overlap back in the MO2 notifications."
+  "Puts this overlap back in the MO2 notifications.": "Puts this overlap back in the MO2 notifications.",
+  "Weapon files: %s": "Weapon files: %s",
+  "%d colors": "%d colors"
 }

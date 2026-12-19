@@ -352,8 +352,9 @@ ARMOR_COLOR = "#5aa9e6"     # light blue: the armor names (information, not a wa
 ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how many more
 
 
-def armor_html(items, rest):
-    """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line)."""
+def armor_html(items, rest, weapons=False):
+    """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line);
+    the weapon line ("Weapon files: ...") with weapons."""
     parts = []
     for label, others in items:
         part = '<span style="color:%s">%s</span>' % (ARMOR_COLOR, html_escape(label))
@@ -363,7 +364,8 @@ def armor_html(items, rest):
         parts.append(part)
     if rest:
         parts.append('<span style="color:%s">%s</span>' % (ARMOR_GREY, html_escape(tr("and %d more") % rest)))
-    return html_escape(tr("Armor files: %s") % "\x00").replace("\x00", ", ".join(parts))
+    title = tr("Weapon files: %s") if weapons else tr("Armor files: %s")
+    return html_escape(title % "\x00").replace("\x00", ", ".join(parts))
 
 
 def armor_tip(items):
@@ -372,14 +374,15 @@ def armor_tip(items):
                      for label, others in items)
 
 
-def show_armors(label, spots, names, others):
-    """Fill an armor line label (rich text) for these (armor, body); hidden when there are none."""
+def show_armors(label, spots, names, others, weapons=False):
+    """Fill an armor line label (rich text) for these (armor, body); hidden when there are none. weapons: the weapon
+    line (spots of weapons)."""
     if not spots:
         label.setVisible(False)
         return
-    items, rest = core.armor_line(spots, names, others)
-    label.setText(armor_html(items, rest))
-    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots))[0]))
+    items, rest = core.armor_line(spots, names, others, color_text=tr("%d colors"))
+    label.setText(armor_html(items, rest, weapons))
+    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False)[0]))
     label.setVisible(True)
 
 
@@ -807,6 +810,8 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.addWidget(self.title)
         self.armor = armor_label()
         rl.addWidget(self.armor)
+        self.weapon = armor_label()
+        rl.addWidget(self.weapon)
         rl.addWidget(desc_scroll)
         rl.addWidget(self.warn_scroll)
 
@@ -1015,13 +1020,17 @@ class OptionsDialog(QtWidgets.QDialog):
             self.title.setText("")
             self.desc.setText("")
             self.armor.setVisible(False)
+            self.weapon.setVisible(False)
             return
         try:
-            spots = core.armor_spots_of_files(o.loose) if o.kind == "option" and self._armors else set()
-            show_armors(self.armor, spots, *(self._armors or ({}, {})))
+            spots = core.equip_spots_of_files(o.loose) if o.kind == "option" and self._armors else set()
+            info = self._armors or ({}, {})
+            show_armors(self.armor, {s for s in spots if not core.is_weapon(s)}, *info)
+            show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True)
         except Exception:
             log_exc("armor line")
             self.armor.setVisible(False)
+            self.weapon.setVisible(False)
         path = o.image
         fallback = False
         if not path and self._cover is not None:

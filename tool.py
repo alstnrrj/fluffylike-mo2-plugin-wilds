@@ -57,8 +57,11 @@ def other_paks(organizer, name):
     None). Its current paks are left out when it is enabled, since the chosen options replace them."""
     n = len(pak_plan(organizer))
     ml = organizer.modList()
+    own = None
     if name and ml.state(name) & mobase.ModState.ACTIVE:
-        n -= len(core.mod_paks(ml.getMod(name).absolutePath()))
+        own = ml.getMod(name).absolutePath()
+        n -= len(core.mod_paks(own))
+    n += len(core.pak_mods_paks([p for p in active_mod_paths(organizer) if p != own]))
     return max(n, 0)
 
 
@@ -72,10 +75,12 @@ def pak_changed():
 
 
 def pak_status(organizer):
-    """(pak count, names of the mods left out as unreadable)"""
+    """(pak count, names of the mods left out as unreadable). The count includes the paks mods hold in pak_mods
+    (core.pak_mods_paks)."""
     failed = []
     plan = pak_plan(organizer, failed)
-    return len(plan), [os.path.basename(p.rstrip("\\/")) for p, _why in failed]
+    count = len(plan) + len(core.pak_mods_paks(active_mod_paths(organizer)))
+    return count, [os.path.basename(p.rstrip("\\/")) for p, _why in failed]
 
 
 # "Don't ask again" remembers the paks the user was told about (one string, names joined by '|'). The window shows
@@ -925,6 +930,11 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                 self._preview = PreviewTab(self, self._tabs)
                 self._tabs.addTab(self._preview, tr("Preview"))
                 log("preview tab added at", self._tabs.indexOf(self._preview), "in", self._tabs.objectName())
+                # MO2 restores the tab it was closed on, but this one did not exist yet then: remember it ourselves
+                if ui.load_preview_tab():
+                    self._tabs.setCurrentWidget(self._preview)
+                self._tabs.currentChanged.connect(
+                    lambda _i: ui.save_preview_tab(self._tabs.currentWidget() is self._preview))
             self._mod_list.selectionModel().currentChanged.connect(lambda cur, _prev: self._on_current(cur))
             self._mod_list.clicked.connect(self._on_current)
             self._on_current(self._mod_list.currentIndex())

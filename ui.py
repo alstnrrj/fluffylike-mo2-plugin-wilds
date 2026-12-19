@@ -343,9 +343,10 @@ class NameRow(QtWidgets.QWidget):
     """Row for setting the name to install a mod under: pick a candidate or type one.
 
     candidates: suggested names (the first is the default). installed: names of installed mods.
-    adds: (mod names, default, note) to offer adding the options to an installed mod instead (see add_to): the
-    managed mods to pick from, the one to start with (None: the check box starts off) and note(mod name), the hint
-    to show for it. None: not offered.
+    adds: (mod names, default, note[, guess[, title]]) to offer adding the options to an installed mod instead (see
+    add_to): the managed mods to pick from, the one to start with (None: the check box starts off), note(mod name),
+    the hint to show for it, the mod to show first otherwise and title(mod name), the window title while adding to
+    it. None: not offered.
     """
     changed = QtCore.pyqtSignal()
 
@@ -399,9 +400,11 @@ class NameRow(QtWidgets.QWidget):
         self.add_box = None
         self.target = None
         self._add_note = None
+        self.title_for = None
         if adds is not None and adds[0]:
             targets, default, self._add_note = adds[:3]
             guess = adds[3] if len(adds) > 3 else None
+            self.title_for = adds[4] if len(adds) > 4 else None
             self.target = QtWidgets.QComboBox()
             self.target.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
             self.target.addItems(sorted(targets, key=core.natural_key))
@@ -549,7 +552,14 @@ def ok_text(row):
 def add_title(row):
     """Window title while the name row adds the options to an installed mod, '' otherwise."""
     target = row.add_to() if row is not None else None
-    return tr("Add options - %s") % target if target else ""
+    if not target:
+        return ""
+    if getattr(row, "title_for", None) is not None:
+        try:
+            return row.title_for(target)
+        except Exception:
+            log_exc("add title")
+    return tr("Add options - %s") % target
 
 
 class NameDialog(QtWidgets.QDialog):
@@ -891,20 +901,22 @@ class OptionsDialog(QtWidgets.QDialog):
         row.set_note()
 
     def _update_again(self, row):
-        """Show "delete the options deleted before again" while the name replaces a mod that has deleted options
-        this version has again. It starts off each time the mod it is for changes."""
-        existing = row.existing() if not row.add_to() else None
+        """Show "delete the options deleted before again" while the name replaces a mod, or the options are added
+        to a mod, that has deleted options this archive has again. It starts off each time the mod it is for changes."""
+        adding = row.add_to()
+        existing = adding or row.existing()
         names = []
         if existing and self._deleted_of is not None:
             try:
-                gone = set(self._deleted_of(existing) or [])
+                gone = set((self._deleted_of(existing, True) if adding else self._deleted_of(existing)) or [])
             except Exception:
                 log_exc("deleted options")
                 gone = set()
             names = sorted((o.folder for o in self._options if o.kind == "option" and o.folder in gone),
                            key=core.natural_key)
-        if existing != self._again_for:
-            self._again_for = existing
+        key = ("+" if adding else "") + existing if existing else None
+        if key != self._again_for:
+            self._again_for = key
             self.again_box.setChecked(False)
         self._again_names = names
         self.again_box.setText(tr("Delete the options deleted before again (%d)") % len(names))
@@ -1076,6 +1088,28 @@ def save_one_colour(on):
             _organizer.setPersistent(_plugin_name, ONE_COLOUR_KEY, bool(on), True)
     except Exception:
         log_exc("save_one_colour")
+
+
+PREVIEW_TAB_KEY = "preview_tab_open"
+
+
+def load_preview_tab():
+    """Whether MO2 was closed while the preview tab was open (then it is opened again at start)."""
+    try:
+        if _organizer is None:
+            return False
+        return _organizer.persistent(_plugin_name, PREVIEW_TAB_KEY, False) in (True, "true", 1)
+    except Exception:
+        log_exc("load_preview_tab")
+        return False
+
+
+def save_preview_tab(on):
+    try:
+        if _organizer is not None:
+            _organizer.setPersistent(_plugin_name, PREVIEW_TAB_KEY, bool(on), True)
+    except Exception:
+        log_exc("save_preview_tab")
 
 
 def load_geometry():

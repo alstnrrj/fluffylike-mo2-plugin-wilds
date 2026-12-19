@@ -1368,6 +1368,26 @@ def deleted_options(mod_path):
     return sorted(set(x for x in names if isinstance(x, str) and x and x not in present), key=natural_key)
 
 
+def added_from(mod_path, source):
+    """Names of the options added to the mod from that file (add_options; compared lowercase), in natural order."""
+    srcs = load_state(mod_path).get("sources")
+    if not isinstance(srcs, dict):
+        return []
+    key = source.strip().lower()
+    return sorted((f for f, s in srcs.items() if isinstance(s, str) and s.strip().lower() == key), key=natural_key)
+
+
+def deleted_from(mod_path, source):
+    """deleted_options, named as in the file the options are added from: add_options names an option
+    '<name> (<source>)' when the mod already had that name, so that ending is taken off. Deleted options forget
+    their file, so the names of every deleted option are given."""
+    end = " (%s)" % source.strip().lower()
+    out = []
+    for n in deleted_options(mod_path):
+        out.append(n[:-len(end)] if n.lower().endswith(end) else n)
+    return sorted(set(out), key=natural_key)
+
+
 def carry_deleted(mod_path, old, again=False):
     """After a mod was installed again (updated): old is the "deleted" list of the version it replaced. Its names
     that are not options of the new version stay listed. With again, the new version's options of those names that
@@ -1695,6 +1715,24 @@ def mod_paks(mod_path):
                     and os.path.isfile(os.path.join(mod_path, n)):
                 out.append((os.path.join(mod_path, n), 0, n))
     return out
+
+
+def pak_mods_paks(mod_paths):
+    """Lowercase names of the paks the mods hold as pak_mods\\name.pak (put there by other installers). They are
+    not mapped, but the game reads them since MO2 shows the mod folders over the game folder, so the pak count
+    warning counts them: each name once (MO2 shows one file of a name), only the top of pak_mods, no numbered
+    names (as mod_paks)."""
+    names = set()
+    for mod_path in mod_paths:
+        base = os.path.join(mod_path, "pak_mods")
+        try:
+            entries = os.listdir(base)
+        except OSError:
+            continue
+        for n in entries:
+            if n.lower().endswith(".pak") and not is_numbered_pak_name(n) and os.path.isfile(os.path.join(base, n)):
+                names.add(n.lower())
+    return sorted(names)
 
 
 def pak_target_name(mod_index, opt_index, pak_index, name):

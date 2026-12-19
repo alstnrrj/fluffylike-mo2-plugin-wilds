@@ -69,6 +69,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._archive_file = ""     # file name of the archive being installed
         self._other_files = set()   # installed mods from another file of the same Nexus page (see _same_file)
         self._add_to = None         # installed mod the user chose to add this archive's options to
+        self._add_again = None      # deleted options of that mod to delete again after adding (None: not asked)
         self._archive_path = ""     # full path of the archive being installed
         self._replace_timer = None  # watches for MO2's "already installed" question to answer Replace
         self._replace_filter = None # catches that question as it is shown, before it is drawn
@@ -133,6 +134,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._archive_path = str(archive or "")
         self._other_files = set()
         self._add_to = None
+        self._add_again = None
         self._drop_keep()
         self._stop_replace()        # in case the last installation ended without MO2 telling
         try:
@@ -212,11 +214,14 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             return []
         return core.added_names(mod.absolutePath())
 
-    def _deleted_of(self, mod_name):
-        """core.deleted_options of an installed mod managed by this plugin, else []."""
+    def _deleted_of(self, mod_name, adding=False):
+        """core.deleted_options of an installed mod managed by this plugin, else []. adding: named as in this
+        archive, whose options are added to that mod (core.deleted_from)."""
         mod = self._organizer.modList().getMod(mod_name)
         if mod is None or not core.is_managed(mod.absolutePath()):
             return []
+        if adding:
+            return core.deleted_from(mod.absolutePath(), self._source())
         return core.deleted_options(mod.absolutePath())
 
     @staticmethod
@@ -554,23 +559,34 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             guess = None if default else core.add_guess(self._source(), names)
             log("add target", repr(default), "| guess", repr(guess), "| source", repr(self._source()),
                 "| managed mods", len(info))
-            return names, default, self._add_note, guess
+            count = len(core.options_to_add([o for o, _e in found]))
+            return names, default, lambda mod_name: self._add_note(mod_name, count), guess, self._add_title
         except Exception:
             log_exc("adds")
             return None
 
-    def _add_note(self, mod_name):
-        """Hint under the name row while adding to mod_name."""
+    def _added_before(self, mod_name):
+        """How many options were added to mod_name from this archive's file before."""
+        mod = self._organizer.modList().getMod(mod_name)
+        return len(core.added_from(mod.absolutePath(), self._source())) if mod is not None else 0
+
+    def _add_title(self, mod_name):
+        """Window title while adding to mod_name: named after this archive's file, "Update options" when options
+        were added from it before."""
         try:
-            mod = self._organizer.modList().getMod(mod_name)
-            n = 0
-            if mod is not None:
-                srcs = core.load_state(mod.absolutePath()).get("sources")
-                key = self._source().lower()
-                if isinstance(srcs, dict):
-                    n = sum(1 for v in srcs.values() if isinstance(v, str) and v.strip().lower() == key)
+            again = self._added_before(mod_name)
+        except Exception:
+            log_exc("add title")
+            again = 0
+        return (tr("Update options - %s") if again else tr("Add options - %s")) % self._source()
+
+    def _add_note(self, mod_name, count):
+        """Hint under the name row while adding to mod_name (count: options this archive adds)."""
+        try:
+            n = self._added_before(mod_name)
             if n:
-                return tr("The %d options added before from this file are replaced with this version.") % n
+                return tr("The %d options added before from this file are removed, and the %d options of this file "
+                          "are added.") % (n, count)
             return tr("The options are added to this mod. Its other options stay as they are.")
         except Exception:
             log_exc("add note")
@@ -633,6 +649,12 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         rep = core.apply_options(path, enabled)
         log("added", len(new), "options from", repr(source), "to", target, "| enabled", len(enabled),
             "| loose files", rep, "| paks", len(core.mod_paks(path)))
+        old, self._add_again = self._add_again, None
+        if old:
+            try:
+                log("deleted again after adding", core.carry_deleted(path, old, True))
+            except Exception:
+                log_exc("delete again after adding")
         self._mark_installed()
         QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(target, select=True, downloads=True))
         if rep["skipped"]:
@@ -818,6 +840,12 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         dlg.deleteLater()
         if not ok:
             return None
+        self._add_again = None
+        if self._add_to and again:
+            # the full names as the mod lists them (deleted_from gives them as named in this archive)
+            mod = self._organizer.modList().getMod(self._add_to)
+            self._add_again = core.deleted_options(mod.absolutePath()) if mod is not None else None
+            log("add: delete again", self._add_again)
         if replace:
             # read now: MO2 removes the old mod folder before the new version is put in place
             old = self._deleted_of(replace)

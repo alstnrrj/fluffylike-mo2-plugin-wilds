@@ -555,8 +555,10 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             bundles, _keys = core.option_identity([o for o, _e in found])
             default = core.add_target(bundles, self._source(), info)
             names = [m for m, _b, _s in info]
-            # shown first if the check box is ticked without a suggestion (the box stays off)
-            guess = None if default else core.add_guess(self._source(), names)
+            # shown first if the check box is ticked without a suggestion (the box stays off): the mod with the same
+            # bundle name, else the one named in the file's name
+            guess = None if default else (core.add_same_bundle(bundles, info)
+                                          or core.add_guess(self._source(), names))
             log("add target", repr(default), "| guess", repr(guess), "| source", repr(self._source()),
                 "| managed mods", len(info))
             count = len(core.options_to_add([o for o, _e in found]))

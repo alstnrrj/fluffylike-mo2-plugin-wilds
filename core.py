@@ -1724,17 +1724,20 @@ def mod_bundles(mod_path):
 
 
 def add_target(new_bundles, source, installed):
-    """The installed mod to suggest adding this archive's options to. None if there is none.
+    """The installed mod to suggest adding this archive's options to (the check box starts on): the only mod the
+    same file was added to before. None if there is none.
 
     installed: [(mod name, bundle names, source names)] of the managed mods (lowercase sets).
-    A mod the same file was added to before comes first; else the only mod with the same bundle name
-    (the add-on file of a Nexus page usually carries the main mod's bundle name). Two such mods: none."""
+    The same bundle name alone does not turn the box on (add_same_bundle): authors give separate mods one bundle
+    name, their own (Just Cleavage's hair and suit), also on one Nexus page (DOTEI's Ocean Maid and Ocean String)."""
     key = (source or "").strip().lower()
     hits = [m for m, _b, srcs in installed if key and key in srcs]
-    if len(hits) == 1:
-        return hits[0]
-    if hits:
-        return None
+    return hits[0] if len(hits) == 1 else None
+
+
+def add_same_bundle(new_bundles, installed):
+    """The only installed mod with a bundle name of this archive (the add-on file of a Nexus page usually carries
+    the main mod's), to show first when the check box is ticked by hand. Two such mods, or none: None."""
     hits = [m for m, bundles, _s in installed if new_bundles & bundles]
     return hits[0] if len(hits) == 1 else None
 

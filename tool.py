@@ -1586,6 +1586,8 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         return found, names
 
     def _armors(self):
+        if not equip_check_on(self._organizer):    # turned off in the settings: no alert at once, not a mod change
+            return {}, {}
         if self._armor is None:
             try:
                 started = time.monotonic()

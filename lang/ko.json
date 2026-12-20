@@ -160,7 +160,7 @@
   "Delete the options deleted before again (%d)": "전에 지운 옵션 다시 지우기 (%d개)",
   "+ %d added to the installed mod": "+ 설치된 모드에 추가된 옵션 %d개",
   "Some enabled mods change the same armor or weapon: %d": "같은 방어구나 무기를 바꾸는 켠 모드가 있습니다: %d곳",
-  "Turn one of the mods off, or move one to another armor. Of mods that change the same armor or weapon, the one with the higher priority shows in the game.": "모드 하나를 끄거나 다른 방어구로 옮기세요. 같은 방어구나 무기를 바꾸는 모드 중에서는 우선순위가 높은 쪽이 게임에 보입니다.",
+  "Turn one of the mods off, or move one to another armor. Of mods that change the same armor or weapon, the one with the higher priority shows in the game.": "모드 하나를 끄거나 다른 방어구로 변경하세요. 같은 방어구나 무기를 바꾸는 모드 중에서는 우선순위가 높은 쪽이 게임에 보입니다.",
   "Armor files: %s": "방어구 파일: %s",
   "also changed by %s": "%s도 바꿈",
   "and %d more": "외 %d개",

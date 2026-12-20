@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import struct
 import uuid
 
@@ -1774,6 +1775,16 @@ def options_size(mod_path, names):
     return total
 
 
+def _clear_readonly(func, path, _exc):
+    """rmtree's error handler: a read-only file (or folder) cannot be removed on Windows; clear the mark and try
+    once more. Anything else stays, as with ignore_errors."""
+    try:
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    except OSError:
+        pass
+
+
 def delete_options(mod_path, names):
     """Delete the storage folders of these options to free space. Returns (deleted names, locked names).
 
@@ -1799,7 +1810,7 @@ def delete_options(mod_path, names):
     done = []
     for name, d in targets:
         base = os.path.join(root, d)
-        shutil.rmtree(base, ignore_errors=True)
+        shutil.rmtree(base, onerror=_clear_readonly)
         if not os.path.exists(base):
             done.append(name)
     if not done:

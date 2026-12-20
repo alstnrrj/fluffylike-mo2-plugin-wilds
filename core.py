@@ -1339,9 +1339,11 @@ def sync_re_data(mod_paths, merged):
                     rep["kept_changed"] += 1         # changed by the game: leave it
                     continue
                 if entry.get("src") == src_sig:
-                    if not (linkable and "link" not in entry):
+                    relink = linkable and entry.get("link") and not os.path.samefile(src, dst)
+                    if not (linkable and "link" not in entry) and not relink:
                         continue                     # nothing changed
-                    # a font copied before fonts were linked: link it once (the mark says it was tried)
+                    # a font copied before fonts were linked: link it once (the mark says it was tried); or a
+                    # linked font whose mod file is a new one of the same size and time (the mod installed again)
                 else:
                     rep["updated"] += 1
             else:
@@ -1352,6 +1354,8 @@ def sync_re_data(mod_paths, merged):
             part = dst + ".fluffylike_tmp"
             linked = False
             try:
+                if os.path.lexists(part):
+                    os.remove(part)                  # left by a run cut short: in the way of the link
                 if linkable:
                     try:
                         os.link(src, part)

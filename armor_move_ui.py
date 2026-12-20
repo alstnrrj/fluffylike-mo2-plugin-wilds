@@ -56,6 +56,8 @@ def target_text(armor, names, info, body=None):
     row, for the name ("Conga (F)" worn on the female body is "Conga (F-F)", as in the Armor column)."""
     name = names.get(armor)
     parts = ["%s  %s" % (armor, core.with_body(name, body)) if name else armor]
+    if armor in armor_move.INNERWEAR:
+        parts.append(tr("Innerwear"))
     if info["physics"] == armor_move.PHYSICS_SAME:
         parts.append(tr("same physics"))
     elif info["physics"] == armor_move.PHYSICS_OFF:
@@ -124,6 +126,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self._scan = None
         self._combos = {}               # (armor, body) -> its "Move to" list
         self._search_text = ""          # what the search box holds
+        self._warnings = []             # the warnings fill() found; the innerwear ones follow what is picked
+        self._row_names = {}            # (armor, body) -> the row's name, as the warnings show it
         self.changed = False
         self.setWindowTitle(tr("Move armor - %s") % name)
 
@@ -276,12 +280,12 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             self.table.setCellWidget(row, 3, combo)
             self._combos[line.key] = combo
             name = label.rsplit("  ", 1)[0]
+            self._row_names[line.key] = name
             for w in line.warnings:
                 warnings.append("\u26a0 %s: %s" % (name, warning_text(w)))
             if line.in_pak:
                 warnings.append("\u26a0 %s: %s" % (name, tr("Files inside a pak cannot be moved")))
-        self.warn.setText("\n".join(warnings))
-        self.warn.setVisible(bool(warnings))
+        self._warnings = warnings
         self._update_buttons()
 
     def choices(self):
@@ -293,8 +297,19 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 out[key] = armor
         return out
 
+    def _show_warnings(self, picked):
+        """The warnings of the mod, then one for each row that is to move to an innerwear."""
+        warnings = list(self._warnings)
+        for key, armor in picked.items():
+            if armor in armor_move.INNERWEAR:
+                warnings.append("\u26a0 " + tr("%s: shown where no armor is worn.") % self._row_names.get(key, key[0]))
+        self.warn.setText("\n".join(warnings))
+        self.warn.setVisible(bool(warnings))
+
     def _update_buttons(self, *_):
-        self.apply_button.setEnabled(bool(self.choices()))
+        picked = self.choices()
+        self._show_warnings(picked)
+        self.apply_button.setEnabled(bool(picked))
         try:
             undo = bool(armor_move.history(self._path))
         except Exception:

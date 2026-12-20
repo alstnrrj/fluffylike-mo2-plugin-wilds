@@ -200,6 +200,8 @@
   "same physics": "ฟิสิกส์เหมือนกัน",
   "different physics": "ฟิสิกส์ต่างกัน",
   "no slinger": "ไม่มีสลิงเกอร์",
+  "Innerwear": "ชุดชั้นใน",
+  "%s: shown where no armor is worn.": "%s: แสดงในส่วนที่ไม่ได้สวมเกราะ",
   "in use: %s": "ใช้งานอยู่: %s",
   "Apply": "นำไปใช้",
   "Back to the original place": "กลับไปที่เดิม",

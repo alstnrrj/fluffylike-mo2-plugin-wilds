@@ -200,6 +200,8 @@
   "same physics": "физика та же",
   "different physics": "физика другая",
   "no slinger": "без рогатки",
+  "Innerwear": "Нижнее бельё",
+  "%s: shown where no armor is worn.": "%s: отображается там, где нет брони.",
   "in use: %s": "используется: %s",
   "Apply": "Применить",
   "Back to the original place": "Вернуть на исходное место",

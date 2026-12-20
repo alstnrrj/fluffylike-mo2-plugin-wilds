@@ -33,6 +33,7 @@ TOP = ""                                        # the root of a mod Fluffylike d
 
 PIECES = {"arm": "1", "body": "2", "helm": "3", "leg": "4", "waist": "5", "slinger": "6"}
 PIECE_NAMES = {"1": "Arm", "2": "Body", "3": "Helm", "4": "Leg", "5": "Waist", "6": "Slinger"}   # the game's folders
+INNERWEAR = ("002_000", "002_001", "002_100", "002_101")    # Innerwear α/β: shown where no armor is worn
 PHYSICS = ("chain2", "clsp", "jcns", "gpuc", "jntexprgraph")    # jntexprgraph: joints that follow others (a skirt)
 JUDGED = PHYSICS + ("sfur",)        # what physics_same compares: a prefab that does not point to the fur shows none
 KIND_MODEL, KIND_HAIR, KIND_AVP = "model", "hair", "avp"

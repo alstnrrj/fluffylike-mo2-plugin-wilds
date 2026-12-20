@@ -200,6 +200,8 @@
   "same physics": "物理效果相同",
   "different physics": "物理效果不同",
   "no slinger": "無投射器",
+  "Innerwear": "內衣",
+  "%s: shown where no armor is worn.": "%s：在未穿戴防具的部位顯示。",
   "in use: %s": "使用中: %s",
   "Apply": "套用",
   "Back to the original place": "回到原位",

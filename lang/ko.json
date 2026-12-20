@@ -200,6 +200,8 @@
   "same physics": "물리 효과 같음",
   "different physics": "물리 효과 다름",
   "no slinger": "슬링어 없음",
+  "Innerwear": "속옷",
+  "%s: shown where no armor is worn.": "%s: 방어구를 벗은 부위에 표시됩니다.",
   "in use: %s": "사용 중: %s",
   "Apply": "적용",
   "Back to the original place": "기존 방어구로",

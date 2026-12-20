@@ -8,7 +8,7 @@ import time
 import mobase
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from . import core, i18n, ui
+from . import armor_move, armor_move_ui, core, i18n, ui
 from .common import (AUTHOR, GAME_NAME, MASTER_NAME, PLUGIN_DIR, VERSION, data_dir, set_data_dir, game_dir, is_wilds,
                      log, log_exc, mo2_ini, tell_changed, wilds_only)
 from .i18n import tr
@@ -118,6 +118,18 @@ def armor_info(organizer, exclude):
     except Exception:
         log_exc("armor info")
         return None
+
+
+def armor_can_move(mod):
+    """Whether "Move armor…" is offered for a mod of the mod list (armor_move.can_move: it has armor files the game
+    uses and is not Mangie's Essentials). Reads file paths only."""
+    try:
+        if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
+            return False
+        return armor_move.can_move(mod.absolutePath())
+    except Exception:
+        log_exc("armor can move")
+        return False
 
 
 def armor_muted_path():
@@ -581,6 +593,9 @@ class PreviewTab(QtWidgets.QWidget):
         text.setSpacing(0)
         text.addWidget(self.desc)
         self.armor = ui.armor_label()           # the armors this mod's files change (blue)
+        self.move_button = QtWidgets.QPushButton(tr("Move armor…"))     # right under the armor line
+        self.move_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.move_button.clicked.connect(self._on_move_button)
         self.weapon = ui.armor_label()          # and the weapons
         # the other enabled mods that change the same armors: a line each (amber), with a button to turn its alert
         # off or on
@@ -590,6 +605,7 @@ class PreviewTab(QtWidgets.QWidget):
         self._armor_rows.setSpacing(2)
         self._armor_names = None                # (language, names): read again only when the language changes
         text.addWidget(self.armor)
+        text.addWidget(self.move_button, 0, Qt.AlignmentFlag.AlignLeft)
         text.addWidget(self.weapon)
         text.addWidget(self.armor_warn)
         text.addWidget(self.added)
@@ -601,6 +617,10 @@ class PreviewTab(QtWidgets.QWidget):
     def _on_button(self):
         if self._mod_name:
             self._owner._change_by_name(self._mod_name)
+
+    def _on_move_button(self):
+        if self._mod_name:
+            self._owner._move_by_name(self._mod_name)
 
     def show_mod(self, mod, force=False):
         """Unless force is set, the same mod as the one shown is not read again (it walks the whole folder)."""
@@ -615,6 +635,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.gone.setVisible(False)
             self.button.setVisible(False)
             self.armor.setVisible(False)
+            self.move_button.setVisible(False)
             self.weapon.setVisible(False)
             self.armor_warn.setVisible(False)
             return
@@ -670,10 +691,13 @@ class PreviewTab(QtWidgets.QWidget):
         """The armors the mod's loose files change (not for Mangie's Essentials: fixes for her outfits), its weapons,
         and the other enabled mods that change the same ones (also for the Essentials)."""
         self.armor.setVisible(False)
+        self.move_button.setVisible(False)
         self.weapon.setVisible(False)
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
         try:
+            # "Move armor…": for the mods the right-click menu offers it for, also with equip_check off
+            self.move_button.setVisible(armor_can_move(mod))
             if not equip_check_on(self._owner._organizer):
                 return
             path = mod.absolutePath()
@@ -1307,16 +1331,25 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             if other is not menu and isinstance(other, QtWidgets.QMenu) and other.isVisible():
                 return
         mod = self.current_mod()
-        if mod is None or not core.is_managed(mod.absolutePath()):
+        if mod is None:
             return
         # a mod with one option has nothing to choose (same rule as the preview tab's button)
-        if sum(1 for o in core.scan_installed(mod.absolutePath()) if o.kind == "option") < 2:
+        options = core.is_managed(mod.absolutePath()) and \
+            sum(1 for o in core.scan_installed(mod.absolutePath()) if o.kind == "option") >= 2
+        # "Move armor…": armor mods only, also those Fluffylike did not install
+        armor = armor_can_move(mod)
+        if not options and not armor:
             return
         menu.setProperty("fluffylike_added", True)
-        act = QtGui.QAction(tr("Change options…"), menu)
-        act.triggered.connect(lambda _checked=False, name=mod.name(): self._change_by_name(name))
         first = menu.actions()[0] if menu.actions() else None
-        menu.insertAction(first, act)
+        if options:
+            act = QtGui.QAction(tr("Change options…"), menu)
+            act.triggered.connect(lambda _checked=False, name=mod.name(): self._change_by_name(name))
+            menu.insertAction(first, act)
+        if armor:
+            act = QtGui.QAction(tr("Move armor…"), menu)
+            act.triggered.connect(lambda _checked=False, name=mod.name(): self._move_by_name(name))
+            menu.insertAction(first, act)
         if first is not None:
             menu.insertSeparator(first)
 
@@ -1387,6 +1420,48 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             return True
         except Exception:
             log_exc("change_options")
+            QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike",
+                                          tr("Something went wrong while changing options. "
+                                             "Check fluffylike.log in the plugin folder."))
+            return False
+
+    # ---- moving armor ----
+    def _move_by_name(self, name):
+        # open the window after the menu has closed
+        QtCore.QTimer.singleShot(0, lambda: self._move_now(name))
+
+    def _move_now(self, name):
+        mod = self._organizer.modList().getMod(name)
+        if mod is not None:
+            self.move_armor(mod)
+
+    def move_armor(self, mod):
+        """The "Move armor" window of a mod. Each change tells MO2 and the warnings at once; closing the window
+        shows the mod again in the preview tab (its armor line, the overlaps)."""
+        try:
+            path = mod.absolutePath()
+            name = mod.name()
+            paths = active_mod_paths(self._organizer)
+            names = core.armor_display_names(equip_names_language(self._organizer), core.armor_list_names(paths))
+            others = armor_others(self._organizer, name)
+
+            def changed():
+                # MO2 may have rebuilt its list meanwhile, so the mod is looked up again by name
+                tell_changed(self._organizer, [name])
+                pak_changed()               # the armor overlap warning looks again
+
+            dlg = armor_move_ui.ArmorMoveDialog(self._organizer, name, path, self._main_window, names=names,
+                                                others=others, on_changed=changed)
+            run_dialog(dlg)
+            done = dlg.changed
+            dlg.deleteLater()
+            if done:
+                # rebuilding the list drops the selected row, so select it again by name
+                QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+                self._refresh_later()
+            return done
+        except Exception:
+            log_exc("move_armor")
             QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike",
                                           tr("Something went wrong while changing options. "
                                              "Check fluffylike.log in the plugin folder."))

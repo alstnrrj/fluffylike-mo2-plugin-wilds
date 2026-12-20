@@ -33,7 +33,8 @@ TOP = ""                                        # the root of a mod Fluffylike d
 
 PIECES = {"arm": "1", "body": "2", "helm": "3", "leg": "4", "waist": "5", "slinger": "6"}
 PIECE_NAMES = {"1": "Arm", "2": "Body", "3": "Helm", "4": "Leg", "5": "Waist", "6": "Slinger"}   # the game's folders
-PHYSICS = ("chain2", "clsp", "jcns", "gpuc")
+PHYSICS = ("chain2", "clsp", "jcns", "gpuc", "jntexprgraph")    # jntexprgraph: joints that follow others (a skirt)
+JUDGED = PHYSICS + ("sfur",)        # what physics_same compares: a prefab that does not point to the fur shows none
 KIND_MODEL, KIND_HAIR, KIND_AVP = "model", "hair", "avp"
 # what a file is, for the Kind column (a row's kind is one of the three above; its files are of these seven)
 KIND_MATERIAL, KIND_PHYSICS, KIND_PREFAB, KIND_DATA = "material", "physics", "prefab", "data"
@@ -455,8 +456,8 @@ def _pak_spots(sc):
 
 
 def file_kind(f):
-    """What a file of a row is: one of FILE_KINDS. Materials: mdf2 and textures; physics: chain2, clsp, jcns, gpuc
-    and uclp; anything else among the model files counts as the model."""
+    """What a file of a row is: one of FILE_KINDS. Materials: mdf2, textures and gpbf; physics: chain2, clsp, jcns,
+    gpuc, jntexprgraph and uclp; anything else among the model files (the fur .sfur, ziva) counts as the model."""
     if f.area == "data":
         return KIND_DATA
     if f.piece == "avp":
@@ -469,7 +470,7 @@ def file_kind(f):
     ext = name.rsplit(".", 1)[-1]
     if ext in PHYSICS or name.endswith("_uclp.user"):
         return KIND_PHYSICS
-    if ext in ("mdf2", "tex"):
+    if ext in ("mdf2", "tex", "gpbf"):          # gpbf: material blend data, beside the textures
         return KIND_MATERIAL
     return KIND_MODEL
 
@@ -559,7 +560,7 @@ def physics_same(sc, line, new, refs=None):
         got = refs["slots"].get(armor, {}).get(line.body, {}).get(piece)
         if got is None:
             return None
-        return set(r for r in got if r.rsplit(".", 1)[-1] in PHYSICS or r.endswith("_uclp.user"))
+        return set(r for r in got if r.rsplit(".", 1)[-1] in JUDGED or r.endswith("_uclp.user"))
 
     old, target = tuple(line.armor.split("_")), tuple(new.split("_"))
     found = PHYSICS_SAME

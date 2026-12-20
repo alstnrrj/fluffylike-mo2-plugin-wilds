@@ -2434,9 +2434,10 @@ REF_EMPTY_DIRS = ("autorun", "fonts", "plugins")   # REFramework makes these und
 def gather_ref_logs(overwrite_dir, ref_dir):
     """Move REFramework's logs and crash dump out of overwrite into ref_dir\\logs, and remove the empty folders
     REFramework leaves there (a folder with anything in it is kept). A file in overwrite replaces the kept one when
-    it is newer, or the kept one is the empty file made for the mapping. Returns {'moved': [file], 'left': [file],
-    'dirs': [folder removed]}."""
-    rep = {"moved": [], "left": [], "dirs": []}
+    it is newer, or the kept one is the empty file made for the mapping. A file that cannot be moved (the kept one
+    held open by another program) stays in overwrite and the rest goes on. Returns {'moved': [file], 'left': [file],
+    'failed': [file], 'dirs': [folder removed]}."""
+    rep = {"moved": [], "left": [], "failed": [], "dirs": []}
     logs = os.path.join(ref_dir, REF_LOGS_DIR)
     for n in REF_LOG_FILES + (REF_DUMP_FILE,):
         src = os.path.join(overwrite_dir, n)
@@ -2449,8 +2450,14 @@ def gather_ref_logs(overwrite_dir, ref_dir):
             continue
         os.makedirs(logs, exist_ok=True)
         tmp = dst + ".fluffylike_tmp"
-        shutil.copy2(src, tmp)
-        os.replace(tmp, dst)
+        try:
+            shutil.copy2(src, tmp)
+            os.replace(tmp, dst)
+        except OSError:
+            if os.path.isfile(tmp):
+                os.remove(tmp)
+            rep["failed"].append(n)
+            continue
         os.remove(src)
         rep["moved"].append(n)
     rf = os.path.join(overwrite_dir, "reframework")

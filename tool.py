@@ -343,6 +343,8 @@ def log_ref_logs(when, rep):
         log(when + ": ref logs moved from overwrite to", core.REF_DIR + "\\" + core.REF_LOGS_DIR, rep["moved"])
     if rep["left"]:
         log(when + ": ref logs", rep["left"], "in overwrite are older than the kept ones; left as is")
+    if rep["failed"]:
+        log(when + ": ref logs", rep["failed"], "could not be moved out of overwrite (the kept one is in use?); left as is")
     if rep["dirs"]:
         log(when + ": empty folders removed from overwrite", rep["dirs"])
 

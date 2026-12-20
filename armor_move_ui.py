@@ -5,7 +5,7 @@ import os
 import threading
 import time
 
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 from . import armor_move, core, ui
 from .common import log, log_exc
@@ -28,7 +28,7 @@ def kind_text(kind):
 def warning_text(warning):
     return {
         armor_move.WARN_OTHER: tr("Uses files of another armor too. The shape may be off after a move."),
-        armor_move.WARN_NO_PREFAB: tr("Uses the settings of the armor it moves to. Physics may be off."),
+        armor_move.WARN_NO_PREFAB: tr("Physics may differ depending on the armor it moves to."),
         armor_move.WARN_OUTFITS: tr("Several outfits are in the same place. They move together."),
         armor_move.WARN_OLD_CHAIN: tr("Old physics file (.chain2.13). Physics may not work in the current game."),
     }.get(warning, "")
@@ -53,15 +53,32 @@ def target_text(armor, names, info, body=None):
     return " \u00b7 ".join(parts)
 
 
-def listed(targets, only):
+def listed(targets, only, search="", english=None, keep=None):
     """The lines of a "Move to" list ([(armor, text, physics)]): with only, without the armors where a physics
-    file of the mod is not read."""
-    return [t for t in targets if not (only and t[2] == armor_move.PHYSICS_OFF)]
+    file of the mod is not read; with search, those that have it in the line as shown (the number, the name) or in
+    the armor's English name (english: {armor: name}), in any case. keep: an armor that always stays (the one
+    picked)."""
+    needle = search.strip().lower()
+    out = []
+    for t in targets:
+        if t[0] != keep:
+            if only and t[2] == armor_move.PHYSICS_OFF:
+                continue
+            if needle and needle not in t[1].lower() and needle not in (english or {}).get(t[0], "").lower():
+                continue
+        out.append(t)
+    return out
 
 
 def line_label(line, names):
     """"Rey Dau γ (F-F)  021_301": the armor's name with the body that wears it, then its number."""
     return "%s  %s" % (core.with_body(names.get(line.armor, line.armor), line.body), line.armor)
+
+
+def row_label(line, names):
+    """line_label as the Armor column shows it: a row whose files are all in options that are off says so."""
+    label = line_label(line, names)
+    return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
 
 
 def result_text(moved, stashed):
@@ -73,25 +90,34 @@ def result_text(moved, stashed):
 
 class ArmorMoveDialog(QtWidgets.QDialog):
     """names: {armor: shown name} (core.armor_display_names). others: {(armor, body): [other enabled mods that change
-    it]}. on_changed(): called after the mod's files changed (MO2 and the warnings are told there)."""
+    it]}. on_changed(): called after the mod's files changed (MO2 and the warnings are told there). english: the
+    names in English, which the search box finds too."""
 
-    def __init__(self, organizer, name, path, parent=None, names=None, others=None, on_changed=None, plugin=None):
+    def __init__(self, organizer, name, path, parent=None, names=None, others=None, on_changed=None, plugin=None,
+                 english=None):
         super().__init__(parent)
         self._organizer = organizer
         self._plugin = plugin           # the plugin's name in MO2, to remember the check box under; None: not kept
         self._name = name
         self._path = path
         self._names = names or {}
+        self._english = english or {}
         self._others = others or {}
         self._on_changed = on_changed
         self._scan = None
         self._combos = {}               # (armor, body) -> its "Move to" list
+        self._search_text = ""          # what the search box holds
         self.changed = False
         self.setWindowTitle(tr("Move armor - %s") % name)
 
         self.note = QtWidgets.QLabel()
         self.note.setWordWrap(True)
         self.note.setStyleSheet("QLabel { color: %s; }" % ui.NOTE_WARN)
+        self.search = QtWidgets.QLineEdit()         # narrows every row's "Move to" list
+        self.search.setPlaceholderText(tr("Search armor"))
+        self.search.setToolTip(tr("Search by name, English name or number."))
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self._on_search)
         self.table = QtWidgets.QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels([tr("Armor"), tr("Kind"), tr("Piece"), tr("Move to")])
         self.table.verticalHeader().setVisible(False)
@@ -124,6 +150,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
 
         lay = QtWidgets.QVBoxLayout(self)
         lay.addWidget(self.note)
+        lay.addWidget(self.search)
         lay.addWidget(self.table, 1)
         lay.addWidget(self.warn)
         lay.addWidget(self.compatible)
@@ -146,8 +173,16 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 self._organizer.setPersistent(self._plugin, COMPATIBLE_KEY, bool(on), True)
         except Exception:
             log_exc("armor move: keep the check box")
+        self._refill()
+
+    def _on_search(self, text):
+        self._search_text = text if isinstance(text, str) else ""
+        self._refill()
+
+    def _refill(self):
+        """Fill every row's list again (the check box or the search text changed), keeping what is picked."""
         picked = self.choices()
-        for row, line in enumerate(self._scan.rows()):
+        for line in self._scan.rows():
             if line.key in self._combos:
                 self._fill_combo(self._combos[line.key], line, picked.get(line.key))
         self._update_buttons()
@@ -168,37 +203,17 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         return self._target_cache[key]
 
     def _fill_combo(self, combo, line, picked=None):
-        """Fill a row's list, with only the armors the mod's physics files are read at while the box is ticked.
-        picked: the armor to keep selected, if it is still listed."""
+        """Fill a row's list: only the armors the mod's physics files are read at while the box is ticked, and only
+        those the search text finds. picked: the armor to keep selected (it stays listed)."""
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem(tr("As it is"), None)
-        for armor, text, _physics in listed(self._targets(line), self.compatible.isChecked()):
+        combo.addItem(tr("None"), None)
+        for armor, text, _physics in listed(self._targets(line), self.compatible.isChecked(), self._search_text,
+                                            self._english, picked):
             combo.addItem(text, armor)
         index = combo.findData(picked) if picked else 0
         combo.setCurrentIndex(index if index > 0 else 0)
         combo.blockSignals(False)
-
-    def _search(self, combo):
-        """Typing in a row's list shows the lines that have the typed text anywhere (a name or a number)."""
-        combo.setEditable(True)
-        combo.setInsertPolicy(QtWidgets.QComboBox.InsertPolicy.NoInsert)
-        completer = combo.completer()
-        if completer is not None:
-            completer.setCompletionMode(QtWidgets.QCompleter.CompletionMode.PopupCompletion)
-            completer.setFilterMode(Qt.MatchFlag.MatchContains)
-            completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        edit = combo.lineEdit()
-        if edit is not None:
-            edit.editingFinished.connect(lambda c=combo: self._typed(c))
-
-    def _typed(self, combo):
-        """Typing is over: a full line of the list selects it, anything else goes back to the selected line."""
-        index = combo.findText(combo.currentText(), Qt.MatchFlag.MatchFixedString)
-        if index >= 0:
-            combo.setCurrentIndex(index)
-        else:
-            combo.setEditText(combo.itemText(combo.currentIndex()))
 
     # ---- the rows ----
     def fill(self):
@@ -215,11 +230,14 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         warnings = []
         for row, line in enumerate(rows):
             label = line_label(line, self._names)
-            cells = (label, kind_text(line.kind) if line.files else "",
+            cells = (row_label(line, self._names), kind_text(line.kind) if line.files else "",
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
             for col, text in enumerate(cells):
                 item = QtWidgets.QTableWidgetItem(text)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                if line.off:        # gray: the game does not get these files now (they still move)
+                    item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
+                                                                         QtGui.QPalette.ColorRole.Text)))
                 self.table.setItem(row, col, item)
             if not line.movable:
                 item = QtWidgets.QTableWidgetItem(tr("Files inside a pak cannot be moved"))
@@ -228,7 +246,6 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 continue
             combo = QtWidgets.QComboBox()
             combo.setMaxVisibleItems(25)
-            self._search(combo)
             self._fill_combo(combo, line)
             combo.currentIndexChanged.connect(self._update_buttons)
             self.table.setCellWidget(row, 3, combo)

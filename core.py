@@ -578,15 +578,26 @@ def armor_match(folder):
     return None
 
 
-def armor_spots(mod_path):
-    """{(armor, body)} the loose files at the top of a mod change (what the game gets from it). Paks are not read."""
-    out = set()
+def _armor_files(mod_path):
+    """The files in the armor folders at the top of a mod, as paths from the mod folder ("natives/..."), and the
+    folders with files that are not armor folders."""
+    files, other = [], []
     for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
-        if fn:
-            spot = armor_match(dp)
-            if spot:
-                out.add(spot)
-    return out
+        if not fn:
+            continue
+        if armor_match(dp):
+            rel = os.path.relpath(dp, mod_path)
+            files.extend(rel + "/" + n for n in fn)
+        else:
+            other.append(dp)
+    return files, other
+
+
+def armor_spots(mod_path):
+    """{(armor, body)} the loose files at the top of a mod change (what the game gets from it). Paks are not read.
+    The body is the one whose game prefab uses the file (armor_move.spots_of): a file under ch02 is often the female
+    body's too, so the folder alone does not tell."""
+    return armor_spots_of_files(_armor_files(mod_path)[0])
 
 
 # --- weapons: their model folders art/model/item/itNN/XX/YYYY (NN the weapon type 00-13, XXYYYY the model number;
@@ -620,12 +631,12 @@ def equip_spots(mod_path):
     """armor_spots and the weapons: what the warning and the preview tab look at. The mod's paks too, by the hashes
     of their files known from equip_hashes.json (pak_spots): of an option mod the paks of its enabled options
     (mod_paks), of any other mod the paks at its top (numbered names included: the game reads those itself)."""
-    out = set()
-    for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
-        if fn:
-            spot = equip_match(dp)
-            if spot:
-                out.add(spot)
+    files, other = _armor_files(mod_path)
+    out = armor_spots_of_files(files)
+    for dp in other:
+        spot = weapon_match(dp)
+        if spot:
+            out.add(spot)
     if is_managed(mod_path):
         paks = [p for p, _k, _n in mod_paks(mod_path)]
     else:
@@ -723,20 +734,22 @@ def armor_unmuted(found, muted):
     return {spot: mods for spot, mods in found.items() if armor_muted_key(spot, mods) not in muted}
 
 
-def armor_spots_of_files(files, match=None):
-    """{(armor, body)} of these file paths (an option's files in the archive, before it is installed)."""
-    out = set()
-    for f in files:
-        folder = os.path.dirname("/" + f.replace("\\", "/"))
-        spot = (match or armor_match)(folder)
-        if spot:
-            out.add(spot)
-    return out
+def armor_spots_of_files(files):
+    """{(armor, body)} of these file paths ("natives/..."; an option's files in the archive, before it is installed,
+    or a mod's own). See armor_spots for the body."""
+    from . import armor_move        # it imports this module
+    return armor_move.spots_of(f[f.replace("\\", "/").lower().find("natives/"):] for f in files
+                               if "natives/" in f.replace("\\", "/").lower())
 
 
 def equip_spots_of_files(files):
     """armor_spots_of_files with the weapons."""
-    return armor_spots_of_files(files, equip_match)
+    out = armor_spots_of_files(files)
+    for f in files:
+        spot = weapon_match(os.path.dirname("/" + f.replace("\\", "/")))
+        if spot:
+            out.add(spot)
+    return out
 
 
 MANGIE_TAG = "[mm]"                         # in the names of Mangie's options

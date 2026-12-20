@@ -58,10 +58,12 @@ _refs = {}
 
 def load_refs(path=None):
     """{"slots": {armor: {body: {piece: [model paths]}}}, "female_avp": {armor: armor},
-    "owners": {model path: {(armor, body)}}} from armor_refs.json.gz (read once). Empty if it cannot be read."""
+    "owners": {model path: {(armor, body)}}, "hair": {hair adjust folder: {(armor, body)}}} from armor_refs.json.gz
+    (read once). Empty if it cannot be read. The hair adjust files of a helm sit in one folder (under ch02) that
+    both bodies' lists name: slots[armor][body]["hair"] gives the folders."""
     path = path or REFS
     if path not in _refs:
-        table = {"slots": {}, "female_avp": {}, "owners": {}}
+        table = {"slots": {}, "female_avp": {}, "owners": {}, "hair": {}}
         try:
             with gzip.open(path, "rt", encoding="utf-8") as fh:
                 data = json.load(fh)
@@ -69,11 +71,11 @@ def load_refs(path=None):
             table["female_avp"] = data.get("female_avp") or {}
             for armor, bodies in data["slots"].items():
                 for body, pieces in bodies.items():
-                    for refs in pieces.values():
+                    for piece, refs in pieces.items():
                         for r in refs:
-                            table["owners"].setdefault(r, set()).add((armor, body))
+                            table["hair" if piece == "hair" else "owners"].setdefault(r, set()).add((armor, body))
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            table = {"slots": {}, "female_avp": {}, "owners": {}}
+            table = {"slots": {}, "female_avp": {}, "owners": {}, "hair": {}}
         _refs[path] = table
     return _refs[path]
 
@@ -198,6 +200,7 @@ class Line(object):
         self.warnings = []          # WARN_*
         self.in_pak = False         # a pak of the mod changes this armor too (those files cannot be moved)
         self.movable = True         # False: only in a pak
+        self.off = False            # every file of it is in options that are turned off
 
     @property
     def key(self):
@@ -314,33 +317,63 @@ def can_move(mod_path):
     return False
 
 
-def scan(mod_path, refs=None):
-    """The rows of a mod (see the top of this file)."""
-    refs = refs or load_refs()
-    owners = refs["owners"]
-    sc = _gather(mod_path)
-    armor_files = [f for f in sc.files.values() if f.area in ("model", "prefab")]
+def _assign(armor_files, refs):
+    """Give each armor file (model and prefab FileInfo) the rows it belongs to, by its path and the game's prefabs
+    alone (no file is read)."""
+    owners, hair = refs["owners"], refs.get("hair", {})
+
+    def users(f):
+        """The (armor, body) whose game prefab uses the file; of a hair adjust file, those whose list names its
+        folder."""
+        got = owners.get(f.ref)
+        if not got and f.hair:
+            got = hair.get(f.ref.rsplit("/", 1)[0])
+        return got or ()
 
     # 1. rows that are certain: the prefab folder says the armor and body; a model file one game prefab alone uses
     for f in armor_files:
         if f.area == "prefab":
             f.lines = {(f.armor, f.body)}
-        elif len(owners.get(f.ref, ())) == 1:
-            f.lines = set(owners[f.ref])
+        elif not f.hair and len(users(f)) == 1:
+            f.lines = set(users(f))
     # (an avp alone does not make its row one of them: a mod for the female body often brings the male avp, which
     # the female one points to, and the physics files both bodies share are not meant for the male body then)
     certain = set(k for f in armor_files for k in f.lines if f.piece != "avp")
-    # 2. a model file several game prefabs use (both bodies, a gamma armor and its base): the certain rows among
-    #    them; with none, and for a file no game prefab uses, the folder it sits in
+    # 2. a model file several game prefabs use (both bodies, a gamma armor and its base) and the hair adjust files
+    #    (one folder for both bodies): the certain rows among them; with none, and for a file no game prefab uses,
+    #    the folder it sits in
     for f in armor_files:
         if f.lines:
             continue
-        hits = set(owners.get(f.ref, ())) & certain
+        hits = set(users(f)) & certain
         if hits:
             f.lines = hits
         else:
             f.lines = {(f.armor, f.body)}
-            f.weak = f.ref not in owners
+            f.weak = not users(f)
+
+
+def spots_of(paths, refs=None):
+    """{(armor, body)} the armor files among these paths ("natives/STM/...", as in a mod) change: what the armor
+    line and the overlap warning name. Only the paths are looked at. A body that gets nothing but hair adjust files
+    or an avp is left out when the files have another armor row."""
+    refs = refs or load_refs()
+    files = []
+    for p in paths:
+        f = classify(p.replace("\\", "/").lstrip("/").lower())
+        if f is not None and f.area in ("model", "prefab"):
+            files.append(f)
+    _assign(files, refs)
+    out = set(k for f in files if f.piece != "avp" and not f.hair for k in f.lines)
+    return out or set(k for f in files for k in f.lines)
+
+
+def scan(mod_path, refs=None):
+    """The rows of a mod (see the top of this file)."""
+    refs = refs or load_refs()
+    sc = _gather(mod_path)
+    armor_files = [f for f in sc.files.values() if f.area in ("model", "prefab")]
+    _assign(armor_files, refs)      # steps 1 and 2
     # 3. a file the mod's own prefab or material points to goes with that row (a prefab's material, its textures)
     order = sorted(armor_files, key=lambda f: (f.area != "prefab", f.key))
     for _round in range(6):
@@ -381,9 +414,15 @@ def scan(mod_path, refs=None):
         if spot not in sc.lines:
             line = sc.lines.setdefault(spot, Line(*spot))
             line.movable = False
+    on = None
+    if sc.managed:
+        enabled = set(core.load_state(mod_path)["enabled"])
+        on = set(r for r in sc.roots if sc.names.get(r, r) in enabled or r in enabled)
     for line in sc.lines.values():
         line.files.sort()
         line.in_pak = line.key in paks
+        line.off = bool(on is not None and line.files
+                        and not any(r in on for k in line.files for r in sc.files[k].where))
         _describe(sc, line)
     return sc
 

@@ -593,7 +593,7 @@ class PreviewTab(QtWidgets.QWidget):
         text.setSpacing(0)
         text.addWidget(self.desc)
         self.armor = ui.armor_label()           # the armors this mod's files change (blue)
-        self.move_button = QtWidgets.QPushButton(tr("Move armor…"))     # right under the armor line
+        self.move_button = QtWidgets.QPushButton(tr("Move armor…"))     # to the right of "Change options…"
         self.move_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.move_button.clicked.connect(self._on_move_button)
         self.weapon = ui.armor_label()          # and the weapons
@@ -605,13 +605,16 @@ class PreviewTab(QtWidgets.QWidget):
         self._armor_rows.setSpacing(2)
         self._armor_names = None                # (language, names): read again only when the language changes
         text.addWidget(self.armor)
-        text.addWidget(self.move_button, 0, Qt.AlignmentFlag.AlignLeft)
         text.addWidget(self.weapon)
         text.addWidget(self.armor_warn)
         text.addWidget(self.added)
         text.addWidget(self.gone)
         lay.addLayout(text)
-        lay.addWidget(self.button, 0, Qt.AlignmentFlag.AlignLeft)
+        buttons = QtWidgets.QHBoxLayout()       # a hidden button takes no room: the other one sits at the left
+        buttons.addWidget(self.button)
+        buttons.addWidget(self.move_button)
+        buttons.addStretch(1)
+        lay.addLayout(buttons)
         self.show_mod(None)
 
     def _on_button(self):
@@ -1442,7 +1445,9 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             path = mod.absolutePath()
             name = mod.name()
             paths = active_mod_paths(self._organizer)
-            names = core.armor_display_names(equip_names_language(self._organizer), core.armor_list_names(paths))
+            extra = core.armor_list_names(paths)
+            names = core.armor_display_names(equip_names_language(self._organizer), extra)
+            english = core.armor_display_names("en", extra)     # the search finds the English names too
             others = armor_others(self._organizer, name)
 
             def changed():
@@ -1451,7 +1456,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                 pak_changed()               # the armor overlap warning looks again
 
             dlg = armor_move_ui.ArmorMoveDialog(self._organizer, name, path, self._main_window, names=names,
-                                                others=others, on_changed=changed, plugin=self.name())
+                                                others=others, on_changed=changed, plugin=self.name(),
+                                                english=english)
             run_dialog(dlg)
             done = dlg.changed
             dlg.deleteLater()

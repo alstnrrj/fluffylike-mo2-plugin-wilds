@@ -21,13 +21,22 @@ def work_dir(organizer):
 
 
 def kind_text(kind):
-    return {armor_move.KIND_MODEL: tr("Model"), armor_move.KIND_HAIR: tr("Hair adjust"),
-            armor_move.KIND_AVP: tr("avp")}.get(kind, "")
+    return {armor_move.KIND_MODEL: tr("Model"), armor_move.KIND_MATERIAL: tr("Material"),
+            armor_move.KIND_PHYSICS: tr("Physics"), armor_move.KIND_PREFAB: tr("Prefab"),
+            armor_move.KIND_HAIR: tr("Hair adjust"), armor_move.KIND_AVP: tr("avp"),
+            armor_move.KIND_DATA: tr("Data")}.get(kind, "")
 
 
 def kinds_text(line):
-    """The Kind column: what the row's files are, "Model + Hair adjust + avp"."""
-    return " + ".join(kind_text(k) for k in line.parts)
+    """The Kind column: how many kinds of files the row has ("Kinds: 5"); nothing for a row with no files."""
+    return tr("Kinds: %d") % len(line.parts) if line.parts else ""
+
+
+def kinds_tip(line):
+    """What shows over a row: a line for each kind, "Model 5: ch03_008_0011.mesh, …" (how many files and the
+    name of one; the dots when there are more)."""
+    return "\n".join(tr("%s %d: %s") % (kind_text(kind), n, name + (", \u2026" if n > 1 else ""))
+                     for kind, n, name in line.parts)
 
 
 def warning_text(warning):
@@ -246,9 +255,12 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             label = line_label(line, self._names)
             cells = (row_label(line, self._names, before.get(line.key, ())), kinds_text(line),
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
+            tip = kinds_tip(line)
             for col, text in enumerate(cells):
                 item = QtWidgets.QTableWidgetItem(text)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                if tip:
+                    item.setToolTip(tip)
                 if line.off:        # gray: the game does not get these files now (they still move)
                     item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
                                                                          QtGui.QPalette.ColorRole.Text)))

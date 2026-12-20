@@ -35,6 +35,10 @@ PIECES = {"arm": "1", "body": "2", "helm": "3", "leg": "4", "waist": "5", "sling
 PIECE_NAMES = {"1": "Arm", "2": "Body", "3": "Helm", "4": "Leg", "5": "Waist", "6": "Slinger"}   # the game's folders
 PHYSICS = ("chain2", "clsp", "jcns", "gpuc")
 KIND_MODEL, KIND_HAIR, KIND_AVP = "model", "hair", "avp"
+# what a file is, for the Kind column (a row's kind is one of the three above; its files are of these seven)
+KIND_MATERIAL, KIND_PHYSICS, KIND_PREFAB, KIND_DATA = "material", "physics", "prefab", "data"
+FILE_KINDS = (KIND_MODEL, KIND_MATERIAL, KIND_PHYSICS, KIND_PREFAB, KIND_HAIR, KIND_AVP, KIND_DATA)
+_BACKUP = re.compile(r"(\.bak\d*)+$")       # a copy a patch tool left ("x.mdf2.45.bak0"): the kind of its original
 WARN_OTHER, WARN_NO_PREFAB, WARN_OUTFITS, WARN_OLD_CHAIN = "other", "no_prefab", "outfits", "old_chain"
 
 _PREFAB = re.compile(r"^natives/stm/gamedesign/equip/_prefab/armor/(female|male)/(\d{3})/(\d{3})/(.+)$")
@@ -196,7 +200,7 @@ class Line(object):
         self.body = body
         self.files = []             # keys, sorted
         self.kind = KIND_MODEL
-        self.parts = []             # what its files are, for the Kind column: KIND_MODEL, KIND_HAIR, KIND_AVP
+        self.parts = []             # what its files are, for the Kind column: [(FILE_KINDS kind, files, a name)]
         self.pieces = []            # "1".."6" the files are for
         self.warnings = []          # WARN_*
         self.in_pak = False         # a pak of the mod changes this armor too (those files cannot be moved)
@@ -450,8 +454,46 @@ def _pak_spots(sc):
     return out
 
 
+def file_kind(f):
+    """What a file of a row is: one of FILE_KINDS. Materials: mdf2 and textures; physics: chain2, clsp, jcns, gpuc
+    and uclp; anything else among the model files counts as the model."""
+    if f.area == "data":
+        return KIND_DATA
+    if f.piece == "avp":
+        return KIND_AVP
+    if f.area == "prefab":
+        return KIND_PREFAB
+    if f.hair:
+        return KIND_HAIR
+    name = _VERSION.sub("", _BACKUP.sub("", f.key.rsplit("/", 1)[-1]))
+    ext = name.rsplit(".", 1)[-1]
+    if ext in PHYSICS or name.endswith("_uclp.user"):
+        return KIND_PHYSICS
+    if ext in ("mdf2", "tex"):
+        return KIND_MATERIAL
+    return KIND_MODEL
+
+
+def _parts(sc, line):
+    """[(kind, files, name)] of a row, in the order of FILE_KINDS: how many files of that kind move with the row
+    (the same path in several options counts once for each) and the name of one of them, without its version."""
+    found = {}
+    for k in line.files:
+        f = sc.files[k]
+        found.setdefault(file_kind(f), []).append(f)
+    out = []
+    for kind in FILE_KINDS:
+        if kind in found:
+            # the one named: not a backup copy, an mdf2 before a texture, then by the path
+            first = min(found[kind], key=lambda f: (bool(_BACKUP.search(f.key)), f.key.endswith(".tex"), f.key))
+            name = sorted(first.where.values())[0].replace("\\", "/").rsplit("/", 1)[-1]
+            out.append((kind, sum(len(f.where) for f in found[kind]), _VERSION.sub("", name)))
+    return out
+
+
 def _describe(sc, line):
     """Fill in the kind, pieces and warnings of a row."""
+    line.parts = _parts(sc, line)
     files = [sc.files[k] for k in line.files if sc.files[k].area != "data"]
     if not files:
         line.kind = KIND_MODEL
@@ -462,9 +504,6 @@ def _describe(sc, line):
         line.kind = KIND_HAIR
     else:
         line.kind = KIND_MODEL
-    line.parts = [kind for kind, has in ((KIND_MODEL, any(f.piece != "avp" and not f.hair for f in files)),
-                                         (KIND_HAIR, any(f.hair for f in files)),
-                                         (KIND_AVP, any(f.piece == "avp" for f in files))) if has]
     line.pieces = sorted(set(f.piece for f in files if f.piece and f.piece != "avp"))
     warnings = []
     if any(f.armor != line.armor for f in files):

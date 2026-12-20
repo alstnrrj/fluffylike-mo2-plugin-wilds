@@ -1451,7 +1451,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                 pak_changed()               # the armor overlap warning looks again
 
             dlg = armor_move_ui.ArmorMoveDialog(self._organizer, name, path, self._main_window, names=names,
-                                                others=others, on_changed=changed)
+                                                others=others, on_changed=changed, plugin=self.name())
             run_dialog(dlg)
             done = dlg.changed
             dlg.deleteLater()

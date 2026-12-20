@@ -195,5 +195,6 @@
   "Back to the original place": "回到原位",
   "Files moved: %d.": "已移动文件: %d 个。",
   "Files left out because of a name clash: %d. Undoing brings them back.": "因重名而移出的文件: %d 个。撤销后会恢复。",
-  "The game is using the files. Close the game and try again.": "游戏正在使用这些文件。请关闭游戏后重试。"
+  "The game is using the files. Close the game and try again.": "游戏正在使用这些文件。请关闭游戏后重试。",
+  "Show only armor with compatible physics": "仅显示物理效果兼容的防具"
 }

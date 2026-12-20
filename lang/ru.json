@@ -195,5 +195,6 @@
   "Back to the original place": "Вернуть на исходное место",
   "Files moved: %d.": "Перемещено файлов: %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "Файлов убрано из-за совпадения имён: %d. При отмене они вернутся.",
-  "The game is using the files. Close the game and try again.": "Игра использует эти файлы. Закройте игру и попробуйте снова."
+  "The game is using the files. Close the game and try again.": "Игра использует эти файлы. Закройте игру и попробуйте снова.",
+  "Show only armor with compatible physics": "Показывать только броню с совместимой физикой"
 }

@@ -195,5 +195,6 @@
   "Back to the original place": "元の場所へ",
   "Files moved: %d.": "移動したファイル: %d 個。",
   "Files left out because of a name clash: %d. Undoing brings them back.": "名前が重なって外したファイル: %d 個。元に戻すと復元されます。",
-  "The game is using the files. Close the game and try again.": "ゲームがファイルを使用しています。ゲームを終了してからもう一度お試しください。"
+  "The game is using the files. Close the game and try again.": "ゲームがファイルを使用しています。ゲームを終了してからもう一度お試しください。",
+  "Show only armor with compatible physics": "物理演算が合う防具のみ表示"
 }

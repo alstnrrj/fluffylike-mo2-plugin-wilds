@@ -34,18 +34,29 @@ def warning_text(warning):
     }.get(warning, "")
 
 
-def target_text(armor, names, info):
-    """A line of the "Move to" list: "013_001  Conga (F) · same physics · in use: Turbo"."""
-    parts = ["%s  %s" % (armor, names.get(armor, "")) if names.get(armor) else armor]
-    if info["physics"] is True:
+COMPATIBLE_KEY = "armor_move_compatible_only"      # the check box's last state, in MO2's hidden per-plugin storage
+
+
+def target_text(armor, names, info, body=None):
+    """A line of the "Move to" list: "013_001  Conga (F-F) · same physics · in use: Turbo". body: the body of the
+    row, for the name ("Conga (F)" worn on the female body is "Conga (F-F)", as in the Armor column)."""
+    name = names.get(armor)
+    parts = ["%s  %s" % (armor, core.with_body(name, body)) if name else armor]
+    if info["physics"] == armor_move.PHYSICS_SAME:
         parts.append(tr("same physics"))
-    elif info["physics"] is False:
+    elif info["physics"] == armor_move.PHYSICS_OFF:
         parts.append(tr("different physics"))
     if info["no_slinger"]:
         parts.append(tr("no slinger"))
     if info["used"]:
         parts.append(tr("in use: %s") % ", ".join(info["used"]))
     return " \u00b7 ".join(parts)
+
+
+def listed(targets, only):
+    """The lines of a "Move to" list ([(armor, text, physics)]): with only, without the armors where a physics
+    file of the mod is not read."""
+    return [t for t in targets if not (only and t[2] == armor_move.PHYSICS_OFF)]
 
 
 def line_label(line, names):
@@ -64,9 +75,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
     """names: {armor: shown name} (core.armor_display_names). others: {(armor, body): [other enabled mods that change
     it]}. on_changed(): called after the mod's files changed (MO2 and the warnings are told there)."""
 
-    def __init__(self, organizer, name, path, parent=None, names=None, others=None, on_changed=None):
+    def __init__(self, organizer, name, path, parent=None, names=None, others=None, on_changed=None, plugin=None):
         super().__init__(parent)
         self._organizer = organizer
+        self._plugin = plugin           # the plugin's name in MO2, to remember the check box under; None: not kept
         self._name = name
         self._path = path
         self._names = names or {}
@@ -95,6 +107,9 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self.warn.setTextFormat(Qt.TextFormat.PlainText)
         self.warn.setStyleSheet("QLabel { color: %s; }" % ui.NOTE_WARN)
 
+        self.compatible = QtWidgets.QCheckBox(tr("Show only armor with compatible physics"))
+        self.compatible.setChecked(self._compatible_saved())
+        self.compatible.toggled.connect(self._on_compatible)
         self.apply_button = QtWidgets.QPushButton(tr("Apply"))
         self.apply_button.clicked.connect(self._apply)
         self.back_button = QtWidgets.QPushButton(tr("Back to the original place"))
@@ -111,14 +126,85 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         lay.addWidget(self.note)
         lay.addWidget(self.table, 1)
         lay.addWidget(self.warn)
+        lay.addWidget(self.compatible)
         lay.addLayout(buttons)
-        self.resize(820, 380)
+        self.resize(1000, 480)
         self.fill()
+
+    # ---- the check box ----
+    def _compatible_saved(self):
+        try:
+            if self._plugin:
+                return self._organizer.persistent(self._plugin, COMPATIBLE_KEY, True) not in (False, "false", 0)
+        except Exception:
+            log_exc("armor move: read the check box")
+        return True
+
+    def _on_compatible(self, on):
+        try:
+            if self._plugin:
+                self._organizer.setPersistent(self._plugin, COMPATIBLE_KEY, bool(on), True)
+        except Exception:
+            log_exc("armor move: keep the check box")
+        picked = self.choices()
+        for row, line in enumerate(self._scan.rows()):
+            if line.key in self._combos:
+                self._fill_combo(self._combos[line.key], line, picked.get(line.key))
+        self._update_buttons()
+
+    # ---- a "Move to" list ----
+    def _targets(self, line):
+        """[(armor, text, physics)] for a row: every armor of its body the game has a name for (a number without
+        one is not an armor a hunter can wear). With no names at all (the table is missing) nothing is left out."""
+        key = line.key
+        if key not in self._target_cache:
+            out = []
+            for armor in armor_move.targets(line.body):
+                if armor == line.armor or (self._names and not self._names.get(armor)):
+                    continue
+                info = armor_move.target_info(self._scan, line, armor, self._others)
+                out.append((armor, target_text(armor, self._names, info, line.body), info["physics"]))
+            self._target_cache[key] = out
+        return self._target_cache[key]
+
+    def _fill_combo(self, combo, line, picked=None):
+        """Fill a row's list, with only the armors the mod's physics files are read at while the box is ticked.
+        picked: the armor to keep selected, if it is still listed."""
+        combo.blockSignals(True)
+        combo.clear()
+        combo.addItem(tr("As it is"), None)
+        for armor, text, _physics in listed(self._targets(line), self.compatible.isChecked()):
+            combo.addItem(text, armor)
+        index = combo.findData(picked) if picked else 0
+        combo.setCurrentIndex(index if index > 0 else 0)
+        combo.blockSignals(False)
+
+    def _search(self, combo):
+        """Typing in a row's list shows the lines that have the typed text anywhere (a name or a number)."""
+        combo.setEditable(True)
+        combo.setInsertPolicy(QtWidgets.QComboBox.InsertPolicy.NoInsert)
+        completer = combo.completer()
+        if completer is not None:
+            completer.setCompletionMode(QtWidgets.QCompleter.CompletionMode.PopupCompletion)
+            completer.setFilterMode(Qt.MatchFlag.MatchContains)
+            completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        edit = combo.lineEdit()
+        if edit is not None:
+            edit.editingFinished.connect(lambda c=combo: self._typed(c))
+
+    def _typed(self, combo):
+        """Typing is over: a full line of the list selects it, anything else goes back to the selected line."""
+        index = combo.findText(combo.currentText(), Qt.MatchFlag.MatchFixedString)
+        if index >= 0:
+            combo.setCurrentIndex(index)
+        else:
+            combo.setEditText(combo.itemText(combo.currentIndex()))
 
     # ---- the rows ----
     def fill(self):
         """Read the mod again and show its rows."""
         self._combos = {}
+        self._target_cache = {}
         self._scan = armor_move.scan(self._path)
         sc = self._scan
         rows = sc.rows()
@@ -142,11 +228,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 continue
             combo = QtWidgets.QComboBox()
             combo.setMaxVisibleItems(25)
-            combo.addItem(tr("As it is"), None)
-            for armor in armor_move.targets(line.body):
-                if armor != line.armor:
-                    combo.addItem(target_text(armor, self._names,
-                                              armor_move.target_info(sc, line, armor, self._others)), armor)
+            self._search(combo)
+            self._fill_combo(combo, line)
             combo.currentIndexChanged.connect(self._update_buttons)
             self.table.setCellWidget(row, 3, combo)
             self._combos[line.key] = combo

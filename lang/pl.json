@@ -195,5 +195,6 @@
   "Back to the original place": "Wróć na pierwotne miejsce",
   "Files moved: %d.": "Przeniesione pliki: %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "Pliki pominięte z powodu tej samej nazwy: %d. Cofnięcie je przywróci.",
-  "The game is using the files. Close the game and try again.": "Gra używa tych plików. Zamknij grę i spróbuj ponownie."
+  "The game is using the files. Close the game and try again.": "Gra używa tych plików. Zamknij grę i spróbuj ponownie.",
+  "Show only armor with compatible physics": "Pokaż tylko pancerze ze zgodną fizyką"
 }

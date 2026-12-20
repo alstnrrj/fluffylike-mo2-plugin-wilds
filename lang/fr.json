@@ -195,5 +195,6 @@
   "Back to the original place": "Retour à l'emplacement d'origine",
   "Files moved: %d.": "Fichiers déplacés : %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "Fichiers écartés à cause d'un nom en double : %d. L'annulation les rétablit.",
-  "The game is using the files. Close the game and try again.": "Le jeu utilise les fichiers. Fermez le jeu et réessayez."
+  "The game is using the files. Close the game and try again.": "Le jeu utilise les fichiers. Fermez le jeu et réessayez.",
+  "Show only armor with compatible physics": "Afficher uniquement les armures à la physique compatible"
 }

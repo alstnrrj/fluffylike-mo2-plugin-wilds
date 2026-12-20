@@ -195,5 +195,6 @@
   "Back to the original place": "Back to the original place",
   "Files moved: %d.": "Files moved: %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "Files left out because of a name clash: %d. Undoing brings them back.",
-  "The game is using the files. Close the game and try again.": "The game is using the files. Close the game and try again."
+  "The game is using the files. Close the game and try again.": "The game is using the files. Close the game and try again.",
+  "Show only armor with compatible physics": "Show only armor with compatible physics"
 }

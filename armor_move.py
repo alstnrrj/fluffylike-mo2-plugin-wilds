@@ -445,11 +445,18 @@ def moved_ref(f, new):
     return renumber(f.ref, f.nums, tuple(new.split("_")))
 
 
+PHYSICS_SAME = "same"       # the new armor uses the same kinds of physics files at the same places
+PHYSICS_READ = "read"       # the mod's physics files are read there, and the new armor adds others or lacks some
+PHYSICS_OFF = "off"         # a physics file of the mod is not read at the new armor
+
+
 def physics_same(sc, line, new, refs=None):
-    """Whether the physics of a row work the same on armor new: True, False, or None when the row has no model
-    piece. For a piece the mod has its own prefab for: yes, the prefab moves along. For the others the game's
-    prefab of the new armor is used: yes only when the physics files it points to are exactly those the old armor's
-    prefab pointed to, with the mod's own files at their new places."""
+    """How the physics of a row work on armor new: PHYSICS_SAME, PHYSICS_READ, PHYSICS_OFF, or None when the row
+    has no model piece. For a piece the mod has its own prefab for: the same, the prefab moves along. For the others
+    the game's prefab of the new armor is used. The physics files the old armor's prefab pointed to are taken to
+    the new number (the mod's own and the game's alike: a game file such as the .clsp is each armor's own, so its
+    number always differs): off when one of the mod's files is not among those the new prefab points to, the same
+    when the two sets are equal."""
     refs = refs or load_refs()
     files = [sc.files[k] for k in line.files]
     own = set(f.piece for f in files if f.area == "prefab" and f.piece != "avp")
@@ -464,17 +471,22 @@ def physics_same(sc, line, new, refs=None):
             return None
         return set(r for r in got if r.rsplit(".", 1)[-1] in PHYSICS or r.endswith("_uclp.user"))
 
+    old, target = tuple(line.armor.split("_")), tuple(new.split("_"))
+    found = PHYSICS_SAME
     for piece in pieces - own - {"6"}:
         before, after = physics(line.armor, piece), physics(new, piece)
         if before is None or after is None:
-            return False
-        if set(moved_ref(mine[r], new) if r in mine else r for r in before) != after:
-            return False
-    return True
+            return PHYSICS_OFF
+        brought = set(moved_ref(mine[r], new) for r in before if r in mine)
+        if not brought <= after:
+            return PHYSICS_OFF
+        if brought | set(renumber(r, old, target) for r in before if r not in mine) != after:
+            found = PHYSICS_READ
+    return found
 
 
 def target_info(sc, line, new, others=None, refs=None):
-    """{"physics": True/False/None, "no_slinger": the old armor has a slinger and the new one has none,
+    """{"physics": PHYSICS_SAME/PHYSICS_READ/PHYSICS_OFF/None, "no_slinger": the old armor has a slinger and the new one has none,
     "used": [other enabled mods that change the new armor on this body]}."""
     refs = refs or load_refs()
     slots = refs["slots"]

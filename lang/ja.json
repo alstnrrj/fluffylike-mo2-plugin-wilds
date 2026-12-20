@@ -181,6 +181,7 @@
   "Search armor": "防具を検索",
   "Search by name, English name or number.": "名前、英語名、番号で検索します。",
   "(disabled option)": "(無効のオプション)",
+  "(original: %s)": "(元: %s)",
   "Model": "モデル",
   "Hair adjust only": "髪の調整のみ",
   "avp only": "avpのみ",

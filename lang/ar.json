@@ -181,6 +181,7 @@
   "Search armor": "البحث عن درع",
   "Search by name, English name or number.": "ابحث بالاسم أو الاسم الإنجليزي أو الرقم.",
   "(disabled option)": "(خيار معطّل)",
+  "(original: %s)": "(الأصلي: %s)",
   "Model": "نموذج",
   "Hair adjust only": "ضبط الشعر فقط",
   "avp only": "avp فقط",

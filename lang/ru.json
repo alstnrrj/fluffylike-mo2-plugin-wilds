@@ -181,6 +181,7 @@
   "Search armor": "Поиск брони",
   "Search by name, English name or number.": "Поиск по названию, английскому названию или номеру.",
   "(disabled option)": "(отключённая опция)",
+  "(original: %s)": "(исходная: %s)",
   "Model": "Модель",
   "Hair adjust only": "Только настройка волос",
   "avp only": "Только avp",

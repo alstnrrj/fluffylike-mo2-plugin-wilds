@@ -834,6 +834,23 @@ def history(mod_path):
     return records
 
 
+def origins(records):
+    """{(armor, body): [the armors its files were at before the first move]} for the rows the moves of history()
+    made, following a row through several moves. A row moved back to where it began is not in it."""
+    out = {}
+    for rec in records:
+        step = {}
+        for armor, body, new in rec.get("lines", ()):
+            for first in out.pop((armor, body), [armor]):
+                if first not in step.setdefault((new, body), []):
+                    step[(new, body)].append(first)
+        for key, firsts in step.items():
+            for first in firsts:
+                if first not in out.setdefault(key, []):
+                    out[key].append(first)
+    return dict((k, [a for a in v if a != k[0]]) for k, v in out.items() if [a for a in v if a != k[0]])
+
+
 def _locked(folder, rels):
     """Whether one of these files is held open by another program."""
     for rel in rels:

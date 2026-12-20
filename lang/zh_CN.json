@@ -181,6 +181,7 @@
   "Search armor": "搜索防具",
   "Search by name, English name or number.": "按名称、英文名称或编号搜索。",
   "(disabled option)": "(已停用的选项)",
+  "(original: %s)": "(原: %s)",
   "Model": "模型",
   "Hair adjust only": "仅头发调整",
   "avp only": "仅 avp",

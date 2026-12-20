@@ -75,9 +75,13 @@ def line_label(line, names):
     return "%s  %s" % (core.with_body(names.get(line.armor, line.armor), line.body), line.armor)
 
 
-def row_label(line, names):
-    """line_label as the Armor column shows it: a row whose files are all in options that are off says so."""
+def row_label(line, names, before=()):
+    """line_label as the Armor column shows it: a row that was moved names the armors it came from (before, armor
+    numbers), a row whose files are all in options that are off says so."""
     label = line_label(line, names)
+    if before:
+        label += "  " + tr("(original: %s)") % ", ".join(
+            core.with_body(names.get(a, a), line.body) if names.get(a) else a for a in before)
     return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
 
 
@@ -227,10 +231,15 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                           if sc.mangie else "")
         self.note.setVisible(bool(sc.mangie))
         self.table.setRowCount(len(rows))
+        try:
+            before = armor_move.origins(armor_move.history(self._path))
+        except Exception:
+            log_exc("armor move: origins")
+            before = {}
         warnings = []
         for row, line in enumerate(rows):
             label = line_label(line, self._names)
-            cells = (row_label(line, self._names), kind_text(line.kind) if line.files else "",
+            cells = (row_label(line, self._names, before.get(line.key, ())), kind_text(line.kind) if line.files else "",
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
             for col, text in enumerate(cells):
                 item = QtWidgets.QTableWidgetItem(text)

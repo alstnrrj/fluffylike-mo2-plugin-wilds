@@ -181,6 +181,7 @@
   "Search armor": "ค้นหาชุดเกราะ",
   "Search by name, English name or number.": "ค้นหาด้วยชื่อ ชื่อภาษาอังกฤษ หรือหมายเลข",
   "(disabled option)": "(ตัวเลือกที่ปิดอยู่)",
+  "(original: %s)": "(เดิม: %s)",
   "Model": "โมเดล",
   "Hair adjust only": "ปรับผมเท่านั้น",
   "avp only": "avp เท่านั้น",

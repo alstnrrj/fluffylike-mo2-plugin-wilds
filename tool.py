@@ -714,7 +714,13 @@ class PreviewTab(QtWidgets.QWidget):
                     lang, core.armor_list_names(active_mod_paths(organizer))))
             names = self._armor_names[1]
             if not core.is_essentials(path):
-                ui.show_armors(self.armor, {s for s in spots if not core.is_weapon(s)}, names, {})
+                armors = {s for s in spots if not core.is_weapon(s)}
+                try:                    # moved by "Move armor" or the Mangie mod tools: what it was before, in grey
+                    before = core.armor_originals(path, armors)
+                except Exception:
+                    log_exc("preview armors: originals")
+                    before = {}
+                ui.show_armors(self.armor, armors, names, {}, before=before)
             ui.show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, names, {}, weapons=True)
             over = preview_overlaps(mod.name(), spots)
             if over:

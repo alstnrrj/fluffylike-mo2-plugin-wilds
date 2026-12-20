@@ -181,7 +181,7 @@
   "Search armor": "방어구 검색",
   "Search by name, English name or number.": "이름, 영어 이름, 번호로 검색합니다.",
   "(disabled option)": "(꺼진 옵션)",
-  "(original: %s)": "(기존: %s)",
+  "[original: %s]": "[기존: %s]",
   "Model": "모델",
   "Hair adjust": "머리카락 조정",
   "avp": "avp",

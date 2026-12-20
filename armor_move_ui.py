@@ -94,8 +94,7 @@ def row_label(line, names, before=()):
     numbers), a row whose files are all in options that are off says so."""
     label = line_label(line, names)
     if before:
-        label += "  " + tr("(original: %s)") % ", ".join(
-            core.with_body(names.get(a, a), line.body) if names.get(a) else a for a in before)
+        label += "  " + ui.original_text(core.original_names(before, names, line.body))
     return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
 
 
@@ -246,7 +245,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self.note.setVisible(bool(sc.mangie))
         self.table.setRowCount(len(rows))
         try:
-            before = armor_move.origins(armor_move.history(self._path))
+            before = core.armor_originals(self._path, [line.key for line in rows])
         except Exception:
             log_exc("armor move: origins")
             before = {}

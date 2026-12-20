@@ -766,10 +766,37 @@ def is_essentials(mod_path):
 ARMOR_LINE_MOST = 5     # armors named in the armor line; the rest are counted
 
 
-def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_text="%d colors"):
+MANGIE_ORIGINAL = "mangie_armor_original"   # in a mod's state file: the armor before the Mangie mod tools changed it
+
+
+def armor_originals(mod_path, spots):
+    """{(armor, body): [the armors the mod's files were for before]} for those of spots that were changed: by
+    "Move armor" (its records, armor_move.origins) or else by the Mangie mod tools (one armor kept for the mod: every
+    armor of the mod that is not that one). The one place the windows read it from."""
+    from . import armor_move        # it imports this module
+    moved = armor_move.origins(armor_move.history(mod_path))
+    first = load_state(mod_path).get(MANGIE_ORIGINAL)
+    out = {}
+    for spot in spots:
+        if spot[1] == WEAPON:
+            continue
+        if spot in moved:
+            out[spot] = list(moved[spot])
+        elif isinstance(first, str) and first and spot[0] != first:
+            out[spot] = [first]
+    return out
+
+
+def original_names(armors, names, body):
+    """The names to show for the armors of armor_originals: "Chata (F-F)", the number when the table has no name."""
+    return [with_body(names[a], body) if names.get(a) else a for a in armors]
+
+
+def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_text="%d colors", before=None):
     """([(label "Conga (F-F)", [other mods that change it]) sorted by label, the first `most`], how many more).
     names from armor_display_names, others {(armor, body): [mods]}. group: the colour folders of a Gogma Artian
-    weapon (weapon_colors) and its model as one: "Headsman's Hamus (Long Sword) · 9 colors" (color_text)."""
+    weapon (weapon_colors) and its model as one: "Headsman's Hamus (Long Sword) · 9 colors" (color_text).
+    before (armor_originals): an armor in it gets a third item, the names of the armors it was before."""
     colors = weapon_colors() if group else {}
     merged = {}         # the spot shown for a group (the weapon's model): [colour count, {other mods}]
     single = []
@@ -778,7 +805,10 @@ def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_tex
         if base is None and spot[1] == WEAPON and any(colors.get(s[0]) == spot[0] for s in spots):
             base = spot[0]          # the model of a weapon whose colours are here too
         if base is None:
-            single.append((spot_label(spot, names), sorted(others.get(spot, []), key=str.lower)))
+            item = (spot_label(spot, names), sorted(others.get(spot, []), key=str.lower))
+            if before and before.get(spot):
+                item += (original_names(before[spot], names, spot[1]),)
+            single.append(item)
             continue
         entry = merged.setdefault(base, [0, set()])
         if spot[0] != base:

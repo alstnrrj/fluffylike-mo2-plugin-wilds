@@ -181,7 +181,7 @@
   "Search armor": "Buscar armadura",
   "Search by name, English name or number.": "Busque por nome, nome em inglês ou número.",
   "(disabled option)": "(opção desativada)",
-  "(original: %s)": "(original: %s)",
+  "[original: %s]": "[original: %s]",
   "Model": "Modelo",
   "Hair adjust": "Ajuste de cabelo",
   "avp": "avp",

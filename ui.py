@@ -373,12 +373,20 @@ ARMOR_COLOR = "#5aa9e6"     # light blue: the armor names (information, not a wa
 ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how many more
 
 
+def original_text(names):
+    """"[original: Chata (F-F)]": the armors a mod's files were for before they were moved (core.original_names)."""
+    return tr("[original: %s]") % ", ".join(names)
+
+
 def armor_html(items, rest, weapons=False):
     """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line);
-    the weapon line ("Weapon files: ...") with weapons."""
+    the weapon line ("Weapon files: ...") with weapons. An armor that was moved: "Hope (F-M) [original: Alloy
+    (F-M)]", the bracket grey."""
     parts = []
-    for label, others in items:
+    for label, others, *was in items:
         part = '<span style="color:%s">%s</span>' % (ARMOR_COLOR, html_escape(label))
+        if was:
+            part += '<span style="color:%s"> %s</span>' % (ARMOR_GREY, html_escape(original_text(was[0])))
         if others:
             part += '<span style="color:%s"> \u00b7 %s</span>' % (
                 ARMOR_GREY, html_escape(tr("also changed by %s") % ", ".join(others)))
@@ -391,19 +399,20 @@ def armor_html(items, rest, weapons=False):
 
 def armor_tip(items):
     """Every armor of the line on its own line (the hover text)."""
-    return "\n".join(label + (" \u00b7 " + tr("also changed by %s") % ", ".join(others) if others else "")
-                     for label, others in items)
+    return "\n".join(label + (" " + original_text(was[0]) if was else "")
+                     + (" \u00b7 " + tr("also changed by %s") % ", ".join(others) if others else "")
+                     for label, others, *was in items)
 
 
-def show_armors(label, spots, names, others, weapons=False):
+def show_armors(label, spots, names, others, weapons=False, before=None):
     """Fill an armor line label (rich text) for these (armor, body); hidden when there are none. weapons: the weapon
-    line (spots of weapons)."""
+    line (spots of weapons). before (core.armor_originals): the armors that were moved name what they were."""
     if not spots:
         label.setVisible(False)
         return
-    items, rest = core.armor_line(spots, names, others, color_text=tr("%d colors"))
+    items, rest = core.armor_line(spots, names, others, color_text=tr("%d colors"), before=before)
     label.setText(armor_html(items, rest, weapons))
-    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False)[0]))
+    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False, before=before)[0]))
     label.setVisible(True)
 
 

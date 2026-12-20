@@ -21,8 +21,13 @@ def work_dir(organizer):
 
 
 def kind_text(kind):
-    return {armor_move.KIND_MODEL: tr("Model"), armor_move.KIND_HAIR: tr("Hair adjust only"),
-            armor_move.KIND_AVP: tr("avp only")}.get(kind, "")
+    return {armor_move.KIND_MODEL: tr("Model"), armor_move.KIND_HAIR: tr("Hair adjust"),
+            armor_move.KIND_AVP: tr("avp")}.get(kind, "")
+
+
+def kinds_text(line):
+    """The Kind column: what the row's files are, "Model + Hair adjust + avp"."""
+    return " + ".join(kind_text(k) for k in line.parts)
 
 
 def warning_text(warning):
@@ -239,7 +244,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         warnings = []
         for row, line in enumerate(rows):
             label = line_label(line, self._names)
-            cells = (row_label(line, self._names, before.get(line.key, ())), kind_text(line.kind) if line.files else "",
+            cells = (row_label(line, self._names, before.get(line.key, ())), kinds_text(line),
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
             for col, text in enumerate(cells):
                 item = QtWidgets.QTableWidgetItem(text)

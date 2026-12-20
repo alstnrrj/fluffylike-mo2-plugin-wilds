@@ -196,6 +196,7 @@ class Line(object):
         self.body = body
         self.files = []             # keys, sorted
         self.kind = KIND_MODEL
+        self.parts = []             # what its files are, for the Kind column: KIND_MODEL, KIND_HAIR, KIND_AVP
         self.pieces = []            # "1".."6" the files are for
         self.warnings = []          # WARN_*
         self.in_pak = False         # a pak of the mod changes this armor too (those files cannot be moved)
@@ -321,10 +322,16 @@ def _assign(armor_files, refs):
     """Give each armor file (model and prefab FileInfo) the rows it belongs to, by its path and the game's prefabs
     alone (no file is read)."""
     owners, hair = refs["owners"], refs.get("hair", {})
+    female_avp = refs.get("female_avp", {})
+
+    def male_avp(f):
+        return f.area == "prefab" and f.piece == "avp" and f.body == "M"
 
     def users(f):
         """The (armor, body) whose game prefab uses the file; of a hair adjust file, those whose list names its
-        folder."""
+        folder; of a male avp, the male body and the female bodies whose avp points to it."""
+        if male_avp(f):
+            return set([(f.armor, "M")] + [(a, "F") for a, m in female_avp.items() if m == f.armor])
         got = owners.get(f.ref)
         if not got and f.hair:
             got = hair.get(f.ref.rsplit("/", 1)[0])
@@ -332,6 +339,8 @@ def _assign(armor_files, refs):
 
     # 1. rows that are certain: the prefab folder says the armor and body; a model file one game prefab alone uses
     for f in armor_files:
+        if male_avp(f):
+            continue                # step 2: the female body's avp points to it, so it may be that row's
         if f.area == "prefab":
             f.lines = {(f.armor, f.body)}
         elif not f.hair and len(users(f)) == 1:
@@ -339,9 +348,9 @@ def _assign(armor_files, refs):
     # (an avp alone does not make its row one of them: a mod for the female body often brings the male avp, which
     # the female one points to, and the physics files both bodies share are not meant for the male body then)
     certain = set(k for f in armor_files for k in f.lines if f.piece != "avp")
-    # 2. a model file several game prefabs use (both bodies, a gamma armor and its base) and the hair adjust files
-    #    (one folder for both bodies): the certain rows among them; with none, and for a file no game prefab uses,
-    #    the folder it sits in
+    # 2. a model file several game prefabs use (both bodies, a gamma armor and its base), the hair adjust files
+    #    (one folder for both bodies) and the male avp (the female avp points to it): the certain rows among them;
+    #    with none, and for a file no game prefab uses, the folder it sits in
     for f in armor_files:
         if f.lines:
             continue
@@ -350,7 +359,7 @@ def _assign(armor_files, refs):
             f.lines = hits
         else:
             f.lines = {(f.armor, f.body)}
-            f.weak = not users(f)
+            f.weak = not users(f) and f.area != "prefab"
 
 
 def spots_of(paths, refs=None):
@@ -453,6 +462,9 @@ def _describe(sc, line):
         line.kind = KIND_HAIR
     else:
         line.kind = KIND_MODEL
+    line.parts = [kind for kind, has in ((KIND_MODEL, any(f.piece != "avp" and not f.hair for f in files)),
+                                         (KIND_HAIR, any(f.hair for f in files)),
+                                         (KIND_AVP, any(f.piece == "avp" for f in files))) if has]
     line.pieces = sorted(set(f.piece for f in files if f.piece and f.piece != "avp"))
     warnings = []
     if any(f.armor != line.armor for f in files):

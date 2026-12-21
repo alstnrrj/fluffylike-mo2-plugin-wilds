@@ -657,11 +657,17 @@ def is_armor(spot):
     return spot[1] not in (WEAPON, HAIR)
 
 
-def _without_hair_adjust(files, spots):
-    """The files to read armors from: with a hair model among the spots, not the helms' hair adjust files (a hair mod
-    ships them for the helms its hair is fitted to; they are not an armor it changes). An armor file of the mod still
-    makes its armor's row, and the hair adjust files of that helm go with it as before."""
-    if not any(is_hair(s) for s in spots):
+def has_hair(files):
+    """Whether these file paths have a hairstyle (a hair model or prefab): a hair mod."""
+    return any(hair_of_path(f) for f in files)
+
+
+def _without_hair_adjust(files, spots, hair_mod=False):
+    """The files to read armors from: with a hair model among the spots (or hair_mod: the mod has one in another
+    option), not the helms' hair adjust files (a hair mod ships them for the helms its hair is fitted to; they are not
+    an armor it changes). An armor file of the mod still makes its armor's row, and the hair adjust files of that helm
+    go with it as before."""
+    if not hair_mod and not any(is_hair(s) for s in spots):
         return files
     return [f for f in files if not _HAIR_ADJUST.search("/" + f.replace("\\", "/"))]
 
@@ -788,14 +794,15 @@ def armor_spots_of_files(files):
                                if "natives/" in f.replace("\\", "/").lower())
 
 
-def equip_spots_of_files(files):
-    """armor_spots_of_files with the weapons and the hairstyles."""
+def equip_spots_of_files(files, hair_mod=False):
+    """armor_spots_of_files with the weapons and the hairstyles. hair_mod: the mod has a hairstyle in another of its
+    options (the options window looks at one option at a time), so these hair adjust files are not armors either."""
     out = set()
     for f in files:
         spot = weapon_match(os.path.dirname("/" + f.replace("\\", "/"))) or hair_of_path(f)
         if spot:
             out.add(spot)
-    return out | armor_spots_of_files(_without_hair_adjust(files, out))
+    return out | armor_spots_of_files(_without_hair_adjust(files, out, hair_mod))
 
 
 MANGIE_TAG = "[mm]"                         # in the names of Mangie's options

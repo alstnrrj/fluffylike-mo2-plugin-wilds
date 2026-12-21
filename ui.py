@@ -758,6 +758,8 @@ class OptionsDialog(QtWidgets.QDialog):
         self._options = [o for o in options if o.kind != "skip"]
         self._other_paks = other_paks          # paks already used by other mods
         self._cover = core.pick_cover(self._options)
+        # a hair mod: the hair adjust files of its options are not armors, also in an option without the hair itself
+        self._hair_mod = any(o.kind == "option" and core.has_hair(o.loose) for o in self._options)
         self._groups = core.exclusive_groups(self._options)
         self._group_of = {}
         for gi, g in enumerate(self._groups):
@@ -1061,7 +1063,8 @@ class OptionsDialog(QtWidgets.QDialog):
             self.hair.setVisible(False)
             return
         try:
-            spots = core.equip_spots_of_files(o.loose) if o.kind == "option" and self._armors else set()
+            spots = (core.equip_spots_of_files(o.loose, self._hair_mod) if o.kind == "option" and self._armors
+                     else set())
             info = self._armors or ({}, {})
             show_armors(self.armor, {s for s in spots if core.is_armor(s)}, *info)
             show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True)

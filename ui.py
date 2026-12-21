@@ -378,14 +378,18 @@ MOVED_COLOR = "#8fd16a"     # light green: an armor, weapon or hairstyle that wa
 PART_NAME, PART_INFO, PART_WARN = ARMOR_COLOR, ARMOR_GREY, NOTE_WARN
 
 
-def parts_text(parts):
+PART_DOT = " \u00b7 "       # between the parts of a list line; a row's label has two spaces (ROW_GAP)
+ROW_GAP = "  "
+
+
+def parts_text(parts, sep=PART_DOT):
     """"Zoh Rafel · no physics · in use: Yamato" of [(text, colour)]."""
-    return " \u00b7 ".join(text for text, _color in parts)
+    return sep.join(text for text, _color in parts)
 
 
-def parts_html(parts):
-    """parts_text as rich text, each part in its colour (the dot before it too)."""
-    return "".join('<span style="color:%s">%s%s</span>' % (color, " \u00b7 " if n else "", html_escape(text))
+def parts_html(parts, sep=PART_DOT):
+    """parts_text as rich text, each part in its colour (what is before it too)."""
+    return "".join('<span style="color:%s">%s%s</span>' % (color, sep if n else "", html_escape(text))
                    for n, (text, color) in enumerate(parts))
 
 
@@ -406,9 +410,9 @@ class _PartsDelegate(QtWidgets.QStyledItemDelegate):
     """Draws the lines of a PartsCombo's list that have colours; the line under the mouse stays plain (its
     background is the highlight colour)."""
 
-    def __init__(self, combo):
-        super().__init__(combo)
-        self._combo = combo
+    def __init__(self, combo, parent=None):
+        super().__init__(parent if parent is not None else combo)
+        self._combo = combo         # what has html_of() and no_colors(): a PartsCombo or a PartsMap
 
     def paint(self, painter, option, index):
         try:
@@ -428,6 +432,26 @@ class _PartsDelegate(QtWidgets.QStyledItemDelegate):
             log_exc("parts list: paint")
             self._combo.no_colors()
         super().paint(painter, option, index)
+
+
+class PartsMap:
+    """{a cell's text: its rich text} for a table column drawn in colours (parts_column)."""
+
+    def __init__(self, html):
+        self._html = html
+
+    def html_of(self, text):
+        return self._html.get(text) if isinstance(text, str) else None
+
+    def no_colors(self):
+        self._html = {}
+
+
+def parts_column(table, column, html):
+    """Draw the cells of a table's column whose text is in html ({text: rich text}, parts_html) in their colours:
+    a row's name blue, what follows it ("[original: ...]") grey. The cells keep their plain text (the width, the
+    hover text)."""
+    table.setItemDelegateForColumn(column, _PartsDelegate(PartsMap(html), table))
 
 
 class PartsCombo(QtWidgets.QComboBox):

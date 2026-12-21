@@ -185,13 +185,20 @@ def line_label(line, names):
     return "%s  %s" % (core.with_body(names.get(line.armor, line.armor), line.body), line.armor)
 
 
-def row_label(line, names, before=()):
-    """line_label as the Armor column shows it: a row that was moved names the armors it came from (before, armor
-    numbers), a row whose files are all in options that are off says so."""
-    label = line_label(line, names)
+def row_parts(line, names, before=()):
+    """[(text, colour)] of a row's label: line_label (ui.PART_NAME), then in grey (ui.PART_INFO) the armors a moved
+    row came from (before, armor numbers) and that all its files are in options that are off."""
+    parts = [(line_label(line, names), ui.PART_NAME)]
     if before:
-        label += "  " + ui.original_text(core.original_names(before, names, line.body))
-    return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
+        parts.append((ui.original_text(core.original_names(before, names, line.body)), ui.PART_INFO))
+    if line.off:
+        parts.append((tr("(disabled option)"), ui.PART_INFO))
+    return parts
+
+
+def row_label(line, names, before=()):
+    """row_parts as the Armor column's text."""
+    return ui.parts_text(row_parts(line, names, before), ui.ROW_GAP)
 
 
 def result_text(moved, stashed):
@@ -237,6 +244,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self.search.textChanged.connect(self._on_search)
         self.table = QtWidgets.QTableWidget(0, 5)
         # the options first: they are what changes (user's choice 2026-12-21)
+        self._row_html = {}             # a row label's text -> its coloured parts as rich text
+        ui.parts_column(self.table, 1, self._row_html)
         self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Armor"), tr("Kind"), tr("Piece"),
                                               tr("Move to")])
         self.table.verticalHeader().setVisible(False)
@@ -393,7 +402,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             label = line_label(line, self._names)
             held = set(sc.names.get(r, r) for k in line.files for r in sc.files[k].where)
             opt_text, opt_tip = option_cells(sorted(n for n in held if n in every), every)
-            cells = (opt_text, row_label(line, self._names, before.get(line.key, ())), kinds_text(line),
+            parts = row_parts(line, self._names, before.get(line.key, ()))
+            if not line.off:
+                self._row_html[ui.parts_text(parts, ui.ROW_GAP)] = ui.parts_html(parts, ui.ROW_GAP)
+            cells = (opt_text, ui.parts_text(parts, ui.ROW_GAP), kinds_text(line),
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
             tips = (opt_tip, cells[1], kinds_tip(line), cells[3])
             for col, text in enumerate(cells):

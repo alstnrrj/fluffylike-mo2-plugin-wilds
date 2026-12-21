@@ -23,15 +23,23 @@ def weapon_label(model, names):
     return core.spot_label((model, core.WEAPON), names)
 
 
-def row_label(line, names, before=()):
-    """"Zoh Rafel (Long Sword)": the weapon's name; a Gogma Artian row with colour folders says they do not move,
-    a moved row names the weapons it came from, a row whose files are all in options that are off says so."""
-    label = weapon_label(line.model, names)
+def row_parts(line, names, before=()):
+    """[(text, colour)] of a row's label: the weapon's name (ui.PART_NAME), then in grey (ui.PART_INFO) that a Gogma
+    Artian row's colour folders do not move, the weapons a moved row came from, and that all its files are in
+    options that are off."""
+    parts = [(weapon_label(line.model, names), ui.PART_NAME)]
     if line.colors:
-        label += "  " + tr("9 colors not moved")
+        parts.append((tr("9 colors not moved"), ui.PART_INFO))
     if before:
-        label += "  " + ui.original_text([weapon_label(m, names) for m in before])
-    return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
+        parts.append((ui.original_text([weapon_label(m, names) for m in before]), ui.PART_INFO))
+    if line.off:
+        parts.append((tr("(disabled option)"), ui.PART_INFO))
+    return parts
+
+
+def row_label(line, names, before=()):
+    """"Zoh Rafel (Long Sword, Zoh Shia Tree)  [original: ...]": row_parts as the Weapon column's text."""
+    return ui.parts_text(row_parts(line, names, before), ui.ROW_GAP)
 
 
 def short_label(model, names):
@@ -160,6 +168,8 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         self.search.textChanged.connect(self._on_search)
         self.table = QtWidgets.QTableWidget(0, 3)
         self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Weapon"), tr("New weapon")])
+        self._row_html = {}             # a row label's text -> its coloured parts as rich text
+        ui.parts_column(self.table, 1, self._row_html)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -254,7 +264,10 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         for row, line in enumerate(rows):
             held = set(sc.names.get(r, r) for k in line.files for r in sc.files[k].where)
             opt_text, opt_tip = armor_move_ui.option_cells(sorted(n for n in held if n in every), every)
-            label = row_label(line, self._names, self._before.get(line.key, ()))
+            parts = row_parts(line, self._names, self._before.get(line.key, ()))
+            label = ui.parts_text(parts, ui.ROW_GAP)
+            if not line.off:
+                self._row_html[label] = ui.parts_html(parts, ui.ROW_GAP)
             for col, (text, tip) in enumerate(((opt_text, opt_tip), (label, label))):
                 item = QtWidgets.QTableWidgetItem(text)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
@@ -263,7 +276,7 @@ class WeaponMoveDialog(QtWidgets.QDialog):
                 if line.off:
                     item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
                                                                          QtGui.QPalette.ColorRole.Text)))
-                elif col == 1:
+                elif col == 1:      # drawn in parts (ui.parts_column); the brush is for a draw that fails
                     item.setForeground(ui.name_brush())
                 self.table.setItem(row, col, item)
             if not line.movable:

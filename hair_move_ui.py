@@ -23,16 +23,24 @@ def number_label(num, names):
     return core.hair_label("001/" + num, names)[0]
 
 
-def row_label(line, names, before=()):
-    """"No. 30 (F)": the number and the bodies the row has, then the numbers it came from, then whether all its
-    files are in options that are off."""
+def row_parts(line, names, before=()):
+    """[(text, colour)] of a row's label: "No. 30 (F)", the number and the bodies the row has (ui.PART_NAME), then
+    in grey (ui.PART_INFO) the numbers it came from and whether all its files are in options that are off."""
     label = number_label(line.num, names)
     bodies = "\u00b7".join(b for b in ("M", "F") if b in line.bodies)
     if bodies:
         label += " (%s)" % bodies
+    parts = [(label, ui.PART_NAME)]
     if before:
-        label += "  " + ui.original_text([number_label(n, names) for n in before])
-    return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
+        parts.append((ui.original_text([number_label(n, names) for n in before]), ui.PART_INFO))
+    if line.off:
+        parts.append((tr("(disabled option)"), ui.PART_INFO))
+    return parts
+
+
+def row_label(line, names, before=()):
+    """row_parts as the Hairstyle column's text."""
+    return ui.parts_text(row_parts(line, names, before), ui.ROW_GAP)
 
 
 def target_parts(num, names, info):
@@ -72,6 +80,8 @@ class HairMoveDialog(QtWidgets.QDialog):
         self.setWindowTitle(tr("Move hairstyle - %s") % name)
 
         self.table = QtWidgets.QTableWidget(0, 3)
+        self._row_html = {}             # a row label's text -> its coloured parts as rich text
+        ui.parts_column(self.table, 1, self._row_html)
         self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Hairstyle"), tr("New hairstyle")])
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
@@ -149,7 +159,10 @@ class HairMoveDialog(QtWidgets.QDialog):
         for row, line in enumerate(rows):
             held = set(sc.names.get(r, r) for k in line.files for r in sc.files[k].where)
             opt_text, opt_tip = armor_move_ui.option_cells(sorted(n for n in held if n in every), every)
-            label = row_label(line, self._names, self._before.get(line.key, ()))
+            parts = row_parts(line, self._names, self._before.get(line.key, ()))
+            label = ui.parts_text(parts, ui.ROW_GAP)
+            if not line.off:
+                self._row_html[label] = ui.parts_html(parts, ui.ROW_GAP)
             for col, (text, tip) in enumerate(((opt_text, opt_tip), (label, label))):
                 item = QtWidgets.QTableWidgetItem(text)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)

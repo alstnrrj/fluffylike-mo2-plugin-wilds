@@ -63,14 +63,15 @@ def part_text(kind):
 
 def target_parts(model, names, info):
     """[(text, colour)] of a line of the "New weapon" list: the name (ui.PART_NAME), what may break (PART_WARN),
-    what is only to know (PART_INFO: the game's own sheath shows, the mods in use)."""
+    what is only to know (PART_INFO: the game's own sheath shows, the mods in use). The second part comes first: it
+    is told of most lines, so it stays in one place."""
     parts = [(short_label(model, names), ui.PART_NAME)]
-    if info.get("colors"):
-        parts.append((tr("colors may break"), ui.PART_WARN))
     if info.get("no_second"):
         parts.append((tr("no %s") % part_text(model[2:4]), ui.PART_WARN))
     if info.get("second_stays"):
         parts.append((tr("game's %s stays") % part_text(model[2:4]), ui.PART_INFO))
+    if info.get("colors"):
+        parts.append((tr("colors may break"), ui.PART_WARN))
     if info.get("no_physics"):
         parts.append((tr("no physics"), ui.PART_WARN))
     if info.get("game_physics"):
@@ -102,15 +103,15 @@ def picked_warnings(name, model, names, info):
 
     def add(text, tip):
         out.append(("\u26a0 " + text, tip))
-    if info.get("colors"):
-        add(tr("%s \u2192 %s: colors may break.") % (name, target),
-            tr("The weapon picked is a Gogma Artian weapon. The game puts its own color materials on it."))
     if info.get("no_second"):
         add(tr("%s \u2192 %s: the weapon picked has no %s, so it does not show.") % (name, target, part),
             tr("The mod's files for it are kept aside and come back when the weapon is put back."))
     if info.get("second_stays"):
         add(tr("%s \u2192 %s: the %s of the weapon picked shows as it is.") % (name, target, part),
             tr("This mod has no model for it, so the game's own shows."))
+    if info.get("colors"):
+        add(tr("%s \u2192 %s: colors may break.") % (name, target),
+            tr("The weapon picked is a Gogma Artian weapon. The game puts its own color materials on it."))
     if info.get("no_physics"):
         add(tr("%s \u2192 %s: physics may not work.") % (name, target),
             tr("The weapon picked does not read some of this mod's physics files."))

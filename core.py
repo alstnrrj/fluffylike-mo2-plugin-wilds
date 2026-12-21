@@ -540,6 +540,17 @@ def is_nested(root):
 _OLD_OPTION = re.compile(r"^([0-9a-f]{6})-(\d+)$", re.I)
 
 
+def _long_state(root):
+    """The state file in a tag folder still named with 12 characters (_state_<tag>.json from 0.2.0), or None: in the
+    0.3.0 layout it is named after the folder, _state_<tag[:6]>.json."""
+    tag6 = os.path.basename(root).lower()
+    states = _state_names(root)
+    if not states or states[0].lower() == "_state_%s.json" % tag6:
+        return None
+    t = states[0][len("_state_"):-len(".json")].lower() if states[0].lower().startswith("_state_") else ""
+    return states[0] if t.startswith(tag6) and len(t) > 6 else None
+
+
 def _nested_name(folder, tag6):
     """The 0.3.0 name of a 0.2.0 storage folder of the mod with tag6: "abcdef-01" -> "001", its extras -> "extras";
     None for any other folder."""
@@ -625,6 +636,12 @@ def _finish_nest(root, names=None):
             write()
         except OSError:
             pass
+    long_name = _long_state(root)
+    if long_name:
+        try:
+            os.rename(os.path.join(root, long_name), os.path.join(root, "_state_%s.json" % tag6))
+        except OSError:
+            return False
     return not failed
 
 
@@ -651,7 +668,7 @@ def nest_storage(mod_path):
         except OSError:
             return nested, False
         tag6 = os.path.basename(nested)
-        if not any(_nested_name(n, tag6) for n in names):
+        if not any(_nested_name(n, tag6) for n in names) and not _long_state(nested):
             return nested, True
         return nested, _finish_nest(nested, names)
     tag = _tag_of_states(_state_names(base))
@@ -704,6 +721,8 @@ def _needs_nest(mod_path):
     if not nested:
         return False
     tag6 = os.path.basename(nested)
+    if _long_state(nested):
+        return True
     try:
         return any(_nested_name(n, tag6) for n in os.listdir(nested) if os.path.isdir(os.path.join(nested, n)))
     except OSError:
@@ -1395,15 +1414,20 @@ def state_path(mod_path, create=False, tag=None):
         return None
     if names:
         return os.path.join(root, sorted(names)[0])
-    return os.path.join(root, "_state_%s.json" % (tag or new_state_tag())) if create else None
+    if not create:
+        return None
+    # 0.3.0: named after the mod's tag folder; elsewhere after the tag given (its first 6 characters)
+    tag = os.path.basename(root).lower() if is_nested(root) else (tag or new_state_tag())[:6]
+    return os.path.join(root, "_state_%s.json" % tag)
 
 
 def new_state_tag(taken=()):
-    """Random tag of a mod: its state file is _state_<tag>.json, its option folders start with tag[:6].
-    taken: first 6 characters of the tags other mods use (used_tags), never given again."""
+    """Random tag of a mod, 6 characters: its storage folder fo.mohidden/<tag> and state file _state_<tag>.json
+    (0.2.0 made 12, of which the folders used the first 6). taken: the tags other mods use (used_tags), never given
+    again."""
     while True:
-        tag = uuid.uuid4().hex[:12]
-        if tag[:6] not in taken:
+        tag = uuid.uuid4().hex[:6]
+        if tag not in taken:
             return tag
 
 

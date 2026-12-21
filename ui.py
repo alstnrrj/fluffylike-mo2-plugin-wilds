@@ -371,6 +371,7 @@ def html_escape(text):
 
 ARMOR_COLOR = "#5aa9e6"     # light blue: the armor names (information, not a warning)
 ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how many more
+MOVED_COLOR = "#8fd16a"     # light green: an armor, weapon or hairstyle that was moved here (what it was: hover text)
 
 
 # the colours of the parts of a line of a "move" window's list: the name, what is only to know, what may break
@@ -492,13 +493,12 @@ def hair_texts():
 
 def armor_html(items, rest, weapons=False, hairs=False):
     """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line);
-    the weapon line ("Weapon files: ...") with weapons, the hairstyle line ("Hairstyles: No. 30 (F)") with hairs. An armor that was moved: "Hope (F-M) [original: Alloy
-    (F-M)]", the bracket grey."""
+    the weapon line ("Weapon files: ...") with weapons, the hairstyle line ("Hairstyles: No. 30 (F)") with hairs. An
+    armor, weapon or hairstyle that was moved is in MOVED_COLOR; what it was is in the hover text (armor_tip), not
+    here: three moved weapons with their names would not fit the line."""
     parts = []
     for label, others, *was in items:
-        part = '<span style="color:%s">%s</span>' % (ARMOR_COLOR, html_escape(label))
-        if was:
-            part += '<span style="color:%s"> %s</span>' % (ARMOR_GREY, html_escape(original_text(was[0])))
+        part = '<span style="color:%s">%s</span>' % (MOVED_COLOR if was else ARMOR_COLOR, html_escape(label))
         if others:
             part += '<span style="color:%s"> \u00b7 %s</span>' % (
                 ARMOR_GREY, html_escape(tr("also changed by %s") % ", ".join(others)))

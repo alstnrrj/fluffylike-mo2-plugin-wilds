@@ -1084,16 +1084,23 @@ def armor_originals(mod_path, spots):
     """{(armor, body): [the armors the mod's files were for before]} for those of spots that were changed: by
     "Move armor" (its records, armor_move.origins) or else by the Mangie mod tools (one armor kept for the mod: every
     armor of the mod that is not that one). A hairstyle ("001/0518", HAIR) moved by "Move hairstyle": the models it
-    was ("001/0501"). The one place the windows read it from."""
+    was ("001/0501"). A weapon ("it03/00/0022", WEAPON) moved by "Move weapon": the models it was. The one place the
+    windows read it from."""
     from . import armor_move        # it imports this module
     moved = armor_move.origins(armor_move.history(mod_path))
     hairs = {}
     if any(spot[1] == HAIR for spot in spots):
         hairs = armor_move.origins(armor_move.history(mod_path, armor_move.HAIR))
+    weapons = {}
+    if any(spot[1] == WEAPON for spot in spots):
+        weapons = armor_move.origins(armor_move.history(mod_path, armor_move.WEAPON))
     first = load_state(mod_path).get(MANGIE_ORIGINAL)
     out = {}
     for spot in spots:
-        if spot[1] == WEAPON:
+        if spot[1] == WEAPON:       # "Move weapon": a row is a model ("it03/00/0022", "")
+            was = weapons.get((spot[0], ""))
+            if was:
+                out[spot] = list(was)
             continue
         if spot[1] == HAIR:         # "Move hairstyle": a row is a model with both bodies ("0518", "")
             was = hairs.get((spot[0][4:], ""))

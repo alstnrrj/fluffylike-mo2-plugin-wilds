@@ -770,16 +770,21 @@ class PreviewTab(QtWidgets.QWidget):
             names = self._armor_names[1]
             if not core.is_essentials(path):
                 armors = {s for s in spots if core.is_armor(s)}
-                try:                    # moved by "Move armor" or the Mangie mod tools: what it was before, in grey
+                try:                    # moved by "Move armor" or the Mangie mod tools: its own colour, what it was in the hover text
                     before = core.armor_originals(path, armors)
                 except Exception:
                     log_exc("preview armors: originals")
                     before = {}
                 ui.show_armors(self.armor, armors, names, {}, before=before)
-            ui.show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, names, {}, weapons=True,
-                           shared=shared)
+            weapons = {s for s in spots if core.is_weapon(s)}
+            try:                        # moved by "Move weapon": in its own colour, what it was in the hover text
+                weapon_before = core.armor_originals(path, weapons) if weapons else {}
+            except Exception:
+                log_exc("preview weapons: originals")
+                weapon_before = {}
+            ui.show_armors(self.weapon, weapons, names, {}, weapons=True, shared=shared, before=weapon_before)
             hairs = {s for s in spots if core.is_hair(s)}
-            try:                        # moved by "Move hairstyle": the number it was, in grey
+            try:                        # moved by "Move hairstyle": its own colour, the number it was in the hover text
                 hair_before = core.armor_originals(path, hairs) if hairs else {}
             except Exception:
                 log_exc("preview hairstyles: originals")

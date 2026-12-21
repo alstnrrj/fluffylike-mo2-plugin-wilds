@@ -123,7 +123,7 @@ def armor_info(organizer, exclude):
 
 
 def armor_can_move(mod):
-    """Whether "Move armor…" is offered for a mod of the mod list (armor_move.can_move: it has armor files the game
+    """Whether "Move armor" is offered for a mod of the mod list (armor_move.can_move: it has armor files the game
     uses and is not Mangie's Essentials). Reads file paths only."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
@@ -135,7 +135,7 @@ def armor_can_move(mod):
 
 
 def weapon_can_move(mod):
-    """Whether "Move weapon…" is offered for a mod of the mod list (weapon_move.can_move: it has files in a weapon's
+    """Whether "Move weapon" is offered for a mod of the mod list (weapon_move.can_move: it has files in a weapon's
     model or prefab folder). Reads file paths only."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
@@ -147,7 +147,7 @@ def weapon_can_move(mod):
 
 
 def hair_can_move(mod):
-    """Whether "Move hairstyle…" is offered for a mod of the mod list (hair_move.can_move: it has a hair model or
+    """Whether "Move hairstyle" is offered for a mod of the mod list (hair_move.can_move: it has a hair model or
     prefab of the character editor's hairstyles). Reads file paths only."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
@@ -608,7 +608,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.desc.setWordWrap(True)
         self.desc.setTextFormat(Qt.TextFormat.PlainText)
         self.desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.button = QtWidgets.QPushButton(tr("Change options…"))    # MO2's own button, as in the options window
+        self.button = QtWidgets.QPushButton(tr("Change options"))    # MO2's own button, as in the options window
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.button.clicked.connect(self._on_button)
         lay = QtWidgets.QVBoxLayout(self)
@@ -620,13 +620,13 @@ class PreviewTab(QtWidgets.QWidget):
         text.setSpacing(0)
         text.addWidget(self.desc)
         self.armor = ui.armor_label()           # the armors this mod's files change (blue)
-        self.move_button = QtWidgets.QPushButton(tr("Move armor…"))     # to the right of "Change options…"
+        self.move_button = QtWidgets.QPushButton(tr("Move armor"))     # to the right of "Change options"
         self.move_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.move_button.clicked.connect(self._on_move_button)
-        self.weapon_button = QtWidgets.QPushButton(tr("Move weapon…"))     # to the right of "Move armor…"
+        self.weapon_button = QtWidgets.QPushButton(tr("Move weapon"))     # to the right of "Move armor"
         self.weapon_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.weapon_button.clicked.connect(self._on_weapon_button)
-        self.hair_button = QtWidgets.QPushButton(tr("Move hairstyle…"))     # to the right of "Move weapon…"
+        self.hair_button = QtWidgets.QPushButton(tr("Move hairstyle"))     # to the right of "Move weapon"
         self.hair_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hair_button.clicked.connect(self._on_hair_button)
         self.weapon = ui.armor_label()          # and the weapons
@@ -750,7 +750,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
         try:
-            # "Move armor…", "Move weapon…", "Move hairstyle…": for the mods the right-click menu offers them for, also with
+            # "Move armor", "Move weapon", "Move hairstyle": for the mods the right-click menu offers them for, also with
             # equip_check off
             self.move_button.setVisible(armor_can_move(mod))
             self.weapon_button.setVisible(weapon_can_move(mod))
@@ -1431,7 +1431,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         # a mod with one option has nothing to choose (same rule as the preview tab's button)
         options = core.is_managed(mod.absolutePath()) and \
             sum(1 for o in core.scan_installed(mod.absolutePath()) if o.kind == "option") >= 2
-        # "Move armor…": armor mods only, also those Fluffylike did not install
+        # "Move armor": armor mods only, also those Fluffylike did not install
         armor = armor_can_move(mod)
         weapon = weapon_can_move(mod)
         hair = hair_can_move(mod)
@@ -1440,19 +1440,19 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         menu.setProperty("fluffylike_added", True)
         first = menu.actions()[0] if menu.actions() else None
         if options:
-            act = QtGui.QAction(tr("Change options…"), menu)
+            act = QtGui.QAction(tr("Change options"), menu)
             act.triggered.connect(lambda _checked=False, name=mod.name(): self._change_by_name(name))
             menu.insertAction(first, act)
         if armor:
-            act = QtGui.QAction(tr("Move armor…"), menu)
+            act = QtGui.QAction(tr("Move armor"), menu)
             act.triggered.connect(lambda _checked=False, name=mod.name(): self._move_by_name(name))
             menu.insertAction(first, act)
         if weapon:
-            act = QtGui.QAction(tr("Move weapon…"), menu)
+            act = QtGui.QAction(tr("Move weapon"), menu)
             act.triggered.connect(lambda _checked=False, name=mod.name(): self._weapon_by_name(name))
             menu.insertAction(first, act)
         if hair:
-            act = QtGui.QAction(tr("Move hairstyle…"), menu)
+            act = QtGui.QAction(tr("Move hairstyle"), menu)
             act.triggered.connect(lambda _checked=False, name=mod.name(): self._hair_by_name(name))
             menu.insertAction(first, act)
         if first is not None:

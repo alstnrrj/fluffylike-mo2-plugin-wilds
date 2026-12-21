@@ -878,7 +878,7 @@ class OptionsDialog(QtWidgets.QDialog):
         self._saved_on = set(enabled)          # enabled in the mod now: their files are deployed, not deletable
         self._gone = set()                     # options deleted while the window is open
         self.deleted = []
-        # the window opened later from "Change options…" has no name row
+        # the window opened later from "Change options" has no name row
         self._title = (tr("Choose options - %s") if names is not None else tr("Change options - %s")) % title
         self.setWindowTitle(self._title)
         self._default_enabled = list(enabled)

@@ -842,13 +842,14 @@ def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_tex
     """([(label "Conga (F-F)", [other mods that change it]) sorted by label, the first `most`], how many more).
     names from armor_display_names, others {(armor, body): [mods]}. group: the colour folders of a Gogma Artian
     weapon (weapon_colors) and its model as one: "Headsman's Hamus (Long Sword) · 9 colors" (color_text).
-    before (armor_originals): an armor in it gets a third item, the names of the armors it was before."""
+    before (armor_originals): an armor in it gets a third item, the names of the armors it was before. A hairstyle
+    on both bodies is one item either way: "No. 18 (M·F)"."""
     colors = weapon_colors() if group else {}
     merged = {}         # the spot shown for a group (the weapon's model): [colour count, {other mods}]
     single = []
     hairs = {}          # a hairstyle's label: [{bodies}, {other mods}] ("No. 18 (M·F)": the same number on both)
     for spot in spots:
-        if spot[1] == HAIR and group:
+        if spot[1] == HAIR:         # both bodies of a number at once, also in the hover text (group=False)
             label, body = hair_label(spot[0], names)
             entry = hairs.setdefault(label, [set(), set()])
             entry[0].add(body)

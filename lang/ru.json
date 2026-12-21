@@ -228,5 +228,6 @@
   "%s → %s: shown where no armor is worn.": "%s → %s: отображается там, где нет брони.",
   "no piece: %s": "Нет части: %s",
   "%s → %s: no %s here, so they do not show.": "%s → %s: нет %s, поэтому не отображается.",
-  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "У выбранной брони нет модели для этих частей. В игре они не отображаются. Остальные части меняются как обычно."
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "У выбранной брони нет модели для этих частей. В игре они не отображаются. Остальные части меняются как обычно.",
+  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "Выбранная броня использует физику ткани (gpuc) на этой части. При загрузке игры форма может сломаться; снимите часть и наденьте снова, чтобы исправить."
 }

@@ -228,5 +228,6 @@
   "%s → %s: shown where no armor is worn.": "%s → %s: แสดงในส่วนที่ไม่ได้สวมเกราะ",
   "no piece: %s": "ไม่มีชิ้นส่วน: %s",
   "%s → %s: no %s here, so they do not show.": "%s → %s: ไม่มี %s จึงไม่แสดง",
-  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "เกราะที่เลือกไม่มีโมเดลของชิ้นส่วนเหล่านี้ จึงไม่แสดงในเกม ชิ้นส่วนอื่นเปลี่ยนตามปกติ"
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "เกราะที่เลือกไม่มีโมเดลของชิ้นส่วนเหล่านี้ จึงไม่แสดงในเกม ชิ้นส่วนอื่นเปลี่ยนตามปกติ",
+  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "เกราะที่เลือกใช้ฟิสิกส์ผ้า (gpuc) ที่ชิ้นส่วนนี้ รูปทรงอาจเสียเมื่อเกมโหลด ถอดชิ้นส่วนนั้นแล้วสวมใหม่จะกลับเป็นปกติ"
 }

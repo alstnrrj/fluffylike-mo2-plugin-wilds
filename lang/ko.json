@@ -228,5 +228,6 @@
   "%s → %s: shown where no armor is worn.": "%s → %s: 방어구를 벗은 부위에 표시됩니다.",
   "no piece: %s": "부위 없음: %s",
   "%s → %s: no %s here, so they do not show.": "%s → %s: %s 부위가 없어 표시되지 않습니다.",
-  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "고른 방어구에는 이 부위의 모델이 없습니다. 이 부위는 게임에서 보이지 않습니다. 다른 부위는 그대로 변경됩니다."
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "고른 방어구에는 이 부위의 모델이 없습니다. 이 부위는 게임에서 보이지 않습니다. 다른 부위는 그대로 변경됩니다.",
+  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "고른 방어구는 이 부위에 천 물리(gpuc)를 씁니다. 게임을 켤 때 모양이 깨질 수 있고, 그 부위를 벗었다 다시 입으면 돌아옵니다."
 }

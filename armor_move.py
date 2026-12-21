@@ -536,6 +536,10 @@ def moved_ref(f, new):
 PHYSICS_SAME = "same"       # the new armor uses the same kinds of physics files at the same places
 PHYSICS_READ = "read"       # the mod's physics files are read there, and the new armor adds others or lacks some
 PHYSICS_OFF = "off"         # a physics file of the mod is not read at the new armor
+# the new armor's game prefab puts cloth physics (gpuc) on a piece the mod has no prefab for: it is made for that
+# armor's own shape, and broke a mod's waist each time the game loaded it, until worn again (user, 2026-12-21)
+PHYSICS_CLOTH = "cloth"
+PHYSICS_DIFFERENT = (PHYSICS_OFF, PHYSICS_CLOTH)
 
 
 def row_pieces(sc, line):
@@ -554,8 +558,8 @@ def missing_pieces(sc, line, new, refs=None):
 
 
 def physics_same(sc, line, new, refs=None):
-    """How the physics of a row work on armor new: PHYSICS_SAME, PHYSICS_READ, PHYSICS_OFF, or None when the row
-    has no model piece. For a piece the mod has its own prefab for: the same, the prefab moves along. For the others
+    """How the physics of a row work on armor new: PHYSICS_SAME, PHYSICS_READ, PHYSICS_OFF, PHYSICS_CLOTH, or None
+    when the row has no model piece. For a piece the mod has its own prefab for: the same, the prefab moves along. For the others
     the game's prefab of the new armor is used. The physics files the old armor's prefab pointed to are taken to
     the new number (the mod's own and the game's alike: a game file such as the .clsp is each armor's own, so its
     number always differs): off when one of the mod's files is not among those the new prefab points to, the same
@@ -575,6 +579,9 @@ def physics_same(sc, line, new, refs=None):
         return set(r for r in got if r.rsplit(".", 1)[-1] in JUDGED or r.endswith("_uclp.user"))
 
     old, target = tuple(line.armor.split("_")), tuple(new.split("_"))
+    for piece in pieces - own - {"6"}:
+        if any(r.endswith(".gpuc") for r in refs["slots"].get(new, {}).get(line.body, {}).get(piece, ())):
+            return PHYSICS_CLOTH
     found = PHYSICS_SAME
     for piece in pieces - own - {"6"}:
         before, after = physics(line.armor, piece), physics(new, piece)
@@ -589,7 +596,7 @@ def physics_same(sc, line, new, refs=None):
 
 
 def target_info(sc, line, new, others=None, refs=None):
-    """{"physics": PHYSICS_SAME/PHYSICS_READ/PHYSICS_OFF/None, "no_slinger": the old armor has a slinger and the new one has none,
+    """{"physics": PHYSICS_SAME/PHYSICS_READ/PHYSICS_OFF/PHYSICS_CLOTH/None, "no_slinger": the old armor has a slinger and the new one has none,
     "used": [other enabled mods that change the new armor on this body], "missing": [the row's pieces the new
     armor has none of (missing_pieces)]}. With a piece missing there is no physics verdict: the same or not means
     nothing for a piece that does not show."""

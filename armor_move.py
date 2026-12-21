@@ -9,12 +9,11 @@ No window code here (armor_move_ui.py). What it does:
   undo()         puts everything back from what apply() wrote down
   can_move()     whether the mod gets the menu entry at all (file paths only, so it is quick)
 
-A file belongs to the armors whose own game prefab uses it (armor_refs.json.gz, built by dev\\build_armor_refs.py):
+A file belongs to the armors whose own game prefab uses it (armor_refs.json, built by dev\\build_armor_refs.py):
 a file under ch02 is often used by the female prefab too, and a gamma armor borrows physics files of its base
 armor. A file the table does not know (a texture, a hair adjust file, a new name) goes by its folder. A file the
 mod's own prefab or material points to goes with that prefab's row.
 """
-import gzip
 import json
 import os
 import re
@@ -23,7 +22,7 @@ import uuid
 
 from . import core
 
-REFS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "armor_refs.json.gz")    # dev\build_armor_refs.py
+REFS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "armor_refs.json")    # dev\build_armor_refs.py
 STATE_KEY = "armor_move"                        # in Fluffylike's state file: what was moved, to put it back
 RECORD_DIR = "fluffylike_armor_move.mohidden"   # in a mod Fluffylike did not install: the same, and the files set aside
 RECORD_FILE = "record.json"
@@ -64,14 +63,14 @@ _refs = {}
 
 def load_refs(path=None):
     """{"slots": {armor: {body: {piece: [model paths]}}}, "female_avp": {armor: armor},
-    "owners": {model path: {(armor, body)}}, "hair": {hair adjust folder: {(armor, body)}}} from armor_refs.json.gz
+    "owners": {model path: {(armor, body)}}, "hair": {hair adjust folder: {(armor, body)}}} from armor_refs.json
     (read once). Empty if it cannot be read. The hair adjust files of a helm sit in one folder (under ch02) that
     both bodies' lists name: slots[armor][body]["hair"] gives the folders."""
     path = path or REFS
     if path not in _refs:
         table = {"slots": {}, "female_avp": {}, "owners": {}, "hair": {}}
         try:
-            with gzip.open(path, "rt", encoding="utf-8") as fh:
+            with open(path, encoding="utf-8") as fh:
                 data = json.load(fh)
             table["slots"] = data["slots"]
             table["female_avp"] = data.get("female_avp") or {}

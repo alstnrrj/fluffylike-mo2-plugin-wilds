@@ -197,9 +197,6 @@
   "Prefab": "프리팹",
   "Data": "데이터",
   "Files inside a pak cannot be moved": "pak 안 파일은 변경할 수 없음",
-  "Uses files of another armor too. The shape may be off after a move.": "다른 방어구 파일을 함께 씁니다. 변경하면 모양이 어긋날 수 있습니다.",
-  "Physics may differ depending on the armor it moves to.": "변경할 방어구에 따라 물리 효과가 달라질 수 있습니다.",
-  "Several outfits are in the same place. They move together.": "같은 방어구에 의상이 여러 벌 있습니다. 함께 변경됩니다.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "옛 물리 파일(.chain2.13)입니다. 지금 게임에서는 물리 효과가 없을 수 있습니다.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mangie 모드는 Mangie 모드 도구로 변경하는 것을 권합니다.",
   "same physics": "물리 효과 같음",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "게임이 파일을 쓰고 있습니다. 게임을 끄고 다시 하세요.",
   "Show only armor with compatible physics": "물리 효과 호환되는 방어구만 표시",
   "Changed the option storage folders to the new layout (%d mods).": "옵션 보관 폴더를 새 구조로 바꿨습니다(모드 %d개).",
-  "Not changed: %s\nTried again the next time MO2 starts.": "못 바꾼 모드: %s\n다음에 MO2를 켤 때 다시 시도합니다."
+  "Not changed: %s\nTried again the next time MO2 starts.": "못 바꾼 모드: %s\n다음에 MO2를 켤 때 다시 시도합니다.",
+  "Several options have outfits for this armor. They move together.": "여러 옵션에 이 방어구의 의상이 있습니다. 함께 변경됩니다.",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "옵션마다 다른 의상이 같은 방어구 자리에 들어 있습니다. 켜지 않은 옵션도 모두 같은 방어구로 옮겨지므로, 나중에 다른 옵션을 켜도 같은 자리에 깔립니다.",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "게임 업데이트로 물리 파일 형식이 2.14로 바뀌었습니다. 모드의 새 버전이 나왔는지 확인하세요.",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "pak으로 묶인 파일은 경로를 바꿀 수 없어 원래 방어구에 그대로 남습니다.",
+  "%s: physics may differ a little on the armor picked.": "%s: 고른 방어구에서는 물리 효과가 조금 다를 수 있습니다.",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "모드의 물리 파일은 읽히지만, 고른 방어구에는 다른 물리 파일이 더 있거나 빠져 있습니다. 흔들림이 조금 달라질 수 있습니다.",
+  "%s: physics may differ on the armor picked.": "%s: 고른 방어구에서는 물리 효과가 달라질 수 있습니다.",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "고른 방어구는 이 모드의 물리 파일 일부를 읽지 않습니다. 흔들림이 없거나 어색할 수 있습니다. \"물리 효과 호환되는 방어구만 표시\"를 켜면 이런 방어구는 목록에서 빠집니다.",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "속옷 자리는 방어구를 벗었을 때 보이는 몸입니다. 방어구 대신 맨몸 자리에 보입니다."
 }

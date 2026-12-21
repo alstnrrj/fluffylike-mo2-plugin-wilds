@@ -197,9 +197,6 @@
   "Prefab": "Prefab",
   "Data": "بيانات",
   "Files inside a pak cannot be moved": "لا يمكن نقل الملفات الموجودة داخل pak",
-  "Uses files of another armor too. The shape may be off after a move.": "يستخدم أيضًا ملفات درع آخر. قد يختل الشكل بعد النقل.",
-  "Physics may differ depending on the armor it moves to.": "قد تختلف الفيزياء حسب الدرع المنقول إليه.",
-  "Several outfits are in the same place. They move together.": "توجد عدة أزياء في المكان نفسه. تُنقل معًا.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "ملف فيزياء قديم (.chain2.13). قد لا تعمل الفيزياء في اللعبة الحالية.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "يُنصح بنقل مود Mangie باستخدام أدوات مودات Mangie.",
   "same physics": "الفيزياء نفسها",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "اللعبة تستخدم الملفات. أغلق اللعبة وحاول مرة أخرى.",
   "Show only armor with compatible physics": "عرض الدروع المتوافقة فيزيائيًا فقط",
   "Changed the option storage folders to the new layout (%d mods).": "تم تغيير مجلدات تخزين الخيارات إلى البنية الجديدة (%d تعديلات).",
-  "Not changed: %s\nTried again the next time MO2 starts.": "لم يتم التغيير: %s\nستتم المحاولة مرة أخرى عند تشغيل MO2 في المرة القادمة."
+  "Not changed: %s\nTried again the next time MO2 starts.": "لم يتم التغيير: %s\nستتم المحاولة مرة أخرى عند تشغيل MO2 في المرة القادمة.",
+  "Several options have outfits for this armor. They move together.": "عدة خيارات فيها أزياء لهذا الدرع. تتغير معًا.",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "كل خيار يحتوي على زي مختلف في مكان الدرع نفسه. الخيارات غير المفعّلة تُنقل أيضًا إلى الدرع نفسه، لذا فإن الخيار الذي تفعّله لاحقًا يوضع في المكان نفسه.",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "غيّر تحديث للعبة تنسيق ملفات الفيزياء إلى 2.14. تحقق من وجود إصدار جديد من التعديل.",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "الملفات المجمّعة داخل pak لا يمكن تغيير مساراتها، لذا تبقى على الدرع الأصلي.",
+  "%s: physics may differ a little on the armor picked.": "%s: قد تختلف الفيزياء قليلًا على الدرع المختار.",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "تُقرأ ملفات الفيزياء الخاصة بالتعديل، لكن الدرع المختار فيه ملفات فيزياء أخرى إضافية أو تنقصه بعضها. قد يختلف التمايل قليلًا.",
+  "%s: physics may differ on the armor picked.": "%s: قد تختلف الفيزياء على الدرع المختار.",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "الدرع المختار لا يقرأ بعض ملفات الفيزياء الخاصة بهذا التعديل. قد يغيب التمايل أو يبدو غريبًا. عند تفعيل \"عرض الدروع المتوافقة فيزيائيًا فقط\" تُزال هذه الدروع من القائمة.",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "مكان الملابس الداخلية هو الجسم الظاهر عند عدم ارتداء درع. يظهر هناك بدلًا من الظهور على درع."
 }

@@ -197,9 +197,6 @@
   "Prefab": "Префаб",
   "Data": "Данные",
   "Files inside a pak cannot be moved": "Файлы внутри pak переместить нельзя",
-  "Uses files of another armor too. The shape may be off after a move.": "Использует также файлы другой брони. После перемещения форма может не совпадать.",
-  "Physics may differ depending on the armor it moves to.": "Физика может отличаться в зависимости от брони, на которую перемещается.",
-  "Several outfits are in the same place. They move together.": "На одном месте несколько нарядов. Они перемещаются вместе.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Старый файл физики (.chain2.13). В текущей версии игры физика может не работать.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Мод Mangie рекомендуется перемещать инструментами для модов Mangie.",
   "same physics": "физика та же",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "Игра использует эти файлы. Закройте игру и попробуйте снова.",
   "Show only armor with compatible physics": "Показывать только броню с совместимой физикой",
   "Changed the option storage folders to the new layout (%d mods).": "Папки хранения опций переведены на новую структуру (модов: %d).",
-  "Not changed: %s\nTried again the next time MO2 starts.": "Не переведены: %s\nПовторная попытка при следующем запуске MO2."
+  "Not changed: %s\nTried again the next time MO2 starts.": "Не переведены: %s\nПовторная попытка при следующем запуске MO2.",
+  "Several options have outfits for this armor. They move together.": "У нескольких опций есть наряды для этой брони. Они меняются вместе.",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Каждая опция содержит свой наряд в одном и том же месте брони. Выключенные опции тоже переносятся на ту же броню, поэтому опция, включённая позже, окажется на том же месте.",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Обновление игры сменило формат файлов физики на 2.14. Проверьте, нет ли новой версии мода.",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Файлы внутри pak нельзя перенести на другой путь, поэтому они остаются на исходной броне.",
+  "%s: physics may differ a little on the armor picked.": "%s: на выбранной броне физика может немного отличаться.",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Файлы физики мода читаются, но у выбранной брони есть другие файлы физики или не хватает некоторых. Покачивание может немного отличаться.",
+  "%s: physics may differ on the armor picked.": "%s: на выбранной броне физика может отличаться.",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "Выбранная броня не читает часть файлов физики этого мода. Покачивания может не быть, или оно будет выглядеть странно. Если включено «Показывать только броню с совместимой физикой», такая броня убирается из списка.",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Место нижнего белья — это тело, видимое без брони. Наряд будет виден там, а не на броне."
 }

@@ -197,9 +197,6 @@
   "Prefab": "预制件",
   "Data": "数据",
   "Files inside a pak cannot be moved": "pak 内的文件无法移动",
-  "Uses files of another armor too. The shape may be off after a move.": "同时使用了其他防具的文件。移动后外形可能错位。",
-  "Physics may differ depending on the armor it moves to.": "物理效果可能因目标防具而异。",
-  "Several outfits are in the same place. They move together.": "同一位置有多套服装。它们会一起移动。",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "旧的物理文件(.chain2.13)。在当前游戏中可能没有物理效果。",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mangie 的模组建议使用 Mangie 模组工具来移动。",
   "same physics": "物理效果相同",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "游戏正在使用这些文件。请关闭游戏后重试。",
   "Show only armor with compatible physics": "仅显示物理效果兼容的防具",
   "Changed the option storage folders to the new layout (%d mods).": "已将选项存放文件夹改为新结构(%d 个模组)。",
-  "Not changed: %s\nTried again the next time MO2 starts.": "未能更改的模组: %s\n下次启动 MO2 时会重试。"
+  "Not changed: %s\nTried again the next time MO2 starts.": "未能更改的模组: %s\n下次启动 MO2 时会重试。",
+  "Several options have outfits for this armor. They move together.": "多个选项中有此防具的服装。会一起更改。",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "每个选项在同一防具位置放有不同的服装。未开启的选项也会一起移到同一防具,因此之后开启其他选项也会放在同一位置。",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "游戏更新后物理文件格式已改为 2.14。请确认模组是否有新版本。",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "打包在 pak 中的文件无法更改路径,会留在原来的防具上。",
+  "%s: physics may differ a little on the armor picked.": "%s: 在所选防具上物理效果可能略有不同。",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "模组的物理文件会被读取,但所选防具还有其他物理文件,或缺少一些。晃动可能略有不同。",
+  "%s: physics may differ on the armor picked.": "%s: 在所选防具上物理效果可能不同。",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "所选防具不会读取此模组的部分物理文件。晃动可能消失或显得不自然。开启“仅显示物理效果兼容的防具”后,这类防具会从列表中移除。",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "内衣位置是不穿防具时显示的身体。它会显示在裸身位置,而不是防具上。"
 }

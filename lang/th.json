@@ -197,9 +197,6 @@
   "Prefab": "Prefab",
   "Data": "ข้อมูล",
   "Files inside a pak cannot be moved": "ไฟล์ที่อยู่ใน pak ย้ายไม่ได้",
-  "Uses files of another armor too. The shape may be off after a move.": "ใช้ไฟล์ของชุดเกราะอื่นด้วย หลังย้ายรูปทรงอาจคลาดเคลื่อน",
-  "Physics may differ depending on the armor it moves to.": "ฟิสิกส์อาจต่างไปตามชุดเกราะปลายทาง",
-  "Several outfits are in the same place. They move together.": "มีชุดหลายชุดอยู่ที่เดียวกัน จะถูกย้ายไปด้วยกัน",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "ไฟล์ฟิสิกส์แบบเก่า (.chain2.13) ฟิสิกส์อาจไม่ทำงานในเกมเวอร์ชันปัจจุบัน",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "สำหรับม็อดของ Mangie แนะนำให้ย้ายด้วยเครื่องมือสำหรับม็อดของ Mangie",
   "same physics": "ฟิสิกส์เหมือนกัน",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "เกมกำลังใช้ไฟล์อยู่ ปิดเกมแล้วลองอีกครั้ง",
   "Show only armor with compatible physics": "แสดงเฉพาะชุดเกราะที่ฟิสิกส์เข้ากันได้",
   "Changed the option storage folders to the new layout (%d mods).": "เปลี่ยนโฟลเดอร์เก็บตัวเลือกเป็นโครงสร้างใหม่แล้ว (%d ม็อด)",
-  "Not changed: %s\nTried again the next time MO2 starts.": "ไม่ได้เปลี่ยน: %s\nจะลองอีกครั้งเมื่อเปิด MO2 ครั้งถัดไป"
+  "Not changed: %s\nTried again the next time MO2 starts.": "ไม่ได้เปลี่ยน: %s\nจะลองอีกครั้งเมื่อเปิด MO2 ครั้งถัดไป",
+  "Several options have outfits for this armor. They move together.": "หลายตัวเลือกมีชุดสำหรับเกราะนี้ จะเปลี่ยนไปพร้อมกัน",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "แต่ละตัวเลือกมีชุดต่างกันในตำแหน่งเกราะเดียวกัน ตัวเลือกที่ไม่ได้เปิดก็ย้ายไปเกราะเดียวกันด้วย ดังนั้นเมื่อเปิดตัวเลือกอื่นภายหลังก็จะอยู่ที่ตำแหน่งเดียวกัน",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "การอัปเดตเกมเปลี่ยนรูปแบบไฟล์ฟิสิกส์เป็น 2.14 แล้ว ตรวจดูว่ามีม็อดเวอร์ชันใหม่หรือไม่",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "ไฟล์ที่รวมอยู่ใน pak เปลี่ยนเส้นทางไม่ได้ จึงคงอยู่ที่เกราะเดิม",
+  "%s: physics may differ a little on the armor picked.": "%s: ฟิสิกส์อาจต่างไปเล็กน้อยบนเกราะที่เลือก",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "ไฟล์ฟิสิกส์ของม็อดถูกอ่าน แต่เกราะที่เลือกมีไฟล์ฟิสิกส์อื่นเพิ่มหรือขาดบางไฟล์ การแกว่งอาจต่างไปเล็กน้อย",
+  "%s: physics may differ on the armor picked.": "%s: ฟิสิกส์อาจต่างไปบนเกราะที่เลือก",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "เกราะที่เลือกไม่อ่านไฟล์ฟิสิกส์บางไฟล์ของม็อดนี้ การแกว่งอาจหายไปหรือดูแปลก เมื่อเปิด \"แสดงเฉพาะชุดเกราะที่ฟิสิกส์เข้ากันได้\" เกราะแบบนี้จะถูกนำออกจากรายการ",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "ตำแหน่งชุดชั้นในคือร่างกายที่เห็นเมื่อไม่ได้สวมเกราะ จะแสดงตรงนั้นแทนที่จะแสดงบนเกราะ"
 }

@@ -197,9 +197,6 @@
   "Prefab": "Prefab",
   "Data": "Data",
   "Files inside a pak cannot be moved": "Files inside a pak cannot be moved",
-  "Uses files of another armor too. The shape may be off after a move.": "Uses files of another armor too. The shape may be off after a move.",
-  "Physics may differ depending on the armor it moves to.": "Physics may differ depending on the armor it moves to.",
-  "Several outfits are in the same place. They move together.": "Several outfits are in the same place. They move together.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Old physics file (.chain2.13). Physics may not work in the current game.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "For a Mangie mod, moving it with the Mangie mod tools is recommended.",
   "same physics": "same physics",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "The game is using the files. Close the game and try again.",
   "Show only armor with compatible physics": "Show only armor with compatible physics",
   "Changed the option storage folders to the new layout (%d mods).": "Changed the option storage folders to the new layout (%d mods).",
-  "Not changed: %s\nTried again the next time MO2 starts.": "Not changed: %s\nTried again the next time MO2 starts."
+  "Not changed: %s\nTried again the next time MO2 starts.": "Not changed: %s\nTried again the next time MO2 starts.",
+  "Several options have outfits for this armor. They move together.": "Several options have outfits for this armor. They move together.",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Files packed in a pak cannot have their paths changed, so they stay at the original armor.",
+  "%s: physics may differ a little on the armor picked.": "%s: physics may differ a little on the armor picked.",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.",
+  "%s: physics may differ on the armor picked.": "%s: physics may differ on the armor picked.",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor."
 }

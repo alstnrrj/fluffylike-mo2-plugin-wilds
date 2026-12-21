@@ -197,9 +197,6 @@
   "Prefab": "プレハブ",
   "Data": "データ",
   "Files inside a pak cannot be moved": "pak内のファイルは移動できません",
-  "Uses files of another armor too. The shape may be off after a move.": "別の防具のファイルも使っています。移動すると形がずれることがあります。",
-  "Physics may differ depending on the armor it moves to.": "移動先の防具によって物理演算が変わることがあります。",
-  "Several outfits are in the same place. They move together.": "同じ場所に衣装が複数あります。一緒に移動します。",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "古い物理ファイル(.chain2.13)です。現在のゲームでは物理演算が働かないことがあります。",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "MangieのMODは、Mangie MOD ツールでの移動をおすすめします。",
   "same physics": "物理演算は同じ",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "ゲームがファイルを使用しています。ゲームを終了してからもう一度お試しください。",
   "Show only armor with compatible physics": "物理演算が合う防具のみ表示",
   "Changed the option storage folders to the new layout (%d mods).": "オプション保管フォルダーを新しい構成に変更しました(MOD %d 個)。",
-  "Not changed: %s\nTried again the next time MO2 starts.": "変更できなかったMOD: %s\n次にMO2を起動したときに再試行します。"
+  "Not changed: %s\nTried again the next time MO2 starts.": "変更できなかったMOD: %s\n次にMO2を起動したときに再試行します。",
+  "Several options have outfits for this armor. They move together.": "複数のオプションにこの防具の衣装があります。一緒に変更されます。",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "オプションごとに異なる衣装が同じ防具の場所に入っています。オンにしていないオプションも同じ防具へ移るので、後で別のオプションをオンにしても同じ場所に入ります。",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "ゲームのアップデートで物理ファイルの形式が2.14に変わりました。MODの新しいバージョンが出ているか確認してください。",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "pakにまとめられたファイルはパスを変えられないため、元の防具にそのまま残ります。",
+  "%s: physics may differ a little on the armor picked.": "%s: 選んだ防具では物理演算が少し異なることがあります。",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "MODの物理ファイルは読み込まれますが、選んだ防具には別の物理ファイルが多かったり足りなかったりします。揺れが少し変わることがあります。",
+  "%s: physics may differ on the armor picked.": "%s: 選んだ防具では物理演算が異なることがあります。",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "選んだ防具はこのMODの物理ファイルの一部を読み込みません。揺れがなかったり不自然だったりすることがあります。「物理演算が合う防具のみ表示」をオンにすると、こうした防具は一覧から外れます。",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "インナーの場所は防具を外したときに見える体です。防具の代わりに素肌の場所に表示されます。"
 }

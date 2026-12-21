@@ -197,9 +197,6 @@
   "Prefab": "Prefab",
   "Data": "Dane",
   "Files inside a pak cannot be moved": "Plików wewnątrz pak nie można przenieść",
-  "Uses files of another armor too. The shape may be off after a move.": "Używa też plików innego pancerza. Po przeniesieniu kształt może się nie zgadzać.",
-  "Physics may differ depending on the armor it moves to.": "Fizyka może się różnić w zależności od pancerza docelowego.",
-  "Several outfits are in the same place. They move together.": "W tym samym miejscu jest kilka strojów. Zostaną przeniesione razem.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Stary plik fizyki (.chain2.13). W obecnej wersji gry fizyka może nie działać.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mod Mangie zaleca się przenosić narzędziami do modów Mangie.",
   "same physics": "ta sama fizyka",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "Gra używa tych plików. Zamknij grę i spróbuj ponownie.",
   "Show only armor with compatible physics": "Pokaż tylko pancerze ze zgodną fizyką",
   "Changed the option storage folders to the new layout (%d mods).": "Foldery przechowywania opcji zmieniono na nową strukturę (modów: %d).",
-  "Not changed: %s\nTried again the next time MO2 starts.": "Nie zmieniono: %s\nKolejna próba przy następnym uruchomieniu MO2."
+  "Not changed: %s\nTried again the next time MO2 starts.": "Nie zmieniono: %s\nKolejna próba przy następnym uruchomieniu MO2.",
+  "Several options have outfits for this armor. They move together.": "Kilka opcji ma stroje dla tego pancerza. Zmieniają się razem.",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Każda opcja ma inny strój w tym samym miejscu pancerza. Wyłączone opcje też są przenoszone na ten sam pancerz, więc opcja włączona później trafi w to samo miejsce.",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Aktualizacja gry zmieniła format plików fizyki na 2.14. Sprawdź, czy jest nowa wersja moda.",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Pliki spakowane w pak nie mogą zmienić ścieżki, więc zostają przy pierwotnym pancerzu.",
+  "%s: physics may differ a little on the armor picked.": "%s: fizyka może być nieco inna na wybranym pancerzu.",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Pliki fizyki moda są wczytywane, ale wybrany pancerz ma dodatkowe pliki fizyki albo brakuje mu niektórych. Kołysanie może być nieco inne.",
+  "%s: physics may differ on the armor picked.": "%s: fizyka może być inna na wybranym pancerzu.",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "Wybrany pancerz nie wczytuje części plików fizyki tego moda. Kołysania może nie być albo może wyglądać dziwnie. Gdy opcja „Pokaż tylko pancerze ze zgodną fizyką” jest włączona, takie pancerze znikają z listy.",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Miejsce bielizny to ciało widoczne bez pancerza. Pojawi się tam zamiast na pancerzu."
 }

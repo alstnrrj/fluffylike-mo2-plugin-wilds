@@ -42,7 +42,8 @@ KIND_MODEL, KIND_HAIR, KIND_AVP = "model", "hair", "avp"
 KIND_MATERIAL, KIND_PHYSICS, KIND_PREFAB, KIND_DATA = "material", "physics", "prefab", "data"
 FILE_KINDS = (KIND_MODEL, KIND_MATERIAL, KIND_PHYSICS, KIND_PREFAB, KIND_HAIR, KIND_AVP, KIND_DATA)
 _BACKUP = re.compile(r"(\.bak\d*)+$")       # a copy a patch tool left ("x.mdf2.45.bak0"): the kind of its original
-WARN_OTHER, WARN_NO_PREFAB, WARN_OUTFITS, WARN_OLD_CHAIN = "other", "no_prefab", "outfits", "old_chain"
+# a row's own warnings; the physics on the armor picked (physics_same) and the innerwear are told by the window
+WARN_OUTFITS, WARN_OLD_CHAIN = "outfits", "old_chain"
 
 _PREFAB = re.compile(r"^natives/stm/gamedesign/equip/_prefab/armor/(female|male)/(\d{3})/(\d{3})/(.+)$")
 _MODEL = re.compile(r"^natives/stm/(?:streaming/)?art/model/character/((?:ch|mh)0[23])/(\d{3})/(\d{3})/(.+)$")
@@ -509,13 +510,7 @@ def _describe(sc, line):
         line.kind = KIND_MODEL
     line.pieces = sorted(set(f.piece for f in files if f.piece and f.piece != "avp"))
     warnings = []
-    if any(f.armor != line.armor for f in files):
-        warnings.append(WARN_OTHER)
     if line.kind == KIND_MODEL:
-        with_prefab = set(f.piece for f in files if f.area == "prefab" and f.piece != "avp")
-        models = set(f.piece for f in files if f.area == "model" and f.piece and not f.hair)
-        if models - with_prefab - {"6"}:        # the slinger has no physics of its own
-            warnings.append(WARN_NO_PREFAB)
         outfits = 0
         for root in sc.roots:
             here = [f for f in files if root in f.where]

@@ -39,13 +39,46 @@ def kinds_tip(line):
                      for kind, n, name in line.parts)
 
 
+IN_PAK = "in_pak"       # a warning of the window's own: some files of the row are inside a pak
+
+
 def warning_text(warning):
     return {
-        armor_move.WARN_OTHER: tr("Uses files of another armor too. The shape may be off after a move."),
-        armor_move.WARN_NO_PREFAB: tr("Physics may differ depending on the armor it moves to."),
-        armor_move.WARN_OUTFITS: tr("Several outfits are in the same place. They move together."),
+        armor_move.WARN_OUTFITS: tr("Several options have outfits for this armor. They move together."),
         armor_move.WARN_OLD_CHAIN: tr("Old physics file (.chain2.13). Physics may not work in the current game."),
+        IN_PAK: tr("Files inside a pak cannot be moved"),
     }.get(warning, "")
+
+
+def warning_tip(warning):
+    """What a warning line says when the mouse is on it: why, and what to do."""
+    return {
+        armor_move.WARN_OUTFITS: tr("Each option has a different outfit in the same armor place. Options that are "
+                                    "off move to the same armor too, so turning on another option later still puts "
+                                    "it in the same place."),
+        armor_move.WARN_OLD_CHAIN: tr("A game update changed the physics file format to 2.14. Check whether there is "
+                                      "a new version of the mod."),
+        IN_PAK: tr("Files packed in a pak cannot have their paths changed, so they stay at the original armor."),
+    }.get(warning, "")
+
+
+def picked_warnings(name, armor, physics):
+    """[(line, tooltip)] for a row moving to armor, whose physics there are physics (armor_move.physics_same)."""
+    out = []
+    if physics == armor_move.PHYSICS_READ:
+        out.append(("\u26a0 " + tr("%s: physics may differ a little on the armor picked.") % name,
+                    tr("The mod's physics files are read, but the armor picked has other physics files too, or lacks "
+                       "some. The sway may differ a little.")))
+    elif physics == armor_move.PHYSICS_OFF:
+        out.append(("\u26a0 " + tr("%s: physics may differ on the armor picked.") % name,
+                    tr("The armor picked does not read some of this mod's physics files. The sway may be missing or "
+                       "look off. With \"Show only armor with compatible physics\" on, such armor is left out of the "
+                       "list.")))
+    if armor in armor_move.INNERWEAR:
+        out.append(("\u26a0 " + tr("%s: shown where no armor is worn.") % name,
+                    tr("The innerwear place is the body shown when no armor is worn. It shows there instead of on an "
+                       "armor.")))
+    return out
 
 
 BACK = "\x00back"           # a row's list item "Back to the original: ..." (armor_move.undo_lines)
@@ -127,7 +160,9 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self._scan = None
         self._combos = {}               # (armor, body) -> its "Move to" list
         self._search_text = ""          # what the search box holds
-        self._warnings = []             # the warnings fill() found; the innerwear ones follow what is picked
+        self._warnings = []             # [(line, tooltip)] fill() found; the physics and innerwear ones follow what is picked
+        self.shown_warnings = []        # [(line, tooltip)] on show now
+        self._warn_labels = []
         self._row_names = {}            # (armor, body) -> the row's name, as the warnings show it
         self.changed = False
         self.setWindowTitle(tr("Move armor - %s") % name)
@@ -150,10 +185,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         for col in range(3):
             header.setSectionResizeMode(col, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(3, QtWidgets.QHeaderView.ResizeMode.Stretch)
-        self.warn = QtWidgets.QLabel()
-        self.warn.setWordWrap(True)
-        self.warn.setTextFormat(Qt.TextFormat.PlainText)
-        self.warn.setStyleSheet("QLabel { color: %s; }" % ui.NOTE_WARN)
+        self.warn = QtWidgets.QWidget()            # one label for each warning, each with its own tooltip
+        self._warn_lay = QtWidgets.QVBoxLayout(self.warn)
+        self._warn_lay.setContentsMargins(0, 0, 0, 0)
+        self._warn_lay.setSpacing(0)
 
         self.compatible = QtWidgets.QCheckBox(tr("Show only armor with compatible physics"))
         self.compatible.setChecked(self._compatible_saved())
@@ -291,10 +326,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             self._combos[line.key] = combo
             name = label.rsplit("  ", 1)[0]
             self._row_names[line.key] = name
-            for w in line.warnings:
-                warnings.append("\u26a0 %s: %s" % (name, warning_text(w)))
-            if line.in_pak:
-                warnings.append("\u26a0 %s: %s" % (name, tr("Files inside a pak cannot be moved")))
+            for w in line.warnings + ([IN_PAK] if line.in_pak else []):
+                warnings.append(("\u26a0 %s: %s" % (name, warning_text(w)), warning_tip(w)))
         self._warnings = warnings
         self._update_buttons()
 
@@ -308,12 +341,26 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         return out
 
     def _show_warnings(self, picked):
-        """The warnings of the mod, then one for each row that is to move to an innerwear."""
+        """The warnings of the mod, then those of the armor picked for each row (its physics there, an innerwear)."""
         warnings = list(self._warnings)
         for key, armor in picked.items():
-            if armor in armor_move.INNERWEAR:
-                warnings.append("\u26a0 " + tr("%s: shown where no armor is worn.") % self._row_names.get(key, key[0]))
-        self.warn.setText("\n".join(warnings))
+            if armor == BACK:
+                continue
+            physics = dict((a, p) for a, _t, p in self._target_cache.get(key, ())).get(armor)
+            warnings += picked_warnings(self._row_names.get(key, key[0]), armor, physics)
+        self.shown_warnings = warnings
+        for label in self._warn_labels:
+            label.setParent(None)
+            label.deleteLater()
+        self._warn_labels = []
+        for text, tip in warnings:
+            label = QtWidgets.QLabel(text)
+            label.setWordWrap(True)
+            label.setTextFormat(Qt.TextFormat.PlainText)
+            label.setStyleSheet("QLabel { color: %s; }" % ui.NOTE_WARN)
+            label.setToolTip(tip)
+            self._warn_lay.addWidget(label)
+            self._warn_labels.append(label)
         self.warn.setVisible(bool(warnings))
 
     def _update_buttons(self, *_):

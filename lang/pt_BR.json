@@ -197,9 +197,6 @@
   "Prefab": "Prefab",
   "Data": "Dados",
   "Files inside a pak cannot be moved": "Arquivos dentro de um pak não podem ser movidos",
-  "Uses files of another armor too. The shape may be off after a move.": "Usa também arquivos de outra armadura. Depois de mover, a forma pode ficar desalinhada.",
-  "Physics may differ depending on the armor it moves to.": "A física pode variar conforme a armadura de destino.",
-  "Several outfits are in the same place. They move together.": "Há vários trajes no mesmo lugar. Eles são movidos juntos.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Arquivo de física antigo (.chain2.13). A física pode não funcionar no jogo atual.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Para um mod da Mangie, recomenda-se movê-lo com as ferramentas para mods da Mangie.",
   "same physics": "mesma física",
@@ -217,5 +214,14 @@
   "The game is using the files. Close the game and try again.": "O jogo está usando os arquivos. Feche o jogo e tente novamente.",
   "Show only armor with compatible physics": "Mostrar só armaduras com física compatível",
   "Changed the option storage folders to the new layout (%d mods).": "As pastas de armazenamento de opções foram alteradas para a nova estrutura (%d mods).",
-  "Not changed: %s\nTried again the next time MO2 starts.": "Não alterados: %s\nSerá tentado novamente na próxima vez que o MO2 iniciar."
+  "Not changed: %s\nTried again the next time MO2 starts.": "Não alterados: %s\nSerá tentado novamente na próxima vez que o MO2 iniciar.",
+  "Several options have outfits for this armor. They move together.": "Várias opções têm trajes para esta armadura. Eles são alterados juntos.",
+  "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Cada opção tem um traje diferente no mesmo lugar de armadura. As opções desativadas também vão para a mesma armadura, então uma opção ativada depois fica no mesmo lugar.",
+  "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Uma atualização do jogo mudou o formato dos arquivos de física para 2.14. Verifique se há uma nova versão do mod.",
+  "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Arquivos empacotados em um pak não podem mudar de caminho, então ficam na armadura original.",
+  "%s: physics may differ a little on the armor picked.": "%s: a física pode ser um pouco diferente na armadura escolhida.",
+  "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Os arquivos de física do mod são lidos, mas a armadura escolhida tem outros arquivos de física a mais ou faltam alguns. O balanço pode ser um pouco diferente.",
+  "%s: physics may differ on the armor picked.": "%s: a física pode ser diferente na armadura escolhida.",
+  "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "A armadura escolhida não lê alguns arquivos de física deste mod. O balanço pode faltar ou parecer estranho. Com \"Mostrar só armaduras com física compatível\" ativado, essas armaduras saem da lista.",
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "O lugar da roupa íntima é o corpo visto sem armadura. Ele aparece ali em vez de em uma armadura."
 }

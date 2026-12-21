@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "Die gewählte Rüstung hat für diese Teile kein Modell. Sie werden im Spiel nicht angezeigt. Die anderen Teile werden wie gewohnt geändert.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "Die gewählte Rüstung nutzt an diesem Teil Stoffphysik (gpuc). Beim Laden des Spiels kann die Form kaputt aussehen; Teil ab- und wieder anlegen behebt es.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: Die Form kann beim Spielstart kaputt aussehen (Stoffphysik).",
-  "different cloth physics": "andere Stoffphysik"
+  "different cloth physics": "andere Stoffphysik",
+  "hair hidden": "Haare verborgen",
+  "hair shown": "Haare sichtbar",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: Mit Helm werden die Haare verborgen.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Diese Mod hat keine Rüstungseinstellungsdatei (avp), daher gelten die Einstellungen der gewählten Rüstung. Sie verbergen die Haare, wenn der Helm getragen wird.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: Die Haare sind auch mit Helm sichtbar.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Diese Mod hat keine Rüstungseinstellungsdatei (avp), daher gelten die Einstellungen der gewählten Rüstung. Die ursprüngliche Rüstung verbarg die Haare, die gewählte nicht; die Haare können durch den Helm ragen."
 }

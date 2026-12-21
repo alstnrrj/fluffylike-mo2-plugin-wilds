@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "L'armure choisie n'a pas de modèle pour ces pièces. Elles ne s'affichent pas en jeu. Les autres pièces sont changées normalement.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "L'armure choisie utilise une physique de tissu (gpuc) sur cette pièce. Sa forme peut se déformer au chargement du jeu ; retirer puis remettre la pièce corrige cela.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s : la forme peut se déformer au lancement du jeu (physique de tissu).",
-  "different cloth physics": "physique de tissu différente"
+  "different cloth physics": "physique de tissu différente",
+  "hair hidden": "cheveux masqués",
+  "hair shown": "cheveux visibles",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s : les cheveux sont masqués avec le casque.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Ce mod n'a pas de fichier de réglages d'armure (avp) ; les réglages de l'armure choisie sont donc utilisés. Ils masquent les cheveux quand le casque est porté.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s : les cheveux restent visibles avec le casque.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Ce mod n'a pas de fichier de réglages d'armure (avp) ; les réglages de l'armure choisie sont donc utilisés. L'armure d'origine masquait les cheveux, mais pas celle choisie : les cheveux peuvent dépasser du casque."
 }

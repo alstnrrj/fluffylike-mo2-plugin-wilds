@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "選んだ防具にはこの部位のモデルがありません。この部位はゲーム内で表示されません。ほかの部位は通常どおり変更されます。",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "選んだ防具はこの部位に布の物理演算(gpuc)を使います。ゲームの読み込み時に形が崩れることがあり、その部位を外して着け直すと戻ります。",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: ゲーム起動時に形が崩れることがあります(布の物理演算)。",
-  "different cloth physics": "布の物理演算が異なる"
+  "different cloth physics": "布の物理演算が異なる",
+  "hair hidden": "髪が隠れる",
+  "hair shown": "髪が見える",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: 頭防具を着けると髪が隠れます。",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "このMODには防具設定ファイル(avp)がないため、選んだ防具の設定が使われます。その設定では頭防具を着けると髪が隠れます。",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: 頭防具を着けても髪が見えます。",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "このMODには防具設定ファイル(avp)がないため、選んだ防具の設定が使われます。元の防具は髪を隠していましたが、選んだ防具は隠さないため、髪が頭防具からはみ出すことがあります。"
 }

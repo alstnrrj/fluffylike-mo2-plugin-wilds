@@ -62,13 +62,15 @@ class InUse(Exception):
 # ---------------------------------------------------------------- the game's own prefabs
 
 _refs = {}
+HIDE_HAIR = "hide_hair"
 
 
 def load_refs(path=None):
     """{"slots": {armor: {body: {piece: [model paths]}}}, "female_avp": {armor: armor},
     "owners": {model path: {(armor, body)}}, "hair": {hair adjust folder: {(armor, body)}}} from armor_refs.json
     (read once). Empty if it cannot be read. The hair adjust files of a helm sit in one folder (under ch02) that
-    both bodies' lists name: slots[armor][body]["hair"] gives the folders."""
+    both bodies' lists name: slots[armor][body]["hair"] gives the folders. slots[armor][body]["hide_hair"] is 1 where
+    the avp hides the hair under the helm."""
     path = path or REFS
     if path not in _refs:
         table = {"slots": {}, "female_avp": {}, "owners": {}, "hair": {}}
@@ -80,6 +82,8 @@ def load_refs(path=None):
             for armor, bodies in data["slots"].items():
                 for body, pieces in bodies.items():
                     for piece, refs in pieces.items():
+                        if piece == HIDE_HAIR:
+                            continue
                         for r in refs:
                             table["hair" if piece == "hair" else "owners"].setdefault(r, set()).add((armor, body))
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -595,9 +599,31 @@ def physics_same(sc, line, new, refs=None):
     return found
 
 
+# How the hair under the helm changes on another armor (hair_change): an avp hides the hair or not, each body its own
+# value. Ver.R Seregios F-F, with no avp, lost its hair on Bone (F) (user, 2026-12-21).
+HAIR_HIDDEN, HAIR_SHOWN = "hidden", "shown"
+
+
+def hair_change(sc, line, new, refs=None):
+    """HAIR_HIDDEN or HAIR_SHOWN when the row's helm, moved to armor new, hides the hair where the old armor did not,
+    or the other way round; None when nothing changes. A mod with its own avp for the row's body keeps its value (the
+    avp moves along); without one, the game's avp of the new armor is used."""
+    refs = refs or load_refs()
+    if line.kind != KIND_MODEL or "3" not in row_pieces(sc, line):
+        return None
+    if any(sc.files[k].area == "prefab" and sc.files[k].piece == "avp" for k in line.files):
+        return None
+    slots = refs["slots"]
+    before = bool(slots.get(line.armor, {}).get(line.body, {}).get(HIDE_HAIR))
+    after = bool(slots.get(new, {}).get(line.body, {}).get(HIDE_HAIR))
+    if before == after:
+        return None
+    return HAIR_HIDDEN if after else HAIR_SHOWN
+
+
 def target_info(sc, line, new, others=None, refs=None):
     """{"physics": PHYSICS_SAME/PHYSICS_READ/PHYSICS_OFF/PHYSICS_CLOTH/None, "no_slinger": the old armor has a slinger and the new one has none,
-    "used": [other enabled mods that change the new armor on this body], "missing": [the row's pieces the new
+    "used": [other enabled mods that change the new armor on this body], "hair": hair_change, "missing": [the row's pieces the new
     armor has none of (missing_pieces)]}. With a piece missing there is no physics verdict: the same or not means
     nothing for a piece that does not show."""
     refs = refs or load_refs()
@@ -608,6 +634,7 @@ def target_info(sc, line, new, others=None, refs=None):
     return {"missing": missing,
             "physics": physics_same(sc, line, new, refs) if line.kind == KIND_MODEL and not missing else None,
             "no_slinger": bool(line.kind == KIND_MODEL and had and not has),
+            "hair": hair_change(sc, line, new, refs),
             "used": sorted((others or {}).get((new, line.body), []), key=str.lower)}
 
 

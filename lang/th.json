@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "เกราะที่เลือกไม่มีโมเดลของชิ้นส่วนเหล่านี้ จึงไม่แสดงในเกม ชิ้นส่วนอื่นเปลี่ยนตามปกติ",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "เกราะที่เลือกใช้ฟิสิกส์ผ้า (gpuc) ที่ชิ้นส่วนนี้ รูปทรงอาจเสียเมื่อเกมโหลด ถอดชิ้นส่วนนั้นแล้วสวมใหม่จะกลับเป็นปกติ",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: รูปทรงอาจเสียเมื่อเริ่มเกม (ฟิสิกส์ผ้า)",
-  "different cloth physics": "ฟิสิกส์ผ้าต่างกัน"
+  "different cloth physics": "ฟิสิกส์ผ้าต่างกัน",
+  "hair hidden": "ซ่อนผม",
+  "hair shown": "แสดงผม",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: ผมจะถูกซ่อนเมื่อสวมหมวก",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "ม็อดนี้ไม่มีไฟล์ตั้งค่าชุดเกราะ (avp) จึงใช้การตั้งค่าของชุดเกราะที่เลือก ซึ่งจะซ่อนผมเมื่อสวมหมวก",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: ผมยังแสดงอยู่แม้สวมหมวก",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "ม็อดนี้ไม่มีไฟล์ตั้งค่าชุดเกราะ (avp) จึงใช้การตั้งค่าของชุดเกราะที่เลือก ชุดเกราะเดิมซ่อนผม แต่ชุดที่เลือกไม่ซ่อน ผมจึงอาจโผล่ออกนอกหมวก"
 }

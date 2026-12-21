@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "A armadura escolhida não tem modelo para essas peças. Elas não aparecem no jogo. As outras peças são alteradas normalmente.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "A armadura escolhida usa física de tecido (gpuc) nesta peça. A forma pode quebrar quando o jogo carrega; tirar a peça e vesti-la de novo corrige.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: a forma pode quebrar ao iniciar o jogo (física de tecido).",
-  "different cloth physics": "física de tecido diferente"
+  "different cloth physics": "física de tecido diferente",
+  "hair hidden": "cabelo oculto",
+  "hair shown": "cabelo visível",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: o cabelo fica oculto ao usar o elmo.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Este mod não tem arquivo de configuração de armadura (avp), então são usadas as configurações da armadura escolhida. Elas ocultam o cabelo ao usar o elmo.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: o cabelo aparece mesmo com o elmo.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod não tem arquivo de configuração de armadura (avp), então são usadas as configurações da armadura escolhida. A armadura original ocultava o cabelo, mas a escolhida não, então o cabelo pode atravessar o elmo."
 }

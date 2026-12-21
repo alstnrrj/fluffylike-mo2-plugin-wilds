@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: the shape may break when the game starts (cloth physics).",
-  "different cloth physics": "different cloth physics"
+  "different cloth physics": "different cloth physics",
+  "hair hidden": "hair hidden",
+  "hair shown": "hair shown",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: the hair is hidden when the helm is worn.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: the hair shows even with the helm on.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm."
 }

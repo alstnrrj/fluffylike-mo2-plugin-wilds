@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "الدرع المختار لا يحتوي على نموذج لهذه القطع. لن تظهر في اللعبة. تتغير القطع الأخرى كالمعتاد.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "يستخدم الدرع المختار فيزياء القماش (gpuc) في هذه القطعة. قد يتشوه شكلها عند تحميل اللعبة، وخلع القطعة ثم ارتداؤها مجددًا يصلح ذلك.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: قد يتشوه الشكل عند بدء اللعبة (فيزياء القماش).",
-  "different cloth physics": "فيزياء قماش مختلفة"
+  "different cloth physics": "فيزياء قماش مختلفة",
+  "hair hidden": "الشعر مخفي",
+  "hair shown": "الشعر ظاهر",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: يُخفى الشعر عند ارتداء الخوذة.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "لا يحتوي هذا المود على ملف إعدادات الدرع (avp)، لذا تُستخدم إعدادات الدرع المختار. وهي تُخفي الشعر عند ارتداء الخوذة.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: يظهر الشعر حتى مع ارتداء الخوذة.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "لا يحتوي هذا المود على ملف إعدادات الدرع (avp)، لذا تُستخدم إعدادات الدرع المختار. كان الدرع الأصلي يُخفي الشعر، لكن الدرع المختار لا يفعل، لذا قد يبرز الشعر من الخوذة."
 }

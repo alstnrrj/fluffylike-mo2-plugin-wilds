@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "La armadura elegida no tiene modelo para estas piezas. No se muestran en el juego. Las demás piezas se cambian con normalidad.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "La armadura elegida usa física de tela (gpuc) en esta pieza. Su forma puede romperse al cargar el juego; quitar la pieza y volver a ponerla lo arregla.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: la forma puede romperse al iniciar el juego (física de tela).",
-  "different cloth physics": "física de tela distinta"
+  "different cloth physics": "física de tela distinta",
+  "hair hidden": "pelo oculto",
+  "hair shown": "pelo visible",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: el pelo se oculta al llevar el casco.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Este mod no tiene archivo de ajustes de armadura (avp), así que se usan los ajustes de la armadura elegida. Ocultan el pelo al llevar el casco.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: el pelo se ve aunque se lleve el casco.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod no tiene archivo de ajustes de armadura (avp), así que se usan los ajustes de la armadura elegida. La armadura original ocultaba el pelo, pero la elegida no, así que el pelo puede asomar por el casco."
 }

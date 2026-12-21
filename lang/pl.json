@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "Wybrany pancerz nie ma modelu tych części. Nie będą widoczne w grze. Pozostałe części zostaną zmienione normalnie.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "Wybrany pancerz używa fizyki tkaniny (gpuc) na tej części. Przy wczytywaniu gry kształt może się zepsuć; zdjęcie i ponowne założenie części to naprawia.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: kształt może się zepsuć przy uruchomieniu gry (fizyka tkaniny).",
-  "different cloth physics": "inna fizyka tkaniny"
+  "different cloth physics": "inna fizyka tkaniny",
+  "hair hidden": "włosy ukryte",
+  "hair shown": "włosy widoczne",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: po założeniu hełmu włosy są ukryte.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Ten mod nie ma pliku ustawień pancerza (avp), więc używane są ustawienia wybranego pancerza. Ukrywają one włosy po założeniu hełmu.",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s: włosy są widoczne nawet w hełmie.",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Ten mod nie ma pliku ustawień pancerza (avp), więc używane są ustawienia wybranego pancerza. Pierwotny pancerz ukrywał włosy, a wybrany nie, więc włosy mogą wystawać spod hełmu."
 }

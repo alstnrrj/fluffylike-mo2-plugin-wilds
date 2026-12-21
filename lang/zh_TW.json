@@ -231,5 +231,11 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "所選防具沒有這些部位的模型。這些部位在遊戲中不會顯示。其他部位照常變更。",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "所選防具在此部位使用布料物理（gpuc）。遊戲載入時外形可能破損，卸下該部位後重新穿上即可恢復。",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s：啟動遊戲時外形可能破損（布料物理）。",
-  "different cloth physics": "布料物理效果不同"
+  "different cloth physics": "布料物理效果不同",
+  "hair hidden": "頭髮隱藏",
+  "hair shown": "頭髮顯示",
+  "%s → %s: the hair is hidden when the helm is worn.": "%s → %s：戴上頭部防具時頭髮會被隱藏。",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "此模組沒有防具設定檔(avp)，因此會使用所選防具的設定。該設定會在戴上頭部防具時隱藏頭髮。",
+  "%s → %s: the hair shows even with the helm on.": "%s → %s：戴上頭部防具時頭髮仍會顯示。",
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "此模組沒有防具設定檔(avp)，因此會使用所選防具的設定。原防具會隱藏頭髮，但所選防具不會，頭髮可能從頭部防具中露出。"
 }

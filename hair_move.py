@@ -113,7 +113,7 @@ class Line(object):
         self.bodies = []            # "F"/"M" the row's meshes, prefabs or adjust files are for
         self.in_pak = False         # a pak of the mod changes this hairstyle too (those files cannot be moved)
         self.movable = True         # False: only in a pak
-        self.off = False            # every file of it is in options that are turned off
+        self.off = False            # every hair file of it (not the adjust files) is in options turned off
         self.adjust = 0             # helm hair adjust files
 
     @property
@@ -223,7 +223,9 @@ def scan(mod_path, table=None):
                              | set(paks.get(line.num, ())))
         line.adjust = sum(len(f.where) for f in files if f.kind == KIND_ADJUST)
         line.in_pak = line.num in paks
-        line.off = bool(on is not None and line.files and not any(r in on for f in files for r in f.where))
+        # by the options with the hair itself: helm adjust files alone turned on do not show the hairstyle
+        line.off = bool(on is not None and line.files
+                        and not any(r in on for f in files if f.kind != KIND_ADJUST for r in f.where))
     return sc
 
 

@@ -312,5 +312,620 @@
   "901/0006": null,
   "901/0007": null
  },
+ "prefabs": {
+  "000/0001": [
+   "art/model/character/ch01/000/0/001/ch01_000_0001.chain2",
+   "art/model/character/ch01/000/0/001/ch01_000_0001.mdf2",
+   "art/model/character/ch01/000/0/001/ch01_000_0001.mesh"
+  ],
+  "000/0002": [
+   "art/model/character/ch01/000/0/002/ch01_000_0002.chain2",
+   "art/model/character/ch01/000/0/002/ch01_000_0002.mdf2",
+   "art/model/character/ch01/000/0/002/ch01_000_0002.mesh"
+  ],
+  "000/0003": [
+   "art/model/character/ch01/000/0/003/ch01_000_0003.chain2",
+   "art/model/character/ch01/000/0/003/ch01_000_0003.mdf2",
+   "art/model/character/ch01/000/0/003/ch01_000_0003.mesh"
+  ],
+  "000/0004": [
+   "art/model/character/ch01/000/0/004/ch01_000_0004.chain2",
+   "art/model/character/ch01/000/0/004/ch01_000_0004.mdf2",
+   "art/model/character/ch01/000/0/004/ch01_000_0004.mesh"
+  ],
+  "000/0005": [
+   "art/model/character/ch01/000/0/005/ch01_000_0005.chain2",
+   "art/model/character/ch01/000/0/005/ch01_000_0005.mdf2",
+   "art/model/character/ch01/000/0/005/ch01_000_0005.mesh",
+   "art/model/character/ch01/000/0/005/ch01_000_0005.mot"
+  ],
+  "000/0006": [
+   "art/model/character/ch01/000/0/006/ch01_000_0006.chain2",
+   "art/model/character/ch01/000/0/006/ch01_000_0006.mdf2",
+   "art/model/character/ch01/000/0/006/ch01_000_0006.mesh",
+   "art/model/character/ch01/000/0/006/ch01_000_0006.mot"
+  ],
+  "000/0007": [
+   "art/model/character/ch01/000/0/007/ch01_000_0007.chain2",
+   "art/model/character/ch01/000/0/007/ch01_000_0007.mdf2",
+   "art/model/character/ch01/000/0/007/ch01_000_0007.mesh",
+   "art/model/character/ch01/000/0/007/ch01_000_0007.mot"
+  ],
+  "000/0008": [
+   "art/model/character/ch01/000/0/008/ch01_000_0008.chain2",
+   "art/model/character/ch01/000/0/008/ch01_000_0008.mdf2",
+   "art/model/character/ch01/000/0/008/ch01_000_0008.mesh",
+   "art/model/character/ch01/000/0/008/ch01_000_0008.mot"
+  ],
+  "000/0009": [
+   "art/model/character/ch01/000/0/009/ch01_000_0009.chain2",
+   "art/model/character/ch01/000/0/009/ch01_000_0009.mdf2",
+   "art/model/character/ch01/000/0/009/ch01_000_0009.mesh"
+  ],
+  "000/0010": [
+   "art/model/character/ch01/000/0/010/ch01_000_0010.chain2",
+   "art/model/character/ch01/000/0/010/ch01_000_0010.mdf2",
+   "art/model/character/ch01/000/0/010/ch01_000_0010.mesh",
+   "art/model/character/ch01/000/0/010/ch01_000_0010.mot"
+  ],
+  "000/0011": [
+   "art/model/character/ch01/000/0/011/ch01_000_0011.chain2",
+   "art/model/character/ch01/000/0/011/ch01_000_0011.mdf2",
+   "art/model/character/ch01/000/0/011/ch01_000_0011.mesh",
+   "art/model/character/ch01/000/0/011/ch01_000_0011.mot"
+  ],
+  "000/0012": [
+   "art/model/character/ch01/000/0/012/ch01_000_0012.chain2",
+   "art/model/character/ch01/000/0/012/ch01_000_0012.mdf2",
+   "art/model/character/ch01/000/0/012/ch01_000_0012.mesh"
+  ],
+  "000/0013": [
+   "art/model/character/ch01/000/0/013/ch01_000_0013.chain2",
+   "art/model/character/ch01/000/0/013/ch01_000_0013.mdf2",
+   "art/model/character/ch01/000/0/013/ch01_000_0013.mesh",
+   "art/model/character/ch01/000/0/013/ch01_000_0013.mot"
+  ],
+  "000/0014": [
+   "art/model/character/ch01/000/0/014/ch01_000_0014.chain2",
+   "art/model/character/ch01/000/0/014/ch01_000_0014.mdf2",
+   "art/model/character/ch01/000/0/014/ch01_000_0014.mesh",
+   "art/model/character/ch01/000/0/014/ch01_000_0014.mot"
+  ],
+  "000/0015": [
+   "art/model/character/ch01/000/0/015/ch01_000_0015.chain2",
+   "art/model/character/ch01/000/0/015/ch01_000_0015.mdf2",
+   "art/model/character/ch01/000/0/015/ch01_000_0015.mesh",
+   "art/model/character/ch01/000/0/015/ch01_000_0015.mot"
+  ],
+  "000/0016": [
+   "art/model/character/ch01/000/0/016/ch01_000_0016.chain2",
+   "art/model/character/ch01/000/0/016/ch01_000_0016.mdf2",
+   "art/model/character/ch01/000/0/016/ch01_000_0016.mesh"
+  ],
+  "000/0017": [
+   "art/model/character/ch01/000/0/017/ch01_000_0017.chain2",
+   "art/model/character/ch01/000/0/017/ch01_000_0017.mdf2",
+   "art/model/character/ch01/000/0/017/ch01_000_0017.mesh"
+  ],
+  "000/0018": [
+   "art/model/character/ch01/000/0/018/ch01_000_0018.chain2",
+   "art/model/character/ch01/000/0/018/ch01_000_0018.mdf2",
+   "art/model/character/ch01/000/0/018/ch01_000_0018.mesh"
+  ],
+  "000/0019": [
+   "art/model/character/ch01/000/0/019/ch01_000_0019.chain2",
+   "art/model/character/ch01/000/0/019/ch01_000_0019.mdf2",
+   "art/model/character/ch01/000/0/019/ch01_000_0019.mesh",
+   "art/model/character/ch01/000/0/019/ch01_000_0019.mot"
+  ],
+  "000/0020": [
+   "art/model/character/ch01/000/0/020/ch01_000_0020.mdf2",
+   "art/model/character/ch01/000/0/020/ch01_000_0020.mesh"
+  ],
+  "000/0021": [
+   "art/model/character/ch01/000/0/021/ch01_000_0021.chain2",
+   "art/model/character/ch01/000/0/021/ch01_000_0021.mdf2",
+   "art/model/character/ch01/000/0/021/ch01_000_0021.mesh"
+  ],
+  "000/0022": [
+   "art/model/character/ch01/000/0/022/ch01_000_0022.chain2",
+   "art/model/character/ch01/000/0/022/ch01_000_0022.mdf2",
+   "art/model/character/ch01/000/0/022/ch01_000_0022.mesh",
+   "art/model/character/ch01/000/0/022/ch01_000_0022.mot"
+  ],
+  "000/0023": [
+   "art/model/character/ch01/000/0/023/ch01_000_0023.chain2",
+   "art/model/character/ch01/000/0/023/ch01_000_0023.mdf2",
+   "art/model/character/ch01/000/0/023/ch01_000_0023.mesh"
+  ],
+  "000/0024": [
+   "art/model/character/ch01/000/0/024/ch01_000_0024.mdf2",
+   "art/model/character/ch01/000/0/024/ch01_000_0024.mesh"
+  ],
+  "000/0025": [
+   "art/model/character/ch01/000/0/025/ch01_000_0025.chain2",
+   "art/model/character/ch01/000/0/025/ch01_000_0025.mdf2",
+   "art/model/character/ch01/000/0/025/ch01_000_0025.mesh"
+  ],
+  "000/0026": [
+   "art/model/character/ch01/000/0/026/ch01_000_0026.chain2",
+   "art/model/character/ch01/000/0/026/ch01_000_0026.mdf2",
+   "art/model/character/ch01/000/0/026/ch01_000_0026.mesh"
+  ],
+  "000/0027": [
+   "art/model/character/ch01/000/0/027/ch01_000_0027.chain2",
+   "art/model/character/ch01/000/0/027/ch01_000_0027.mdf2",
+   "art/model/character/ch01/000/0/027/ch01_000_0027.mesh"
+  ],
+  "000/0028": [
+   "art/model/character/ch01/000/0/028/ch01_000_0028.chain2",
+   "art/model/character/ch01/000/0/028/ch01_000_0028.mdf2",
+   "art/model/character/ch01/000/0/028/ch01_000_0028.mesh"
+  ],
+  "000/0029": [
+   "art/model/character/ch01/000/0/029/ch01_000_0029.chain2",
+   "art/model/character/ch01/000/0/029/ch01_000_0029.mdf2",
+   "art/model/character/ch01/000/0/029/ch01_000_0029.mesh"
+  ],
+  "000/0030": [
+   "art/model/character/ch01/000/0/030/ch01_000_0030.chain2",
+   "art/model/character/ch01/000/0/030/ch01_000_0030.mdf2",
+   "art/model/character/ch01/000/0/030/ch01_000_0030.mesh"
+  ],
+  "000/0500": [
+   "art/model/character/ch01/000/0/500/ch01_000_0500.mesh",
+   "art/model/character/ch01/001/0/500/ch01_001_0500.chain2",
+   "art/model/character/ch01/001/0/500/ch01_001_0500.mdf2",
+   "art/model/character/ch01/001/0/500/ch01_001_0500.mot"
+  ],
+  "000/0501": [
+   "art/model/character/ch01/000/0/501/ch01_000_0501.mesh",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.chain2",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mdf2",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mot"
+  ],
+  "000/0502": [
+   "art/model/character/ch01/000/0/502/ch01_000_0502.mesh",
+   "art/model/character/ch01/001/0/502/ch01_001_0502.chain2",
+   "art/model/character/ch01/001/0/502/ch01_001_0502.mdf2",
+   "art/model/character/ch01/001/0/502/ch01_001_0502_1.mot"
+  ],
+  "000/0503": [
+   "art/model/character/ch01/000/0/503/ch01_000_0503.mesh",
+   "art/model/character/ch01/001/0/503/ch01_001_0503.chain2",
+   "art/model/character/ch01/001/0/503/ch01_001_0503.mdf2"
+  ],
+  "000/0504": [
+   "art/model/character/ch01/000/0/504/ch01_000_0504.mesh",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.chain2",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mdf2",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mot"
+  ],
+  "000/0505": [
+   "art/model/character/ch01/000/0/505/ch01_000_0505.mesh",
+   "art/model/character/ch01/001/0/505/ch01_001_0505.chain2",
+   "art/model/character/ch01/001/0/505/ch01_001_0505.mdf2",
+   "art/model/character/ch01/001/0/505/ch01_001_0505.mot"
+  ],
+  "000/0506": [
+   "art/model/character/ch01/000/0/506/ch01_000_0506.mesh",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.chain2",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mdf2",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mot"
+  ],
+  "000/0507": [
+   "art/model/character/ch01/000/0/507/ch01_000_0507.mesh",
+   "art/model/character/ch01/001/0/507/ch01_001_0507.chain2",
+   "art/model/character/ch01/001/0/507/ch01_001_0507.mdf2",
+   "art/model/character/ch01/001/0/507/ch01_001_0507.mot"
+  ],
+  "000/0508": [
+   "art/model/character/ch01/000/0/508/ch01_000_0508.mesh",
+   "art/model/character/ch01/001/0/508/ch01_001_0508.chain2",
+   "art/model/character/ch01/001/0/508/ch01_001_0508.mdf2"
+  ],
+  "000/0509": [
+   "art/model/character/ch01/000/0/509/ch01_000_0509.mesh",
+   "art/model/character/ch01/001/0/509/ch01_001_0509.chain2",
+   "art/model/character/ch01/001/0/509/ch01_001_0509.mdf2",
+   "art/model/character/ch01/001/0/509/ch01_001_0509.mot"
+  ],
+  "000/0510": [
+   "art/model/character/ch01/000/0/510/ch01_000_0510.mesh",
+   "art/model/character/ch01/001/0/510/ch01_001_0510.chain2",
+   "art/model/character/ch01/001/0/510/ch01_001_0510.mdf2",
+   "art/model/character/ch01/001/0/510/ch01_001_0510.mot"
+  ],
+  "000/0511": [
+   "art/model/character/ch01/000/0/511/ch01_000_0511.mesh",
+   "art/model/character/ch01/001/0/511/ch01_001_0511.chain2",
+   "art/model/character/ch01/001/0/511/ch01_001_0511.mdf2",
+   "art/model/character/ch01/001/0/511/ch01_001_0511.mot"
+  ],
+  "000/0512": [
+   "art/model/character/ch01/000/0/512/ch01_000_0512.mesh",
+   "art/model/character/ch01/001/0/512/ch01_001_0512.chain2",
+   "art/model/character/ch01/001/0/512/ch01_001_0512.mdf2",
+   "art/model/character/ch01/001/0/512/ch01_001_0512.mot"
+  ],
+  "000/0513": [
+   "art/model/character/ch01/000/0/513/ch01_000_0513.chain2",
+   "art/model/character/ch01/000/0/513/ch01_000_0513.mesh",
+   "art/model/character/ch01/001/0/513/ch01_001_0513.mdf2",
+   "art/model/character/ch01/001/0/513/ch01_001_0513.mot"
+  ],
+  "000/0514": [
+   "art/model/character/ch01/000/0/514/ch01_000_0514.mesh",
+   "art/model/character/ch01/001/0/514/ch01_001_0514.chain2",
+   "art/model/character/ch01/001/0/514/ch01_001_0514.mdf2",
+   "art/model/character/ch01/001/0/514/ch01_001_0514.mot"
+  ],
+  "000/0515": [
+   "art/model/character/ch01/000/0/515/ch01_000_0515.mesh",
+   "art/model/character/ch01/001/0/515/ch01_001_0515.chain2",
+   "art/model/character/ch01/001/0/515/ch01_001_0515.mdf2"
+  ],
+  "000/0516": [
+   "art/model/character/ch01/000/0/516/ch01_000_0516.mesh",
+   "art/model/character/ch01/001/0/516/ch01_001_0516.chain2",
+   "art/model/character/ch01/001/0/516/ch01_001_0516.mdf2",
+   "art/model/character/ch01/001/0/516/ch01_001_0516.mot"
+  ],
+  "000/0517": [
+   "art/model/character/ch01/000/0/517/ch01_000_0517.mesh",
+   "art/model/character/ch01/001/0/517/ch01_001_0517.chain2",
+   "art/model/character/ch01/001/0/517/ch01_001_0517.mdf2",
+   "art/model/character/ch01/001/0/517/ch01_001_0517.mot"
+  ],
+  "000/0518": [
+   "art/model/character/ch01/000/0/518/ch01_000_0518.mesh",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mot",
+   "art/model/character/ch01/001/0/518/ch01_001_0518.chain2",
+   "art/model/character/ch01/001/0/518/ch01_001_0518.mdf2"
+  ],
+  "000/0519": [
+   "art/model/character/ch01/000/0/519/ch01_000_0519.mesh",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mot",
+   "art/model/character/ch01/001/0/519/ch01_001_0519.chain2",
+   "art/model/character/ch01/001/0/519/ch01_001_0519.mdf2"
+  ],
+  "000/0520": [
+   "art/model/character/ch01/000/0/520/ch01_000_0520.mesh",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mot",
+   "art/model/character/ch01/001/0/520/ch01_001_0520.chain2",
+   "art/model/character/ch01/001/0/520/ch01_001_0520.mdf2"
+  ],
+  "000/0521": [
+   "art/model/character/ch01/000/0/521/ch01_000_0521.mesh",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mot",
+   "art/model/character/ch01/001/0/521/ch01_001_0521.chain2",
+   "art/model/character/ch01/001/0/521/ch01_001_0521.mdf2"
+  ],
+  "000/0522": [
+   "art/model/character/ch01/000/0/522/ch01_000_0522.mesh",
+   "art/model/character/ch01/001/0/522/ch01_001_0522.chain2",
+   "art/model/character/ch01/001/0/522/ch01_001_0522.mdf2"
+  ],
+  "000/0523": [
+   "art/model/character/ch01/000/0/523/ch01_000_0523.mesh",
+   "art/model/character/ch01/001/0/523/ch01_001_0523.chain2",
+   "art/model/character/ch01/001/0/523/ch01_001_0523.mdf2"
+  ],
+  "000/0524": [
+   "art/model/character/ch01/000/0/524/ch01_000_0524.mesh",
+   "art/model/character/ch01/001/0/524/ch01_001_0524.chain2",
+   "art/model/character/ch01/001/0/524/ch01_001_0524.mdf2"
+  ],
+  "000/0999": [
+   "art/model/character/ch01/000/0/999/ch01_000_0999.mdf2",
+   "art/model/character/ch01/000/0/999/ch01_000_0999.mesh"
+  ],
+  "001/0001": [
+   "art/model/character/ch01/000/0/001/ch01_000_0001.chain2",
+   "art/model/character/ch01/000/0/001/ch01_000_0001.mdf2",
+   "art/model/character/ch01/001/0/001/ch01_001_0001.mesh"
+  ],
+  "001/0002": [
+   "art/model/character/ch01/000/0/002/ch01_000_0002.chain2",
+   "art/model/character/ch01/000/0/002/ch01_000_0002.mdf2",
+   "art/model/character/ch01/001/0/002/ch01_001_0002.mesh"
+  ],
+  "001/0003": [
+   "art/model/character/ch01/000/0/003/ch01_000_0003.chain2",
+   "art/model/character/ch01/000/0/003/ch01_000_0003.mdf2",
+   "art/model/character/ch01/001/0/003/ch01_001_0003.mesh"
+  ],
+  "001/0004": [
+   "art/model/character/ch01/000/0/004/ch01_000_0004.chain2",
+   "art/model/character/ch01/000/0/004/ch01_000_0004.mdf2",
+   "art/model/character/ch01/001/0/004/ch01_001_0004.mesh"
+  ],
+  "001/0005": [
+   "art/model/character/ch01/000/0/005/ch01_000_0005.chain2",
+   "art/model/character/ch01/000/0/005/ch01_000_0005.mdf2",
+   "art/model/character/ch01/000/0/005/ch01_000_0005.mot",
+   "art/model/character/ch01/001/0/005/ch01_001_0005.mesh"
+  ],
+  "001/0006": [
+   "art/model/character/ch01/000/0/006/ch01_000_0006.chain2",
+   "art/model/character/ch01/000/0/006/ch01_000_0006.mdf2",
+   "art/model/character/ch01/000/0/006/ch01_000_0006.mot",
+   "art/model/character/ch01/001/0/006/ch01_001_0006.mesh"
+  ],
+  "001/0007": [
+   "art/model/character/ch01/000/0/007/ch01_000_0007.chain2",
+   "art/model/character/ch01/000/0/007/ch01_000_0007.mdf2",
+   "art/model/character/ch01/000/0/007/ch01_000_0007.mot",
+   "art/model/character/ch01/001/0/007/ch01_001_0007.mesh"
+  ],
+  "001/0008": [
+   "art/model/character/ch01/000/0/008/ch01_000_0008.chain2",
+   "art/model/character/ch01/000/0/008/ch01_000_0008.mdf2",
+   "art/model/character/ch01/000/0/008/ch01_000_0008.mot",
+   "art/model/character/ch01/001/0/008/ch01_001_0008.mesh"
+  ],
+  "001/0009": [
+   "art/model/character/ch01/000/0/009/ch01_000_0009.chain2",
+   "art/model/character/ch01/000/0/009/ch01_000_0009.mdf2",
+   "art/model/character/ch01/001/0/009/ch01_001_0009.mesh"
+  ],
+  "001/0010": [
+   "art/model/character/ch01/000/0/010/ch01_000_0010.chain2",
+   "art/model/character/ch01/000/0/010/ch01_000_0010.mdf2",
+   "art/model/character/ch01/000/0/010/ch01_000_0010.mot",
+   "art/model/character/ch01/001/0/010/ch01_001_0010.mesh"
+  ],
+  "001/0011": [
+   "art/model/character/ch01/000/0/011/ch01_000_0011.chain2",
+   "art/model/character/ch01/000/0/011/ch01_000_0011.mdf2",
+   "art/model/character/ch01/000/0/011/ch01_000_0011.mot",
+   "art/model/character/ch01/001/0/011/ch01_001_0011.mesh"
+  ],
+  "001/0012": [
+   "art/model/character/ch01/000/0/012/ch01_000_0012.chain2",
+   "art/model/character/ch01/000/0/012/ch01_000_0012.mdf2",
+   "art/model/character/ch01/001/0/012/ch01_001_0012.mesh"
+  ],
+  "001/0013": [
+   "art/model/character/ch01/000/0/013/ch01_000_0013.chain2",
+   "art/model/character/ch01/000/0/013/ch01_000_0013.mdf2",
+   "art/model/character/ch01/000/0/013/ch01_000_0013.mot",
+   "art/model/character/ch01/001/0/013/ch01_001_0013.mesh"
+  ],
+  "001/0014": [
+   "art/model/character/ch01/000/0/014/ch01_000_0014.chain2",
+   "art/model/character/ch01/000/0/014/ch01_000_0014.mdf2",
+   "art/model/character/ch01/000/0/014/ch01_000_0014.mot",
+   "art/model/character/ch01/001/0/014/ch01_001_0014.mesh"
+  ],
+  "001/0015": [
+   "art/model/character/ch01/000/0/015/ch01_000_0015.chain2",
+   "art/model/character/ch01/000/0/015/ch01_000_0015.mdf2",
+   "art/model/character/ch01/000/0/015/ch01_000_0015.mot",
+   "art/model/character/ch01/001/0/015/ch01_001_0015.mesh"
+  ],
+  "001/0016": [
+   "art/model/character/ch01/000/0/016/ch01_000_0016.mdf2",
+   "art/model/character/ch01/001/0/016/ch01_001_0016.mesh"
+  ],
+  "001/0017": [
+   "art/model/character/ch01/000/0/017/ch01_000_0017.chain2",
+   "art/model/character/ch01/000/0/017/ch01_000_0017.mdf2",
+   "art/model/character/ch01/001/0/017/ch01_001_0017.mesh"
+  ],
+  "001/0018": [
+   "art/model/character/ch01/000/0/018/ch01_000_0018.chain2",
+   "art/model/character/ch01/000/0/018/ch01_000_0018.mdf2",
+   "art/model/character/ch01/001/0/018/ch01_001_0018.mesh"
+  ],
+  "001/0019": [
+   "art/model/character/ch01/000/0/019/ch01_000_0019.chain2",
+   "art/model/character/ch01/000/0/019/ch01_000_0019.mdf2",
+   "art/model/character/ch01/000/0/019/ch01_000_0019.mot",
+   "art/model/character/ch01/001/0/019/ch01_001_0019.mesh"
+  ],
+  "001/0020": [
+   "art/model/character/ch01/000/0/020/ch01_000_0020.mdf2",
+   "art/model/character/ch01/001/0/020/ch01_001_0020.mesh"
+  ],
+  "001/0021": [
+   "art/model/character/ch01/000/0/021/ch01_000_0021.chain2",
+   "art/model/character/ch01/000/0/021/ch01_000_0021.mdf2",
+   "art/model/character/ch01/001/0/021/ch01_001_0021.mesh"
+  ],
+  "001/0022": [
+   "art/model/character/ch01/000/0/022/ch01_000_0022.chain2",
+   "art/model/character/ch01/000/0/022/ch01_000_0022.mdf2",
+   "art/model/character/ch01/000/0/022/ch01_000_0022.mot",
+   "art/model/character/ch01/001/0/022/ch01_001_0022.mesh"
+  ],
+  "001/0023": [
+   "art/model/character/ch01/000/0/023/ch01_000_0023.chain2",
+   "art/model/character/ch01/000/0/023/ch01_000_0023.mdf2",
+   "art/model/character/ch01/001/0/023/ch01_001_0023.mesh"
+  ],
+  "001/0024": [
+   "art/model/character/ch01/000/0/021/ch01_000_0021.chain2",
+   "art/model/character/ch01/000/0/024/ch01_000_0024.mdf2",
+   "art/model/character/ch01/001/0/024/ch01_001_0024.mesh"
+  ],
+  "001/0025": [
+   "art/model/character/ch01/000/0/025/ch01_000_0025.chain2",
+   "art/model/character/ch01/000/0/025/ch01_000_0025.mdf2",
+   "art/model/character/ch01/001/0/025/ch01_001_0025.mesh"
+  ],
+  "001/0026": [
+   "art/model/character/ch01/000/0/026/ch01_000_0026.chain2",
+   "art/model/character/ch01/000/0/026/ch01_000_0026.mdf2",
+   "art/model/character/ch01/001/0/026/ch01_001_0026.mesh"
+  ],
+  "001/0027": [
+   "art/model/character/ch01/000/0/027/ch01_000_0027.chain2",
+   "art/model/character/ch01/000/0/027/ch01_000_0027.mdf2",
+   "art/model/character/ch01/001/0/027/ch01_001_0027.mesh"
+  ],
+  "001/0028": [
+   "art/model/character/ch01/000/0/028/ch01_000_0028.chain2",
+   "art/model/character/ch01/000/0/028/ch01_000_0028.mdf2",
+   "art/model/character/ch01/001/0/028/ch01_001_0028.mesh"
+  ],
+  "001/0029": [
+   "art/model/character/ch01/000/0/029/ch01_000_0029.chain2",
+   "art/model/character/ch01/000/0/029/ch01_000_0029.mdf2",
+   "art/model/character/ch01/001/0/029/ch01_001_0029.mesh"
+  ],
+  "001/0030": [
+   "art/model/character/ch01/000/0/030/ch01_000_0030.chain2",
+   "art/model/character/ch01/000/0/030/ch01_000_0030.mdf2",
+   "art/model/character/ch01/001/0/030/ch01_001_0030.mesh"
+  ],
+  "001/0500": [
+   "art/model/character/ch01/001/0/500/ch01_001_0500.chain2",
+   "art/model/character/ch01/001/0/500/ch01_001_0500.mdf2",
+   "art/model/character/ch01/001/0/500/ch01_001_0500.mesh",
+   "art/model/character/ch01/001/0/500/ch01_001_0500.mot"
+  ],
+  "001/0501": [
+   "art/model/character/ch01/001/0/501/ch01_001_0501.chain2",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mdf2",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mesh",
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mot"
+  ],
+  "001/0502": [
+   "art/model/character/ch01/001/0/502/ch01_001_0502.chain2",
+   "art/model/character/ch01/001/0/502/ch01_001_0502.mdf2",
+   "art/model/character/ch01/001/0/502/ch01_001_0502.mesh",
+   "art/model/character/ch01/001/0/502/ch01_001_0502_1.mot"
+  ],
+  "001/0503": [
+   "art/model/character/ch01/001/0/503/ch01_001_0503.chain2",
+   "art/model/character/ch01/001/0/503/ch01_001_0503.mdf2",
+   "art/model/character/ch01/001/0/503/ch01_001_0503.mesh"
+  ],
+  "001/0504": [
+   "art/model/character/ch01/001/0/504/ch01_001_0504.chain2",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mdf2",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mesh",
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mot"
+  ],
+  "001/0505": [
+   "art/model/character/ch01/001/0/505/ch01_001_0505.chain2",
+   "art/model/character/ch01/001/0/505/ch01_001_0505.mdf2",
+   "art/model/character/ch01/001/0/505/ch01_001_0505.mesh",
+   "art/model/character/ch01/001/0/505/ch01_001_0505.mot"
+  ],
+  "001/0506": [
+   "art/model/character/ch01/001/0/506/ch01_001_0506.chain2",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mdf2",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mesh",
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mot"
+  ],
+  "001/0507": [
+   "art/model/character/ch01/001/0/507/ch01_001_0507.chain2",
+   "art/model/character/ch01/001/0/507/ch01_001_0507.mdf2",
+   "art/model/character/ch01/001/0/507/ch01_001_0507.mesh",
+   "art/model/character/ch01/001/0/507/ch01_001_0507.mot"
+  ],
+  "001/0508": [
+   "art/model/character/ch01/001/0/508/ch01_001_0508.chain2",
+   "art/model/character/ch01/001/0/508/ch01_001_0508.mdf2",
+   "art/model/character/ch01/001/0/508/ch01_001_0508.mesh"
+  ],
+  "001/0509": [
+   "art/model/character/ch01/001/0/509/ch01_001_0509.chain2",
+   "art/model/character/ch01/001/0/509/ch01_001_0509.mdf2",
+   "art/model/character/ch01/001/0/509/ch01_001_0509.mesh",
+   "art/model/character/ch01/001/0/509/ch01_001_0509.mot"
+  ],
+  "001/0510": [
+   "art/model/character/ch01/001/0/510/ch01_001_0510.chain2",
+   "art/model/character/ch01/001/0/510/ch01_001_0510.mdf2",
+   "art/model/character/ch01/001/0/510/ch01_001_0510.mesh",
+   "art/model/character/ch01/001/0/510/ch01_001_0510.mot"
+  ],
+  "001/0511": [
+   "art/model/character/ch01/001/0/511/ch01_001_0511.chain2",
+   "art/model/character/ch01/001/0/511/ch01_001_0511.mdf2",
+   "art/model/character/ch01/001/0/511/ch01_001_0511.mesh",
+   "art/model/character/ch01/001/0/511/ch01_001_0511.mot"
+  ],
+  "001/0512": [
+   "art/model/character/ch01/001/0/512/ch01_001_0512.chain2",
+   "art/model/character/ch01/001/0/512/ch01_001_0512.mdf2",
+   "art/model/character/ch01/001/0/512/ch01_001_0512.mesh",
+   "art/model/character/ch01/001/0/512/ch01_001_0512.mot"
+  ],
+  "001/0513": [
+   "art/model/character/ch01/001/0/513/ch01_001_0513.chain2",
+   "art/model/character/ch01/001/0/513/ch01_001_0513.mdf2",
+   "art/model/character/ch01/001/0/513/ch01_001_0513.mesh",
+   "art/model/character/ch01/001/0/513/ch01_001_0513.mot"
+  ],
+  "001/0514": [
+   "art/model/character/ch01/001/0/514/ch01_001_0514.chain2",
+   "art/model/character/ch01/001/0/514/ch01_001_0514.mdf2",
+   "art/model/character/ch01/001/0/514/ch01_001_0514.mesh",
+   "art/model/character/ch01/001/0/514/ch01_001_0514.mot"
+  ],
+  "001/0515": [
+   "art/model/character/ch01/001/0/515/ch01_001_0515.chain2",
+   "art/model/character/ch01/001/0/515/ch01_001_0515.mdf2",
+   "art/model/character/ch01/001/0/515/ch01_001_0515.mesh"
+  ],
+  "001/0516": [
+   "art/model/character/ch01/001/0/516/ch01_001_0516.chain2",
+   "art/model/character/ch01/001/0/516/ch01_001_0516.mdf2",
+   "art/model/character/ch01/001/0/516/ch01_001_0516.mesh",
+   "art/model/character/ch01/001/0/516/ch01_001_0516.mot"
+  ],
+  "001/0517": [
+   "art/model/character/ch01/001/0/517/ch01_001_0517.chain2",
+   "art/model/character/ch01/001/0/517/ch01_001_0517.mdf2",
+   "art/model/character/ch01/001/0/517/ch01_001_0517.mesh",
+   "art/model/character/ch01/001/0/517/ch01_001_0517.mot"
+  ],
+  "001/0518": [
+   "art/model/character/ch01/001/0/501/ch01_001_0501.mot",
+   "art/model/character/ch01/001/0/518/ch01_001_0518.chain2",
+   "art/model/character/ch01/001/0/518/ch01_001_0518.mdf2",
+   "art/model/character/ch01/001/0/518/ch01_001_0518.mesh"
+  ],
+  "001/0519": [
+   "art/model/character/ch01/001/0/504/ch01_001_0504.mot",
+   "art/model/character/ch01/001/0/519/ch01_001_0519.chain2",
+   "art/model/character/ch01/001/0/519/ch01_001_0519.mdf2",
+   "art/model/character/ch01/001/0/519/ch01_001_0519.mesh"
+  ],
+  "001/0520": [
+   "art/model/character/ch01/001/0/506/ch01_001_0506.mot",
+   "art/model/character/ch01/001/0/520/ch01_001_0520.chain2",
+   "art/model/character/ch01/001/0/520/ch01_001_0520.mdf2",
+   "art/model/character/ch01/001/0/520/ch01_001_0520.mesh"
+  ],
+  "001/0521": [
+   "art/model/character/ch01/001/0/521/ch01_001_0521.chain2",
+   "art/model/character/ch01/001/0/521/ch01_001_0521.mdf2",
+   "art/model/character/ch01/001/0/521/ch01_001_0521.mesh"
+  ],
+  "001/0522": [
+   "art/model/character/ch01/001/0/522/ch01_001_0522.chain2",
+   "art/model/character/ch01/001/0/522/ch01_001_0522.mdf2",
+   "art/model/character/ch01/001/0/522/ch01_001_0522.mesh"
+  ],
+  "001/0523": [
+   "art/model/character/ch01/001/0/523/ch01_001_0523.chain2",
+   "art/model/character/ch01/001/0/523/ch01_001_0523.mdf2",
+   "art/model/character/ch01/001/0/523/ch01_001_0523.mesh"
+  ],
+  "001/0524": [
+   "art/model/character/ch01/001/0/524/ch01_001_0524.chain2",
+   "art/model/character/ch01/001/0/524/ch01_001_0524.mdf2",
+   "art/model/character/ch01/001/0/524/ch01_001_0524.mesh"
+  ],
+  "001/0999": [
+   "art/model/character/ch01/001/0/999/ch01_001_0999.mdf2",
+   "art/model/character/ch01/001/0/999/ch01_001_0999.mesh"
+  ]
+ },
  "source": "hairstylecatalogue (re_chunk_000.pak.patch_012), charactereditthumbnailshair (build-26623353), dlclinkdatahairstyle (re_chunk_000.pak.patch_015), dlcproduct (build-26623353)"
 }

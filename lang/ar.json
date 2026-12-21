@@ -241,5 +241,13 @@
   "Show only armor with the same helm hair setting": "عرض الدروع ذات إعداد شعر الخوذة نفسه فقط",
   "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "يزيل من القائمة الدروع التي يختلف إعداد إخفاء الشعر تحت الخوذة فيها عن الدرع الأصلي.",
   "%s → %s: the slinger becomes the default one.": "%s → %s: يصبح المقلاع هو المقلاع الافتراضي.",
-  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "لا يحتوي الدرع المختار على نموذج مقلاع، لذا يظهر المقلاع الافتراضي. ولا يظهر مقلاع المود أيضًا."
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "لا يحتوي الدرع المختار على نموذج مقلاع، لذا يظهر المقلاع الافتراضي. ولا يظهر مقلاع المود أيضًا.",
+  "Move hairstyle…": "نقل تسريحة الشعر…",
+  "Move hairstyle - %s": "نقل تسريحة الشعر - %s",
+  "Hairstyle": "تسريحة الشعر",
+  "Back to the original hairstyle: %s": "العودة إلى التسريحة الأصلية: %s",
+  "All back to the original hairstyle": "إعادة الكل إلى التسريحة الأصلية",
+  "All moved hairstyles go back to the original. Continue?": "ستعود كل التسريحات المنقولة إلى الأصلية. هل تريد المتابعة؟",
+  "Put the moved armor of this mod back first.": "أعد الدرع المنقول لهذا التعديل أولاً.",
+  "Put the moved hairstyles of this mod back first.": "أعد تسريحات الشعر المنقولة لهذا التعديل أولاً."
 }

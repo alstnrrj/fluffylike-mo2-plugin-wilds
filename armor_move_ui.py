@@ -496,6 +496,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             QtWidgets.QMessageBox.warning(self, "Fluffylike",
                                           tr("The game is using the files. Close the game and try again."))
             return
+        except armor_move.OtherMoves:
+            log("armor move:", what, self._name, "hairstyle moves first")
+            QtWidgets.QMessageBox.warning(self, "Fluffylike", tr("Put the moved hairstyles of this mod back first."))
+            return
         except Exception:
             log_exc("armor move: " + what)
             self._told()

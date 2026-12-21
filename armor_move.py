@@ -59,6 +59,27 @@ class InUse(Exception):
     """Files of the mod are held by another program (the running game). Nothing was changed."""
 
 
+class OtherMoves(Exception):
+    """The mod has moves of the other feature ("Move armor" or "Move hairstyle") that are not put back. A helm's hair
+    adjust file has the helm and the hairstyle in its name, and each feature's records name the files as it left
+    them, so one mod takes one feature at a time. Nothing was changed."""
+
+
+class Store(object):
+    """Where a feature keeps its records and the files it set aside, and its folder while applying."""
+
+    def __init__(self, state_key, record_dir, stash_dir, work_dir):
+        self.state_key = state_key
+        self.record_dir = record_dir
+        self.stash_dir = stash_dir
+        self.work_dir = work_dir
+
+
+ARMOR = Store(STATE_KEY, RECORD_DIR, STASH_DIR, WORK_DIR)
+HAIR = Store("hair_move", "fluffylike_hair_move.mohidden", "hair_move", "fluffylike_hair_move")   # hair_move.py
+STORES = (ARMOR, HAIR)
+
+
 # ---------------------------------------------------------------- the game's own prefabs
 
 _refs = {}
@@ -253,6 +274,10 @@ class Scan(object):
     def find(self, written):
         """The mod's files a path written inside a file points to (text as written, any case, maybe '@' first)."""
         return [self.files[k] for k in self._written.get(written.lstrip("@").lower(), ())]
+
+    def edits(self, op, data):
+        """The texts to change inside a file that moves (see edits)."""
+        return edits(self, op, data)
 
 
 def mod_roots(mod_path):
@@ -815,7 +840,7 @@ def _run(sc, base, root, ops, stash):
         path = os.path.join(base, op.dst)
         with open(path, "rb") as fh:
             data = fh.read()
-        changes = edits(sc, op, data)
+        changes = sc.edits(op, data)
         if not changes:
             continue
         buf = bytearray(data)
@@ -877,22 +902,22 @@ def _valid(folder, rec):
     return True
 
 
-def _record_dir(mod_path):
-    return os.path.join(mod_path, RECORD_DIR)
+def _record_dir(mod_path, store=ARMOR):
+    return os.path.join(mod_path, store.record_dir)
 
 
-def _stash_dir(mod_path, record_id):
+def _stash_dir(mod_path, record_id, store=ARMOR):
     if core.is_managed(mod_path):
-        return os.path.join(core.extras_root(mod_path), STASH_DIR, record_id)
-    return os.path.join(_record_dir(mod_path), record_id)
+        return os.path.join(core.extras_root(mod_path), store.stash_dir, record_id)
+    return os.path.join(_record_dir(mod_path, store), record_id)
 
 
-def _load_records(mod_path):
+def _load_records(mod_path, store=ARMOR):
     if core.is_managed(mod_path):
-        got = core.load_state(mod_path).get(STATE_KEY)
+        got = core.load_state(mod_path).get(store.state_key)
     else:
         try:
-            with open(os.path.join(_record_dir(mod_path), RECORD_FILE), encoding="utf-8") as fh:
+            with open(os.path.join(_record_dir(mod_path, store), RECORD_FILE), encoding="utf-8") as fh:
                 got = json.load(fh)
         except (OSError, ValueError):
             got = None
@@ -900,18 +925,18 @@ def _load_records(mod_path):
             and isinstance(r.get("id"), str)] if isinstance(got, list) else []
 
 
-def _save_records(mod_path, records):
+def _save_records(mod_path, records, store=ARMOR):
     if core.is_managed(mod_path):
         state = core.load_state(mod_path)
         if records:
-            state[STATE_KEY] = records
+            state[store.state_key] = records
         else:
-            state.pop(STATE_KEY, None)
+            state.pop(store.state_key, None)
         core.save_state(mod_path, state)
         if not records:
-            shutil.rmtree(os.path.join(core.extras_root(mod_path), STASH_DIR), ignore_errors=True)
+            shutil.rmtree(os.path.join(core.extras_root(mod_path), store.stash_dir), ignore_errors=True)
         return
-    folder = _record_dir(mod_path)
+    folder = _record_dir(mod_path, store)
     if not records:
         shutil.rmtree(folder, ignore_errors=True)
         return
@@ -922,10 +947,10 @@ def _save_records(mod_path, records):
     os.replace(tmp, os.path.join(folder, RECORD_FILE))
 
 
-def history(mod_path):
+def history(mod_path, store=ARMOR):
     """The moves made on this mod that can still be put back, oldest first. Records that no longer fit the files
     (the mod was installed again, updated or changed by hand) are forgotten here."""
-    records = _load_records(mod_path)
+    records = _load_records(mod_path, store)
     if not records:
         return []
     roots, _names = mod_roots(mod_path)
@@ -936,7 +961,7 @@ def history(mod_path):
     for root, done in latest.items():
         if root in roots and not _valid(roots[root], done):
             try:
-                _save_records(mod_path, [])
+                _save_records(mod_path, [], store)
             except OSError:
                 pass
             return []
@@ -1025,12 +1050,14 @@ def _change(mod_path, work, roots, job):
     return dict((r, job(all_roots[r], r)) for r in roots)
 
 
-def apply(mod_path, sc, plans, work):
+def apply(mod_path, sc, plans, work, store=ARMOR):
     """Carry out a plan. {"moved": files at a new place, "stashed": files set aside, "deploy": what
     core.apply_options returned (a Fluffylike mod)}. Raises InUse, before changing anything, when the game holds a
-    file of the mod."""
+    file of the mod, and OtherMoves when the other feature's moves are not put back."""
+    if any(history(mod_path, other) for other in STORES if other is not store):
+        raise OtherMoves(mod_path)
     record_id = uuid.uuid4().hex[:8]
-    stash = _stash_dir(mod_path, record_id)
+    stash = _stash_dir(mod_path, record_id, store)
     managed = core.is_managed(mod_path)
     if not managed and _locked(mod_path, [op.src for ops in plans.values() for op in ops]):
         raise InUse(mod_path)
@@ -1055,9 +1082,9 @@ def apply(mod_path, sc, plans, work):
         raise
     moved, stashed = count(plans)
     choices = sorted(set((op.line, op.new) for ops in plans.values() for op in ops if op.mode != "stash"))
-    records = _load_records(mod_path)
+    records = _load_records(mod_path, store)
     records.append({"id": record_id, "lines": [[a, b, new] for (a, b), new in choices], "roots": done})
-    _save_records(mod_path, records)
+    _save_records(mod_path, records, store)
     rep = {"moved": moved, "stashed": stashed, "deploy": None}
     if managed:
         rep["deploy"] = core.apply_options(mod_path, core.load_state(mod_path)["enabled"])
@@ -1090,10 +1117,10 @@ def _undo_partial(base, root, ops, stash):
                 shutil.move(src, os.path.join(base, op.src))
 
 
-def undo(mod_path, work):
+def undo(mod_path, work, store=ARMOR):
     """Put every move of history() back, the latest first. {"moved": files put back, "deploy": ...}; None when
     there is nothing to put back. Raises InUse like apply."""
-    records = history(mod_path)
+    records = history(mod_path, store)
     if not records:
         return None
     managed = core.is_managed(mod_path)
@@ -1108,12 +1135,12 @@ def undo(mod_path, work):
         for rec in reversed(records):
             done = rec["roots"].get(root)
             if done:
-                _run_back(base, root, done, _stash_dir(mod_path, rec["id"]))
+                _run_back(base, root, done, _stash_dir(mod_path, rec["id"], store))
                 moved[0] += len(done.get("moved", [])) + len(done.get("copied", []))
         return True
 
     _change(mod_path, work, roots, back)
-    _save_records(mod_path, [])
+    _save_records(mod_path, [], store)
     rep = {"moved": moved[0], "deploy": None}
     if managed:
         rep["deploy"] = core.apply_options(mod_path, core.load_state(mod_path)["enabled"])
@@ -1190,10 +1217,10 @@ def _closure(records, threads, keys):
         keys |= more
 
 
-def row_undo(mod_path):
+def row_undo(mod_path, store=ARMOR):
     """{row now (armor, body): [the other rows that must go back with it]} for the moved rows that can be put back
     on their own (undo_lines); a row of a record made before the rows were marked is not in it."""
-    records = history(mod_path)
+    records = history(mod_path, store)
     if not records:
         return {}
     threads = _threads(records)
@@ -1216,11 +1243,11 @@ def _part(done, keep):
     return out
 
 
-def undo_lines(mod_path, keys, work):
+def undo_lines(mod_path, keys, work, store=ARMOR):
     """Put these rows back where they began, with the rows that must go with them (row_undo), the latest move
     first. {"moved": files put back, "lines": the rows put back, "deploy": ...}; None when nothing can be. Raises
     InUse like apply."""
-    records = history(mod_path)
+    records = history(mod_path, store)
     got = _closure(records, _threads(records), keys) if records else None
     if not got:
         return None
@@ -1241,14 +1268,14 @@ def undo_lines(mod_path, keys, work):
                 continue
             part = _part(done, lambda name, n: (i, root, name, n) in mine)
             if any(part[name] for name in _LISTS):
-                _run_back(base, root, part, _stash_dir(mod_path, records[i]["id"]))
+                _run_back(base, root, part, _stash_dir(mod_path, records[i]["id"], store))
                 moved[0] += len(part["moved"]) + len(part["copied"])
         return True
 
     _change(mod_path, work, roots, back)
     left = []
     for i, rec in enumerate(records):
-        stash = _stash_dir(mod_path, rec["id"])
+        stash = _stash_dir(mod_path, rec["id"], store)
         new_roots = {}
         for root, done in rec["roots"].items():
             for n, (_old, name) in enumerate(done.get("stashed", [])):
@@ -1268,7 +1295,7 @@ def undo_lines(mod_path, keys, work):
             left.append(dict(rec, roots=new_roots, lines=rec_lines))
         else:
             shutil.rmtree(stash, ignore_errors=True)
-    _save_records(mod_path, left)
+    _save_records(mod_path, left, store)
     rep = {"moved": moved[0], "lines": sorted(lines), "deploy": None}
     if managed:
         rep["deploy"] = core.apply_options(mod_path, core.load_state(mod_path)["enabled"])

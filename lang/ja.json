@@ -241,5 +241,13 @@
   "Show only armor with the same helm hair setting": "頭防具の髪の設定が同じ防具のみ表示",
   "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "頭防具を着けたときに髪を隠す設定が元の防具と異なる防具を一覧から外します。",
   "%s → %s: the slinger becomes the default one.": "%s → %s: スリンガーが標準のスリンガーになります。",
-  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "選んだ防具にはスリンガーのモデルがないため、標準のスリンガーが表示されます。MODのスリンガーも表示されません。"
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "選んだ防具にはスリンガーのモデルがないため、標準のスリンガーが表示されます。MODのスリンガーも表示されません。",
+  "Move hairstyle…": "髪型を移動…",
+  "Move hairstyle - %s": "髪型を移動 - %s",
+  "Hairstyle": "髪型",
+  "Back to the original hairstyle: %s": "元の髪型へ (%s)",
+  "All back to the original hairstyle": "すべて元の髪型へ",
+  "All moved hairstyles go back to the original. Continue?": "移動した髪型をすべて元の髪型に戻します。続けますか?",
+  "Put the moved armor of this mod back first.": "このMODで移動した防具を先に元に戻してください。",
+  "Put the moved hairstyles of this mod back first.": "このMODで移動した髪型を先に元に戻してください。"
 }

@@ -596,8 +596,10 @@ def _finish_nest(root, names=None):
             table = dict((fn(k), v) for k, v in state["dirs"].items())
             changed = table != state["dirs"]
             state["dirs"] = table
-        if isinstance(state.get("armor_move"), list):
-            for rec in state["armor_move"]:
+        for records in (state.get("armor_move"), state.get("hair_move")):    # armor_move.STORES
+            if not isinstance(records, list):
+                continue
+            for rec in records:
                 if isinstance(rec, dict) and isinstance(rec.get("roots"), dict):
                     roots = dict((fn(k), v) for k, v in rec["roots"].items())
                     if roots != rec["roots"]:
@@ -1051,13 +1053,22 @@ MANGIE_ORIGINAL = "mangie_armor_original"   # in a mod's state file: the armor b
 def armor_originals(mod_path, spots):
     """{(armor, body): [the armors the mod's files were for before]} for those of spots that were changed: by
     "Move armor" (its records, armor_move.origins) or else by the Mangie mod tools (one armor kept for the mod: every
-    armor of the mod that is not that one). The one place the windows read it from."""
+    armor of the mod that is not that one). A hairstyle ("001/0518", HAIR) moved by "Move hairstyle": the models it
+    was ("001/0501"). The one place the windows read it from."""
     from . import armor_move        # it imports this module
     moved = armor_move.origins(armor_move.history(mod_path))
+    hairs = {}
+    if any(spot[1] == HAIR for spot in spots):
+        hairs = armor_move.origins(armor_move.history(mod_path, armor_move.HAIR))
     first = load_state(mod_path).get(MANGIE_ORIGINAL)
     out = {}
     for spot in spots:
         if spot[1] == WEAPON:
+            continue
+        if spot[1] == HAIR:         # "Move hairstyle": a row is a model with both bodies ("0518", "")
+            was = hairs.get((spot[0][4:], ""))
+            if was:
+                out[spot] = ["%s/%s" % (spot[0][:3], num) for num in was]
             continue
         if spot in moved:
             out[spot] = list(moved[spot])
@@ -1075,18 +1086,21 @@ def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_tex
     """([(label "Conga (F-F)", [other mods that change it]) sorted by label, the first `most`], how many more).
     names from armor_display_names, others {(armor, body): [mods]}. group: the colour folders of a Gogma Artian
     weapon (weapon_colors) and its model as one: "Headsman's Hamus (Long Sword) · 9 colors" (color_text).
-    before (armor_originals): an armor in it gets a third item, the names of the armors it was before. A hairstyle
-    on both bodies is one item either way: "No. 18 (M·F)"."""
+    before (armor_originals): an armor in it gets a third item, the names of the armors it was before; a hairstyle
+    the numbers it was ("No. 30"). A hairstyle on both bodies is one item either way: "No. 18 (M·F)"."""
     colors = weapon_colors() if group else {}
     merged = {}         # the spot shown for a group (the weapon's model): [colour count, {other mods}]
     single = []
-    hairs = {}          # a hairstyle's label: [{bodies}, {other mods}] ("No. 18 (M·F)": the same number on both)
+    hairs = {}          # a hairstyle's label: [{bodies}, {other mods}, [labels it was]] ("No. 18 (M·F)": the same number on both)
     for spot in spots:
         if spot[1] == HAIR:         # both bodies of a number at once, also in the hover text (group=False)
             label, body = hair_label(spot[0], names)
-            entry = hairs.setdefault(label, [set(), set()])
+            entry = hairs.setdefault(label, [set(), set(), []])
             entry[0].add(body)
             entry[1].update(others.get(spot, []))
+            for old in (before or {}).get(spot, ()):
+                if hair_label(old, names)[0] not in entry[2]:
+                    entry[2].append(hair_label(old, names)[0])
             continue
         base = colors.get(spot[0]) if spot[1] == WEAPON else None
         if base is None and spot[1] == WEAPON and any(colors.get(s[0]) == spot[0] for s in spots):
@@ -1106,9 +1120,10 @@ def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_tex
         if count:
             label += " \u00b7 " + color_text % count
         single.append((label, sorted(mods, key=str.lower)))
-    for label, (bodies, mods) in hairs.items():
+    for label, (bodies, mods, was) in hairs.items():
         bodies = "\u00b7".join(b for b in ("M", "F") if b in bodies)
-        single.append(("%s (%s)" % (label, bodies) if bodies else label, sorted(mods, key=str.lower)))
+        item = ("%s (%s)" % (label, bodies) if bodies else label, sorted(mods, key=str.lower))
+        single.append(item + (was,) if was else item)
     items = sorted(single, key=lambda t: _natural(t[0].lower()) if hairs else t[0].lower())     # hair: No. 9, No. 10
     return items[:most], max(len(items) - most, 0)
 

@@ -241,5 +241,13 @@
   "Show only armor with the same helm hair setting": "투구 머리카락 설정이 같은 방어구만 표시",
   "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "투구를 쓸 때 머리카락을 숨기는 설정이 원래 방어구와 다른 방어구를 목록에서 뺍니다.",
   "%s → %s: the slinger becomes the default one.": "%s → %s: 슬링어가 기본 슬링어로 바뀝니다.",
-  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "고른 방어구에는 슬링어 모델이 없어서 기본 슬링어가 보입니다. 모드에 슬링어 파일이 있어도 보이지 않습니다."
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "고른 방어구에는 슬링어 모델이 없어서 기본 슬링어가 보입니다. 모드에 슬링어 파일이 있어도 보이지 않습니다.",
+  "Move hairstyle…": "머리 모양 변경…",
+  "Move hairstyle - %s": "머리 모양 변경 - %s",
+  "Hairstyle": "머리 모양",
+  "Back to the original hairstyle: %s": "기존 머리 모양으로 (%s)",
+  "All back to the original hairstyle": "모두 기존 머리 모양으로",
+  "All moved hairstyles go back to the original. Continue?": "변경한 머리 모양을 모두 기존 머리 모양으로 되돌립니다. 계속할까요?",
+  "Put the moved armor of this mod back first.": "이 모드에서 변경한 방어구를 먼저 되돌리세요.",
+  "Put the moved hairstyles of this mod back first.": "이 모드에서 변경한 머리 모양을 먼저 되돌리세요."
 }

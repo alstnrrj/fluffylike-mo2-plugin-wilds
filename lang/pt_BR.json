@@ -241,5 +241,13 @@
   "Show only armor with the same helm hair setting": "Mostrar só armaduras com a mesma configuração de cabelo com elmo",
   "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Remove da lista as armaduras cuja configuração para ocultar o cabelo sob o elmo difere da armadura original.",
   "%s → %s: the slinger becomes the default one.": "%s → %s: a atiradeira vira a padrão.",
-  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "A armadura escolhida não tem modelo de atiradeira, então a atiradeira padrão aparece. Uma atiradeira do mod também não aparece."
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "A armadura escolhida não tem modelo de atiradeira, então a atiradeira padrão aparece. Uma atiradeira do mod também não aparece.",
+  "Move hairstyle…": "Mover penteado…",
+  "Move hairstyle - %s": "Mover penteado - %s",
+  "Hairstyle": "Penteado",
+  "Back to the original hairstyle: %s": "Voltar ao penteado original: %s",
+  "All back to the original hairstyle": "Voltar tudo ao penteado original",
+  "All moved hairstyles go back to the original. Continue?": "Todos os penteados movidos voltam ao original. Continuar?",
+  "Put the moved armor of this mod back first.": "Primeiro volte a armadura movida deste mod.",
+  "Put the moved hairstyles of this mod back first.": "Primeiro volte os penteados movidos deste mod."
 }

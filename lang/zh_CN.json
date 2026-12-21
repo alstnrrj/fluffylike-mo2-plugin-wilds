@@ -241,5 +241,13 @@
   "Show only armor with the same helm hair setting": "仅显示头部防具头发设置相同的防具",
   "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "将戴上头部防具时隐藏头发的设置与原防具不同的防具从列表中移除。",
   "%s → %s: the slinger becomes the default one.": "%s → %s：投射器会变为默认投射器。",
-  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "所选防具没有投射器模型，因此会显示默认投射器。模组中的投射器也不会显示。"
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "所选防具没有投射器模型，因此会显示默认投射器。模组中的投射器也不会显示。",
+  "Move hairstyle…": "移动发型…",
+  "Move hairstyle - %s": "移动发型 - %s",
+  "Hairstyle": "发型",
+  "Back to the original hairstyle: %s": "恢复原发型（%s）",
+  "All back to the original hairstyle": "全部恢复原发型",
+  "All moved hairstyles go back to the original. Continue?": "将把所有移动过的发型恢复为原来的发型。要继续吗?",
+  "Put the moved armor of this mod back first.": "请先恢复此模组中移动过的防具。",
+  "Put the moved hairstyles of this mod back first.": "请先恢复此模组中移动过的发型。"
 }

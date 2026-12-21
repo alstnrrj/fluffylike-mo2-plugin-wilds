@@ -241,5 +241,13 @@
   "Show only armor with the same helm hair setting": "Mostrar solo armaduras con el mismo ajuste de pelo con casco",
   "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Quita de la lista las armaduras cuyo ajuste para ocultar el pelo bajo el casco difiere del de la armadura original.",
   "%s → %s: the slinger becomes the default one.": "%s → %s: la lanzadora pasa a ser la predeterminada.",
-  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "La armadura elegida no tiene modelo de lanzadora, así que se muestra la predeterminada. Tampoco se muestra una lanzadora del mod."
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "La armadura elegida no tiene modelo de lanzadora, así que se muestra la predeterminada. Tampoco se muestra una lanzadora del mod.",
+  "Move hairstyle…": "Mover peinado…",
+  "Move hairstyle - %s": "Mover peinado - %s",
+  "Hairstyle": "Peinado",
+  "Back to the original hairstyle: %s": "Volver al peinado original: %s",
+  "All back to the original hairstyle": "Devolver todo al peinado original",
+  "All moved hairstyles go back to the original. Continue?": "Todos los peinados movidos vuelven al original. ¿Continuar?",
+  "Put the moved armor of this mod back first.": "Primero devuelve la armadura movida de este mod.",
+  "Put the moved hairstyles of this mod back first.": "Primero devuelve los peinados movidos de este mod."
 }

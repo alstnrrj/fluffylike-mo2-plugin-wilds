@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s: ผมยังแสดงอยู่แม้สวมหมวก",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "ม็อดนี้ไม่มีไฟล์ตั้งค่าชุดเกราะ (avp) จึงใช้การตั้งค่าของชุดเกราะที่เลือก ชุดเกราะเดิมซ่อนผม แต่ชุดที่เลือกไม่ซ่อน ผมจึงอาจโผล่ออกนอกหมวก",
   "Show only armor with the same helm hair setting": "แสดงเฉพาะชุดเกราะที่ตั้งค่าผมใต้หมวกเหมือนกัน",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "นำชุดเกราะที่ตั้งค่าการซ่อนผมใต้หมวกต่างจากชุดเกราะเดิมออกจากรายการ"
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "นำชุดเกราะที่ตั้งค่าการซ่อนผมใต้หมวกต่างจากชุดเกราะเดิมออกจากรายการ",
+  "%s → %s: the slinger becomes the default one.": "%s → %s: สลิงเกอร์จะกลายเป็นแบบเริ่มต้น",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "ชุดเกราะที่เลือกไม่มีโมเดลสลิงเกอร์ จึงแสดงสลิงเกอร์แบบเริ่มต้น สลิงเกอร์ของม็อดก็จะไม่แสดงด้วย"
 }

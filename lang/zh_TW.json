@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s：戴上頭部防具時頭髮仍會顯示。",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "此模組沒有防具設定檔(avp)，因此會使用所選防具的設定。原防具會隱藏頭髮，但所選防具不會，頭髮可能從頭部防具中露出。",
   "Show only armor with the same helm hair setting": "僅顯示頭部防具頭髮設定相同的防具",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "將戴上頭部防具時隱藏頭髮的設定與原防具不同的防具從列表中移除。"
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "將戴上頭部防具時隱藏頭髮的設定與原防具不同的防具從列表中移除。",
+  "%s → %s: the slinger becomes the default one.": "%s → %s：投射器會變為預設投射器。",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "所選防具沒有投射器模型，因此會顯示預設投射器。模組中的投射器也不會顯示。"
 }

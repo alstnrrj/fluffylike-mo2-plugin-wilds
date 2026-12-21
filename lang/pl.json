@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s: włosy są widoczne nawet w hełmie.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Ten mod nie ma pliku ustawień pancerza (avp), więc używane są ustawienia wybranego pancerza. Pierwotny pancerz ukrywał włosy, a wybrany nie, więc włosy mogą wystawać spod hełmu.",
   "Show only armor with the same helm hair setting": "Pokaż tylko pancerze z tym samym ustawieniem włosów pod hełmem",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Usuwa z listy pancerze, których ustawienie ukrywania włosów pod hełmem różni się od pierwotnego pancerza."
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Usuwa z listy pancerze, których ustawienie ukrywania włosów pod hełmem różni się od pierwotnego pancerza.",
+  "%s → %s: the slinger becomes the default one.": "%s → %s: proca zmienia się na domyślną.",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "Wybrany pancerz nie ma modelu procy, więc widać domyślną procę. Proca z moda też nie będzie widoczna."
 }

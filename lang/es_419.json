@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s: el cabello se ve aunque se use el casco.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod no tiene archivo de ajustes de armadura (avp), así que se usan los ajustes de la armadura elegida. La armadura original ocultaba el cabello, pero la elegida no, así que el cabello puede asomar por el casco.",
   "Show only armor with the same helm hair setting": "Mostrar solo armaduras con el mismo ajuste de cabello con casco",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Quita de la lista las armaduras cuyo ajuste para ocultar el cabello bajo el casco difiere del de la armadura original."
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Quita de la lista las armaduras cuyo ajuste para ocultar el cabello bajo el casco difiere del de la armadura original.",
+  "%s → %s: the slinger becomes the default one.": "%s → %s: la lanzadora pasa a ser la predeterminada.",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "La armadura elegida no tiene modelo de lanzadora, así que se muestra la predeterminada. Tampoco se muestra una lanzadora del mod."
 }

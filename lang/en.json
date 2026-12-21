@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s: the hair shows even with the helm on.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.",
   "Show only armor with the same helm hair setting": "Show only armor with the same helm hair setting",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's."
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.",
+  "%s → %s: the slinger becomes the default one.": "%s → %s: the slinger becomes the default one.",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either."
 }

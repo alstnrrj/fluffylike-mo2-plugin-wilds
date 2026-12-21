@@ -79,10 +79,11 @@ def warning_tip(warning):
     }.get(warning, "")
 
 
-def picked_warnings(name, target, armor, physics, missing=(), hair=None):
+def picked_warnings(name, target, armor, physics, missing=(), hair=None, no_slinger=False):
     """[(line, tooltip)] for a row (name) moving to armor (target: its name as shown), whose physics there are
     physics (armor_move.physics_same). missing: the row's pieces armor has none of (armor_move.missing_pieces).
-    hair: how the hair under the helm changes (armor_move.hair_change)."""
+    hair: how the hair under the helm changes (armor_move.hair_change). no_slinger: the old armor has a slinger and
+    armor has none (target_info "no_slinger"): the game shows the default slinger there."""
     out = []
     if missing:
         out.append(("\u26a0 " + tr("%s \u2192 %s: no %s here, so they do not show.") % (name, target, ", ".join(missing)),
@@ -111,6 +112,11 @@ def picked_warnings(name, target, armor, physics, missing=(), hair=None):
                     tr("This mod has no armor settings file (avp), so the settings of the armor picked are used. "
                        "The original armor hid the hair, but the armor picked does not, so the hair may stick out "
                        "of the helm.")))
+    if no_slinger:
+        # seen in the game: Gala Suit moved to Commission (F) showed the default slinger (user, 2026-12-21)
+        out.append(("\u26a0 " + tr("%s \u2192 %s: the slinger becomes the default one.") % (name, target),
+                    tr("The armor picked has no slinger model, so the default slinger shows. A slinger in the mod "
+                       "does not show either.")))
     if armor in armor_move.INNERWEAR:
         out.append(("\u26a0 " + tr("%s \u2192 %s: shown where no armor is worn.") % (name, target),
                     tr("The innerwear place is the body shown when no armor is worn. It shows there instead of on an "
@@ -150,7 +156,7 @@ def target_text(armor, names, info, body=None):
 
 
 def listed(targets, only, search="", english=None, keep=None, same_hair=False):
-    """The lines of a "Move to" list ([(armor, text, physics, missing, hair)]): with only, without the armors where a
+    """The lines of a "Move to" list ([(armor, text, physics, missing, hair, no_slinger)]): with only, without the armors where a
     physics file of the mod is not read or a piece of the row is missing; with search, those that have it in the line as shown (the number, the name) or in
     the armor's English name (english: {armor: name}), in any case. keep: an armor that always stays (the one
     picked). same_hair: without the armors where the hair under the helm changes (armor_move.hair_change)."""
@@ -314,7 +320,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
 
     # ---- a "Move to" list ----
     def _targets(self, line):
-        """[(armor, text, physics, missing, hair)] for a row: every armor of its body the game has a name for (a number without
+        """[(armor, text, physics, missing, hair, no_slinger)] for a row: every armor of its body the game has a name for (a number without
         one is not an armor a hunter can wear). With no names at all (the table is missing) nothing is left out."""
         key = line.key
         if key not in self._target_cache:
@@ -324,7 +330,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                     continue
                 info = armor_move.target_info(self._scan, line, armor, self._others)
                 out.append((armor, target_text(armor, self._names, info, line.body), info["physics"],
-                            info["missing"], info["hair"]))
+                            info["missing"], info["hair"], info["no_slinger"]))
             self._target_cache[key] = out
         return self._target_cache[key]
 
@@ -337,11 +343,9 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         if line.key in self._undo_rows:
             combo.addItem(tr("Back to the original: %s") % ", ".join(
                 core.original_names(self._before.get(line.key, ()), self._names, line.body)), BACK)
-        for armor, text, _physics, _missing, _hair in listed(self._targets(line), self.compatible.isChecked(),
-                                                             self._search_text, self._english,
-                                                             None if picked == BACK else picked,
-                                                             self.same_hair.isChecked()):
-            combo.addItem(text, armor)
+        for t in listed(self._targets(line), self.compatible.isChecked(), self._search_text, self._english,
+                        None if picked == BACK else picked, self.same_hair.isChecked()):
+            combo.addItem(t[1], t[0])
         index = combo.findData(picked) if picked else 0
         combo.setCurrentIndex(index if index > 0 else 0)
         combo.blockSignals(False)
@@ -425,11 +429,12 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         for key, armor in picked.items():
             if armor == BACK:
                 continue
-            physics, missing, hair = dict((t[0], t[2:]) for t in self._target_cache.get(key, ())).get(
-                armor, (None, [], None))
+            physics, missing, hair, no_slinger = dict((t[0], t[2:]) for t in self._target_cache.get(key, ())).get(
+                armor, (None, [], None, False))
             body = key[1]
             target = core.with_body(self._names[armor], body) if self._names.get(armor) else armor
-            warnings += picked_warnings(self._row_names.get(key, key[0]), target, armor, physics, missing, hair)
+            warnings += picked_warnings(self._row_names.get(key, key[0]), target, armor, physics, missing, hair,
+                                        no_slinger)
         self.shown_warnings = warnings
         for label in self._warn_labels:
             label.setParent(None)

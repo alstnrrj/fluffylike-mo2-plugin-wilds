@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s: 頭防具を着けても髪が見えます。",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "このMODには防具設定ファイル(avp)がないため、選んだ防具の設定が使われます。元の防具は髪を隠していましたが、選んだ防具は隠さないため、髪が頭防具からはみ出すことがあります。",
   "Show only armor with the same helm hair setting": "頭防具の髪の設定が同じ防具のみ表示",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "頭防具を着けたときに髪を隠す設定が元の防具と異なる防具を一覧から外します。"
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "頭防具を着けたときに髪を隠す設定が元の防具と異なる防具を一覧から外します。",
+  "%s → %s: the slinger becomes the default one.": "%s → %s: スリンガーが標準のスリンガーになります。",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "選んだ防具にはスリンガーのモデルがないため、標準のスリンガーが表示されます。MODのスリンガーも表示されません。"
 }

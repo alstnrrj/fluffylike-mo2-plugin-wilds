@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s : les cheveux restent visibles avec le casque.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Ce mod n'a pas de fichier de réglages d'armure (avp) ; les réglages de l'armure choisie sont donc utilisés. L'armure d'origine masquait les cheveux, mais pas celle choisie : les cheveux peuvent dépasser du casque.",
   "Show only armor with the same helm hair setting": "Afficher seulement les armures au même réglage de cheveux sous le casque",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Retire de la liste les armures dont le réglage pour masquer les cheveux sous le casque diffère de celui de l'armure d'origine."
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Retire de la liste les armures dont le réglage pour masquer les cheveux sous le casque diffère de celui de l'armure d'origine.",
+  "%s → %s: the slinger becomes the default one.": "%s → %s : la fronde devient celle par défaut.",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "L'armure choisie n'a pas de modèle de fronde : la fronde par défaut s'affiche. Une fronde du mod ne s'affiche pas non plus."
 }

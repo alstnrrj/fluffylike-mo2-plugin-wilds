@@ -239,5 +239,7 @@
   "%s → %s: the hair shows even with the helm on.": "%s → %s: Die Haare sind auch mit Helm sichtbar.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Diese Mod hat keine Rüstungseinstellungsdatei (avp), daher gelten die Einstellungen der gewählten Rüstung. Die ursprüngliche Rüstung verbarg die Haare, die gewählte nicht; die Haare können durch den Helm ragen.",
   "Show only armor with the same helm hair setting": "Nur Rüstung mit gleicher Helm-Haar-Einstellung anzeigen",
-  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Entfernt Rüstung aus der Liste, deren Einstellung zum Verbergen der Haare unter dem Helm von der ursprünglichen Rüstung abweicht."
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Entfernt Rüstung aus der Liste, deren Einstellung zum Verbergen der Haare unter dem Helm von der ursprünglichen Rüstung abweicht.",
+  "%s → %s: the slinger becomes the default one.": "%s → %s: Die Schleuder wird zur Standardschleuder.",
+  "The armor picked has no slinger model, so the default slinger shows. A slinger in the mod does not show either.": "Die gewählte Rüstung hat kein Schleudermodell, daher wird die Standardschleuder angezeigt. Eine Schleuder der Mod wird ebenfalls nicht angezeigt."
 }

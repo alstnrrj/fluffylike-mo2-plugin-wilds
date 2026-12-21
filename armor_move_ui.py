@@ -39,6 +39,22 @@ def kinds_tip(line):
                      for kind, n, name in line.parts)
 
 
+OPTION_TIP_MOST = 20     # names over the Target options column; the rest are counted
+
+
+def option_cells(row, enabled, every):
+    """(text, tooltip) of the Target options column: "12/15" (the options holding the row / the mod's options),
+    and their names in the options window's order, the enabled ones ticked. ("", "") for a mod without options."""
+    if not every:
+        return "", ""
+    order = dict((n, i) for i, n in enumerate(every))
+    names = sorted(row, key=lambda n: (order.get(n, len(order)), n))
+    lines = [("\u2713 " if n in enabled else "    ") + n for n in names[:OPTION_TIP_MOST]]
+    if len(names) > OPTION_TIP_MOST:
+        lines.append(tr("and %d more") % (len(names) - OPTION_TIP_MOST))
+    return "%d/%d" % (len(row), len(every)), "\n".join(lines)
+
+
 IN_PAK = "in_pak"       # a warning of the window's own: some files of the row are inside a pak
 
 
@@ -62,20 +78,21 @@ def warning_tip(warning):
     }.get(warning, "")
 
 
-def picked_warnings(name, armor, physics):
-    """[(line, tooltip)] for a row moving to armor, whose physics there are physics (armor_move.physics_same)."""
+def picked_warnings(name, target, armor, physics):
+    """[(line, tooltip)] for a row (name) moving to armor (target: its name as shown), whose physics there are
+    physics (armor_move.physics_same)."""
     out = []
     if physics == armor_move.PHYSICS_READ:
-        out.append(("\u26a0 " + tr("%s: physics may differ a little on the armor picked.") % name,
+        out.append(("\u26a0 " + tr("%s \u2192 %s: physics may differ a little.") % (name, target),
                     tr("The mod's physics files are read, but the armor picked has other physics files too, or lacks "
                        "some. The sway may differ a little.")))
     elif physics == armor_move.PHYSICS_OFF:
-        out.append(("\u26a0 " + tr("%s: physics may differ on the armor picked.") % name,
+        out.append(("\u26a0 " + tr("%s \u2192 %s: physics may differ.") % (name, target),
                     tr("The armor picked does not read some of this mod's physics files. The sway may be missing or "
                        "look off. With \"Show only armor with compatible physics\" on, such armor is left out of the "
                        "list.")))
     if armor in armor_move.INNERWEAR:
-        out.append(("\u26a0 " + tr("%s: shown where no armor is worn.") % name,
+        out.append(("\u26a0 " + tr("%s \u2192 %s: shown where no armor is worn.") % (name, target),
                     tr("The innerwear place is the body shown when no armor is worn. It shows there instead of on an "
                        "armor.")))
     return out
@@ -175,16 +192,18 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self.search.setToolTip(tr("Search by name, English name or number."))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._on_search)
-        self.table = QtWidgets.QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels([tr("Armor"), tr("Kind"), tr("Piece"), tr("Move to")])
+        self.table = QtWidgets.QTableWidget(0, 5)
+        # the options first: they are what changes (user's choice 2026-12-21)
+        self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Armor"), tr("Kind"), tr("Piece"),
+                                              tr("Move to")])
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         header = self.table.horizontalHeader()
-        for col in range(3):
+        for col in range(4):
             header.setSectionResizeMode(col, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QtWidgets.QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(4, QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.warn = QtWidgets.QWidget()            # one label for each warning, each with its own tooltip
         self._warn_lay = QtWidgets.QVBoxLayout(self.warn)
         self._warn_lay.setContentsMargins(0, 0, 0, 0)
@@ -298,17 +317,26 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             log_exc("armor move: rows to put back")
             self._undo_rows = {}
         self._before = before
+        every, enabled = [], set()
+        if sc.managed:
+            try:
+                every = [o.folder for o in core.scan_installed(self._path) if o.kind == "option"]
+                enabled = set(core.load_state(self._path)["enabled"])
+            except Exception:
+                log_exc("armor move: options")
         warnings = []
         for row, line in enumerate(rows):
             label = line_label(line, self._names)
-            cells = (row_label(line, self._names, before.get(line.key, ())), kinds_text(line),
+            held = set(sc.names.get(r, r) for k in line.files for r in sc.files[k].where)
+            opt_text, opt_tip = option_cells(sorted(n for n in held if n in every), enabled, every)
+            cells = (opt_text, row_label(line, self._names, before.get(line.key, ())), kinds_text(line),
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
-            tip = kinds_tip(line)
+            tips = (opt_tip, cells[1], kinds_tip(line), cells[3])
             for col, text in enumerate(cells):
                 item = QtWidgets.QTableWidgetItem(text)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
-                if tip:
-                    item.setToolTip(tip)
+                if tips[col]:
+                    item.setToolTip(tips[col])
                 if line.off:        # gray: the game does not get these files now (they still move)
                     item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
                                                                          QtGui.QPalette.ColorRole.Text)))
@@ -316,13 +344,13 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             if not line.movable:
                 item = QtWidgets.QTableWidgetItem(tr("Files inside a pak cannot be moved"))
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
-                self.table.setItem(row, 3, item)
+                self.table.setItem(row, 4, item)
                 continue
             combo = QtWidgets.QComboBox()
             combo.setMaxVisibleItems(25)
             self._fill_combo(combo, line)
             combo.currentIndexChanged.connect(self._update_buttons)
-            self.table.setCellWidget(row, 3, combo)
+            self.table.setCellWidget(row, 4, combo)
             self._combos[line.key] = combo
             name = label.rsplit("  ", 1)[0]
             self._row_names[line.key] = name
@@ -347,7 +375,9 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             if armor == BACK:
                 continue
             physics = dict((a, p) for a, _t, p in self._target_cache.get(key, ())).get(armor)
-            warnings += picked_warnings(self._row_names.get(key, key[0]), armor, physics)
+            body = key[1]
+            target = core.with_body(self._names[armor], body) if self._names.get(armor) else armor
+            warnings += picked_warnings(self._row_names.get(key, key[0]), target, armor, physics)
         self.shown_warnings = warnings
         for label in self._warn_labels:
             label.setParent(None)
@@ -475,5 +505,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self._do("apply", job)
 
     def _back(self):
+        if not self._confirm(tr("All changed armor goes back to the original. Continue?")):
+            return
         work = work_dir(self._organizer)
         self._do("undo", lambda: armor_move.undo(self._path, work))

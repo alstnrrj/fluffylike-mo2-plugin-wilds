@@ -203,7 +203,6 @@
   "different physics": "física diferente",
   "no slinger": "sem atiradeira",
   "Innerwear": "Roupa íntima",
-  "%s: shown where no armor is worn.": "%s: exibido onde não há armadura equipada.",
   "in use: %s": "em uso: %s",
   "Apply": "Aplicar",
   "All back to the original place": "Voltar tudo à armadura original",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Cada opção tem um traje diferente no mesmo lugar de armadura. As opções desativadas também vão para a mesma armadura, então uma opção ativada depois fica no mesmo lugar.",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Uma atualização do jogo mudou o formato dos arquivos de física para 2.14. Verifique se há uma nova versão do mod.",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Arquivos empacotados em um pak não podem mudar de caminho, então ficam na armadura original.",
-  "%s: physics may differ a little on the armor picked.": "%s: a física pode ser um pouco diferente na armadura escolhida.",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Os arquivos de física do mod são lidos, mas a armadura escolhida tem outros arquivos de física a mais ou faltam alguns. O balanço pode ser um pouco diferente.",
-  "%s: physics may differ on the armor picked.": "%s: a física pode ser diferente na armadura escolhida.",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "A armadura escolhida não lê alguns arquivos de física deste mod. O balanço pode faltar ou parecer estranho. Com \"Mostrar só armaduras com física compatível\" ativado, essas armaduras saem da lista.",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "O lugar da roupa íntima é o corpo visto sem armadura. Ele aparece ali em vez de em uma armadura."
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "O lugar da roupa íntima é o corpo visto sem armadura. Ele aparece ali em vez de em uma armadura.",
+  "Target options": "Opções afetadas",
+  "All changed armor goes back to the original. Continue?": "Todas as armaduras alteradas voltam à original. Continuar?",
+  "%s → %s: physics may differ a little.": "%s → %s: a física pode ser um pouco diferente.",
+  "%s → %s: physics may differ.": "%s → %s: a física pode ser diferente.",
+  "%s → %s: shown where no armor is worn.": "%s → %s: exibido onde não há armadura equipada."
 }

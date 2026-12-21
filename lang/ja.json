@@ -163,7 +163,7 @@
   "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, weapon or hairstyle, the one with the higher priority shows in the game.": "どれか一つのModを無効にするか、別の防具に移してください。同じ防具・武器・髪型を変えるModのうち、優先順位が高いほうがゲームに表示されます。",
   "Armor files: %s": "防具ファイル: %s",
   "also changed by %s": "%s も変更",
-  "and %d more": "ほか %d 件",
+  "and %d more": "ほか %d 個",
   "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.": "意図した重複なら、プレビュータブでそのModを選び「通知をオフ」を押してください。",
   "Turn on alert": "通知をオン",
   "Turn off alert": "通知をオフ",
@@ -203,7 +203,6 @@
   "different physics": "物理演算が異なる",
   "no slinger": "スリンガーなし",
   "Innerwear": "インナー",
-  "%s: shown where no armor is worn.": "%s: 防具を外した部位に表示されます。",
   "in use: %s": "使用中: %s",
   "Apply": "適用",
   "All back to the original place": "すべて元の防具へ",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "オプションごとに異なる衣装が同じ防具の場所に入っています。オンにしていないオプションも同じ防具へ移るので、後で別のオプションをオンにしても同じ場所に入ります。",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "ゲームのアップデートで物理ファイルの形式が2.14に変わりました。MODの新しいバージョンが出ているか確認してください。",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "pakにまとめられたファイルはパスを変えられないため、元の防具にそのまま残ります。",
-  "%s: physics may differ a little on the armor picked.": "%s: 選んだ防具では物理演算が少し異なることがあります。",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "MODの物理ファイルは読み込まれますが、選んだ防具には別の物理ファイルが多かったり足りなかったりします。揺れが少し変わることがあります。",
-  "%s: physics may differ on the armor picked.": "%s: 選んだ防具では物理演算が異なることがあります。",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "選んだ防具はこのMODの物理ファイルの一部を読み込みません。揺れがなかったり不自然だったりすることがあります。「物理演算が合う防具のみ表示」をオンにすると、こうした防具は一覧から外れます。",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "インナーの場所は防具を外したときに見える体です。防具の代わりに素肌の場所に表示されます。"
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "インナーの場所は防具を外したときに見える体です。防具の代わりに素肌の場所に表示されます。",
+  "Target options": "対象オプション",
+  "All changed armor goes back to the original. Continue?": "変更した防具をすべて元の防具に戻します。続けますか?",
+  "%s → %s: physics may differ a little.": "%s → %s: 物理演算が少し異なることがあります。",
+  "%s → %s: physics may differ.": "%s → %s: 物理演算が異なることがあります。",
+  "%s → %s: shown where no armor is worn.": "%s → %s: 防具を外した部位に表示されます。"
 }

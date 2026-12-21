@@ -203,7 +203,6 @@
   "different physics": "物理效果不同",
   "no slinger": "無投射器",
   "Innerwear": "內衣",
-  "%s: shown where no armor is worn.": "%s：在未穿戴防具的部位顯示。",
   "in use: %s": "使用中: %s",
   "Apply": "套用",
   "All back to the original place": "全部恢復原裝備",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "每個選項在同一防具位置放有不同的服裝。未開啟的選項也會一起移到同一防具,因此之後開啟其他選項也會放在同一位置。",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "遊戲更新後物理檔案格式已改為 2.14。請確認模組是否有新版本。",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "打包在 pak 中的檔案無法變更路徑,會留在原來的防具上。",
-  "%s: physics may differ a little on the armor picked.": "%s: 在所選防具上物理效果可能略有不同。",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "模組的物理檔案會被讀取,但所選防具還有其他物理檔案,或缺少一些。晃動可能略有不同。",
-  "%s: physics may differ on the armor picked.": "%s: 在所選防具上物理效果可能不同。",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "所選防具不會讀取此模組的部分物理檔案。晃動可能消失或顯得不自然。開啟「僅顯示物理效果相容的防具」後,這類防具會從清單中移除。",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "內衣位置是不穿防具時顯示的身體。它會顯示在裸身位置,而不是防具上。"
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "內衣位置是不穿防具時顯示的身體。它會顯示在裸身位置,而不是防具上。",
+  "Target options": "目標選項",
+  "All changed armor goes back to the original. Continue?": "將把所有變更過的防具恢復為原來的防具。要繼續嗎?",
+  "%s → %s: physics may differ a little.": "%s → %s：物理效果可能略有不同。",
+  "%s → %s: physics may differ.": "%s → %s：物理效果可能不同。",
+  "%s → %s: shown where no armor is worn.": "%s → %s：在未穿戴防具的部位顯示。"
 }

@@ -203,7 +203,6 @@
   "different physics": "inna fizyka",
   "no slinger": "bez procy",
   "Innerwear": "Bielizna",
-  "%s: shown where no armor is worn.": "%s: widoczne tam, gdzie nie nosisz pancerza.",
   "in use: %s": "w użyciu: %s",
   "Apply": "Zastosuj",
   "All back to the original place": "Wszystko z powrotem na pierwotny pancerz",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Każda opcja ma inny strój w tym samym miejscu pancerza. Wyłączone opcje też są przenoszone na ten sam pancerz, więc opcja włączona później trafi w to samo miejsce.",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Aktualizacja gry zmieniła format plików fizyki na 2.14. Sprawdź, czy jest nowa wersja moda.",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Pliki spakowane w pak nie mogą zmienić ścieżki, więc zostają przy pierwotnym pancerzu.",
-  "%s: physics may differ a little on the armor picked.": "%s: fizyka może być nieco inna na wybranym pancerzu.",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Pliki fizyki moda są wczytywane, ale wybrany pancerz ma dodatkowe pliki fizyki albo brakuje mu niektórych. Kołysanie może być nieco inne.",
-  "%s: physics may differ on the armor picked.": "%s: fizyka może być inna na wybranym pancerzu.",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "Wybrany pancerz nie wczytuje części plików fizyki tego moda. Kołysania może nie być albo może wyglądać dziwnie. Gdy opcja „Pokaż tylko pancerze ze zgodną fizyką” jest włączona, takie pancerze znikają z listy.",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Miejsce bielizny to ciało widoczne bez pancerza. Pojawi się tam zamiast na pancerzu."
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Miejsce bielizny to ciało widoczne bez pancerza. Pojawi się tam zamiast na pancerzu.",
+  "Target options": "Opcje objęte zmianą",
+  "All changed armor goes back to the original. Continue?": "Wszystkie zmienione pancerze wrócą do pierwotnych. Kontynuować?",
+  "%s → %s: physics may differ a little.": "%s → %s: fizyka może być nieco inna.",
+  "%s → %s: physics may differ.": "%s → %s: fizyka może być inna.",
+  "%s → %s: shown where no armor is worn.": "%s → %s: widoczne tam, gdzie nie nosisz pancerza."
 }

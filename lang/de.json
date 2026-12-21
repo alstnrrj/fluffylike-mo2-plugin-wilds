@@ -203,7 +203,6 @@
   "different physics": "andere Physik",
   "no slinger": "keine Schleuder",
   "Innerwear": "Unterkleidung",
-  "%s: shown where no armor is worn.": "%s: wird angezeigt, wo keine Rüstung getragen wird.",
   "in use: %s": "in Verwendung: %s",
   "Apply": "Anwenden",
   "All back to the original place": "Alles zur ursprünglichen Rüstung",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Jede Option hat ein anderes Outfit am selben Rüstungsplatz. Auch ausgeschaltete Optionen werden zur selben Rüstung verschoben, sodass eine später eingeschaltete Option am selben Platz landet.",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Ein Spiel-Update hat das Format der Physikdateien auf 2.14 geändert. Prüfe, ob es eine neue Version der Mod gibt.",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Dateien in einer pak können ihren Pfad nicht ändern und bleiben daher bei der ursprünglichen Rüstung.",
-  "%s: physics may differ a little on the armor picked.": "%s: Die Physik kann bei der gewählten Rüstung etwas anders sein.",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Die Physikdateien der Mod werden gelesen, aber die gewählte Rüstung hat zusätzliche Physikdateien oder es fehlen welche. Das Schwingen kann etwas anders sein.",
-  "%s: physics may differ on the armor picked.": "%s: Die Physik kann bei der gewählten Rüstung anders sein.",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "Die gewählte Rüstung liest einige Physikdateien dieser Mod nicht. Das Schwingen kann fehlen oder seltsam aussehen. Mit „Nur Rüstungen mit kompatibler Physik anzeigen“ werden solche Rüstungen aus der Liste genommen.",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Der Platz der Unterwäsche ist der Körper, der ohne Rüstung zu sehen ist. Es wird dort statt an einer Rüstung angezeigt."
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Der Platz der Unterwäsche ist der Körper, der ohne Rüstung zu sehen ist. Es wird dort statt an einer Rüstung angezeigt.",
+  "Target options": "Betroffene Optionen",
+  "All changed armor goes back to the original. Continue?": "Alle geänderten Rüstungen werden auf die ursprünglichen zurückgesetzt. Fortfahren?",
+  "%s → %s: physics may differ a little.": "%s → %s: Die Physik kann etwas anders sein.",
+  "%s → %s: physics may differ.": "%s → %s: Die Physik kann anders sein.",
+  "%s → %s: shown where no armor is worn.": "%s → %s: wird angezeigt, wo keine Rüstung getragen wird."
 }

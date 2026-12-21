@@ -163,7 +163,7 @@
   "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, weapon or hairstyle, the one with the higher priority shows in the game.": "ปิดม็อดตัวใดตัวหนึ่ง หรือย้ายไปใช้กับชุดเกราะอื่น ในม็อดที่เปลี่ยนชุดเกราะ อาวุธ หรือทรงผมเดียวกัน ม็อดที่มีลำดับความสำคัญสูงกว่าจะแสดงในเกม",
   "Armor files: %s": "ไฟล์ชุดเกราะ: %s",
   "also changed by %s": "ถูกเปลี่ยนโดย %s ด้วย",
-  "and %d more": "และอีก %d",
+  "and %d more": "และอีก %d รายการ",
   "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.": "หากตั้งใจให้ซ้อนทับ ให้เลือกม็อดนั้นในแท็บตัวอย่าง แล้วคลิก 'ปิดการแจ้งเตือน'",
   "Turn on alert": "เปิดการแจ้งเตือน",
   "Turn off alert": "ปิดการแจ้งเตือน",
@@ -203,7 +203,6 @@
   "different physics": "ฟิสิกส์ต่างกัน",
   "no slinger": "ไม่มีสลิงเกอร์",
   "Innerwear": "ชุดชั้นใน",
-  "%s: shown where no armor is worn.": "%s: แสดงในส่วนที่ไม่ได้สวมเกราะ",
   "in use: %s": "ใช้งานอยู่: %s",
   "Apply": "นำไปใช้",
   "All back to the original place": "คืนทั้งหมดเป็นชุดเกราะเดิม",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "แต่ละตัวเลือกมีชุดต่างกันในตำแหน่งเกราะเดียวกัน ตัวเลือกที่ไม่ได้เปิดก็ย้ายไปเกราะเดียวกันด้วย ดังนั้นเมื่อเปิดตัวเลือกอื่นภายหลังก็จะอยู่ที่ตำแหน่งเดียวกัน",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "การอัปเดตเกมเปลี่ยนรูปแบบไฟล์ฟิสิกส์เป็น 2.14 แล้ว ตรวจดูว่ามีม็อดเวอร์ชันใหม่หรือไม่",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "ไฟล์ที่รวมอยู่ใน pak เปลี่ยนเส้นทางไม่ได้ จึงคงอยู่ที่เกราะเดิม",
-  "%s: physics may differ a little on the armor picked.": "%s: ฟิสิกส์อาจต่างไปเล็กน้อยบนเกราะที่เลือก",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "ไฟล์ฟิสิกส์ของม็อดถูกอ่าน แต่เกราะที่เลือกมีไฟล์ฟิสิกส์อื่นเพิ่มหรือขาดบางไฟล์ การแกว่งอาจต่างไปเล็กน้อย",
-  "%s: physics may differ on the armor picked.": "%s: ฟิสิกส์อาจต่างไปบนเกราะที่เลือก",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "เกราะที่เลือกไม่อ่านไฟล์ฟิสิกส์บางไฟล์ของม็อดนี้ การแกว่งอาจหายไปหรือดูแปลก เมื่อเปิด \"แสดงเฉพาะชุดเกราะที่ฟิสิกส์เข้ากันได้\" เกราะแบบนี้จะถูกนำออกจากรายการ",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "ตำแหน่งชุดชั้นในคือร่างกายที่เห็นเมื่อไม่ได้สวมเกราะ จะแสดงตรงนั้นแทนที่จะแสดงบนเกราะ"
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "ตำแหน่งชุดชั้นในคือร่างกายที่เห็นเมื่อไม่ได้สวมเกราะ จะแสดงตรงนั้นแทนที่จะแสดงบนเกราะ",
+  "Target options": "ตัวเลือกที่เกี่ยวข้อง",
+  "All changed armor goes back to the original. Continue?": "เกราะที่เปลี่ยนทั้งหมดจะกลับเป็นเกราะเดิม ดำเนินการต่อหรือไม่",
+  "%s → %s: physics may differ a little.": "%s → %s: ฟิสิกส์อาจต่างไปเล็กน้อย",
+  "%s → %s: physics may differ.": "%s → %s: ฟิสิกส์อาจต่างไป",
+  "%s → %s: shown where no armor is worn.": "%s → %s: แสดงในส่วนที่ไม่ได้สวมเกราะ"
 }

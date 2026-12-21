@@ -163,7 +163,7 @@
   "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, weapon or hairstyle, the one with the higher priority shows in the game.": "Disattiva una delle mod, oppure spostane una su un'altra armatura. Tra le mod che modificano la stessa armatura, arma o acconciatura, nel gioco si vede quella con la priorità più alta.",
   "Armor files: %s": "File dell'armatura: %s",
   "also changed by %s": "modificato anche da %s",
-  "and %d more": "e altri %d",
+  "and %d more": "e altre %d",
   "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.": "Se una sovrapposizione è voluta, seleziona quella mod nella scheda Anteprima e fai clic su 'Disattiva avviso'.",
   "Turn on alert": "Attiva avviso",
   "Turn off alert": "Disattiva avviso",
@@ -203,7 +203,6 @@
   "different physics": "fisica diversa",
   "no slinger": "senza fionda",
   "Innerwear": "Intimo",
-  "%s: shown where no armor is worn.": "%s: mostrato dove non si indossa armatura.",
   "in use: %s": "in uso: %s",
   "Apply": "Applica",
   "All back to the original place": "Riporta tutto all'armatura originale",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Ogni opzione ha un abito diverso nello stesso posto dell'armatura. Anche le opzioni disattivate vengono spostate sulla stessa armatura, quindi un'opzione attivata in seguito finisce nello stesso posto.",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Un aggiornamento del gioco ha cambiato il formato dei file di fisica in 2.14. Controlla se esiste una nuova versione della mod.",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "I file raccolti in un pak non possono cambiare percorso, quindi restano sull'armatura originale.",
-  "%s: physics may differ a little on the armor picked.": "%s: la fisica può essere un po' diversa sull'armatura scelta.",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "I file di fisica della mod vengono letti, ma l'armatura scelta ha altri file di fisica in più o gliene mancano alcuni. L'oscillazione può essere un po' diversa.",
-  "%s: physics may differ on the armor picked.": "%s: la fisica può essere diversa sull'armatura scelta.",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "L'armatura scelta non legge alcuni file di fisica di questa mod. L'oscillazione può mancare o sembrare strana. Con «Mostra solo le armature con fisica compatibile» attivo, queste armature vengono tolte dall'elenco.",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Il posto della biancheria è il corpo visibile senza armatura. Viene mostrato lì invece che su un'armatura."
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Il posto della biancheria è il corpo visibile senza armatura. Viene mostrato lì invece che su un'armatura.",
+  "Target options": "Opzioni interessate",
+  "All changed armor goes back to the original. Continue?": "Tutte le armature cambiate tornano all'originale. Continuare?",
+  "%s → %s: physics may differ a little.": "%s → %s: la fisica può essere un po' diversa.",
+  "%s → %s: physics may differ.": "%s → %s: la fisica può essere diversa.",
+  "%s → %s: shown where no armor is worn.": "%s → %s: mostrato dove non si indossa armatura."
 }

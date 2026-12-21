@@ -203,7 +203,6 @@
   "different physics": "физика другая",
   "no slinger": "без рогатки",
   "Innerwear": "Нижнее бельё",
-  "%s: shown where no armor is worn.": "%s: отображается там, где нет брони.",
   "in use: %s": "используется: %s",
   "Apply": "Применить",
   "All back to the original place": "Всё вернуть на исходную броню",
@@ -219,9 +218,12 @@
   "Each option has a different outfit in the same armor place. Options that are off move to the same armor too, so turning on another option later still puts it in the same place.": "Каждая опция содержит свой наряд в одном и том же месте брони. Выключенные опции тоже переносятся на ту же броню, поэтому опция, включённая позже, окажется на том же месте.",
   "A game update changed the physics file format to 2.14. Check whether there is a new version of the mod.": "Обновление игры сменило формат файлов физики на 2.14. Проверьте, нет ли новой версии мода.",
   "Files packed in a pak cannot have their paths changed, so they stay at the original armor.": "Файлы внутри pak нельзя перенести на другой путь, поэтому они остаются на исходной броне.",
-  "%s: physics may differ a little on the armor picked.": "%s: на выбранной броне физика может немного отличаться.",
   "The mod's physics files are read, but the armor picked has other physics files too, or lacks some. The sway may differ a little.": "Файлы физики мода читаются, но у выбранной брони есть другие файлы физики или не хватает некоторых. Покачивание может немного отличаться.",
-  "%s: physics may differ on the armor picked.": "%s: на выбранной броне физика может отличаться.",
   "The armor picked does not read some of this mod's physics files. The sway may be missing or look off. With \"Show only armor with compatible physics\" on, such armor is left out of the list.": "Выбранная броня не читает часть файлов физики этого мода. Покачивания может не быть, или оно будет выглядеть странно. Если включено «Показывать только броню с совместимой физикой», такая броня убирается из списка.",
-  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Место нижнего белья — это тело, видимое без брони. Наряд будет виден там, а не на броне."
+  "The innerwear place is the body shown when no armor is worn. It shows there instead of on an armor.": "Место нижнего белья — это тело, видимое без брони. Наряд будет виден там, а не на броне.",
+  "Target options": "Затронутые опции",
+  "All changed armor goes back to the original. Continue?": "Вся изменённая броня вернётся к исходной. Продолжить?",
+  "%s → %s: physics may differ a little.": "%s → %s: физика может немного отличаться.",
+  "%s → %s: physics may differ.": "%s → %s: физика может отличаться.",
+  "%s → %s: shown where no armor is worn.": "%s → %s: отображается там, где нет брони."
 }

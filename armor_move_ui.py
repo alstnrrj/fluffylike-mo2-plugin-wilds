@@ -48,6 +48,7 @@ def warning_text(warning):
     }.get(warning, "")
 
 
+BACK = "\x00back"           # a row's list item "Back to the original: ..." (armor_move.undo_lines)
 COMPATIBLE_KEY = "armor_move_compatible_only"      # the check box's last state, in MO2's hidden per-plugin storage
 
 
@@ -159,7 +160,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self.compatible.toggled.connect(self._on_compatible)
         self.apply_button = QtWidgets.QPushButton(tr("Apply"))
         self.apply_button.clicked.connect(self._apply)
-        self.back_button = QtWidgets.QPushButton(tr("Back to the original place"))
+        self.back_button = QtWidgets.QPushButton(tr("All back to the original place"))
         self.back_button.clicked.connect(self._back)
         self.close_button = QtWidgets.QPushButton(tr("Close"))
         self.close_button.clicked.connect(self.accept)
@@ -229,8 +230,11 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         combo.blockSignals(True)
         combo.clear()
         combo.addItem(tr("None"), None)
+        if line.key in self._undo_rows:
+            combo.addItem(tr("Back to the original: %s") % ", ".join(
+                core.original_names(self._before.get(line.key, ()), self._names, line.body)), BACK)
         for armor, text, _physics in listed(self._targets(line), self.compatible.isChecked(), self._search_text,
-                                            self._english, picked):
+                                            self._english, None if picked == BACK else picked):
             combo.addItem(text, armor)
         index = combo.findData(picked) if picked else 0
         combo.setCurrentIndex(index if index > 0 else 0)
@@ -253,6 +257,12 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         except Exception:
             log_exc("armor move: origins")
             before = {}
+        try:
+            self._undo_rows = armor_move.row_undo(self._path)
+        except Exception:
+            log_exc("armor move: rows to put back")
+            self._undo_rows = {}
+        self._before = before
         warnings = []
         for row, line in enumerate(rows):
             label = line_label(line, self._names)
@@ -377,15 +387,45 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             except Exception:
                 log_exc("armor move: tell")
 
+    def _confirm(self, text):
+        return QtWidgets.QMessageBox.question(self, "Fluffylike", text) == QtWidgets.QMessageBox.StandardButton.Yes
+
     def _apply(self):
         choices = self.choices()
-        sc = self._scan
-        plans = armor_move.plan(sc, choices)
-        if not plans:
-            return
-        log("armor move: apply", self._name, sorted(choices.items()), armor_move.count(plans))
+        backs = sorted(k for k, v in choices.items() if v == BACK)
+        moves = dict((k, v) for k, v in choices.items() if v != BACK)
         work = work_dir(self._organizer)
-        self._do("apply", lambda: armor_move.apply(self._path, sc, plans, work))
+        if not backs:
+            sc = self._scan
+            plans = armor_move.plan(sc, moves)
+            if not plans:
+                return
+            log("armor move: apply", self._name, sorted(moves.items()), armor_move.count(plans))
+            self._do("apply", lambda: armor_move.apply(self._path, sc, plans, work))
+            return
+        partners = sorted(set(p for k in backs for p in self._undo_rows.get(k, ())) - set(backs))
+        if partners and not self._confirm(tr("%s will be put back too. Continue?") % ", ".join(
+                self._row_names.get(k) or core.with_body(self._names.get(k[0]) or k[0], k[1]) for k in partners)):
+            return
+        for k in partners:
+            moves.pop(k, None)
+        log("armor move: back", self._name, backs, "then", sorted(moves.items()))
+        path = self._path
+
+        def job():
+            rep = armor_move.undo_lines(path, backs, work) or {"moved": 0, "deploy": None}
+            if moves:
+                sc = armor_move.scan(path)
+                plans = armor_move.plan(sc, moves)
+                if plans:
+                    more = armor_move.apply(path, sc, plans, work)
+                    skipped = list(((rep.get("deploy") or {}).get("skipped") or [])) + \
+                        list(((more.get("deploy") or {}).get("skipped") or []))
+                    rep = {"moved": rep["moved"] + more["moved"], "stashed": more["stashed"],
+                           "deploy": dict(more.get("deploy") or {}, skipped=skipped)}
+            return rep
+
+        self._do("apply", job)
 
     def _back(self):
         work = work_dir(self._organizer)

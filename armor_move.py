@@ -7,6 +7,8 @@ No window code here (armor_move_ui.py). What it does:
   plan()         the files to rename, copy and set aside, option by option
   apply()        does it on copies of the options, swaps them in and deploys the enabled options again
   undo()         puts everything back from what apply() wrote down
+  row_undo()     the rows that can be put back alone, and the rows that must go back with each
+  undo_lines()   puts those rows back (and the ones that must go with them)
   can_move()     whether the mod gets the menu entry at all (file paths only, so it is quick)
 
 A file belongs to the armors whose own game prefab uses it (armor_refs.json, built by dev\\build_armor_refs.py):
@@ -658,9 +660,9 @@ def _settle(sc, root, ops):
         out.append(cands[0])
         for loser in cands[1:]:
             if loser.mode == "move":
-                out.append(Op("stash", loser.src, None, loser.f))
-        if low in here and low not in leaving:
-            out.append(Op("stash", here[low], None, sc.files[low]))        # a file already at the new name
+                out.append(Op("stash", loser.src, None, loser.f, loser.line))
+        if low in here and low not in leaving:        # a file already at the new name: goes back with the row
+            out.append(Op("stash", here[low], None, sc.files[low], cands[0].line))
     return out
 
 
@@ -731,9 +733,12 @@ def _rename_all(base, pairs):
 def _run(sc, base, root, ops, stash):
     """Do the ops of one root in the folder base (a copy of the option, or the mod folder). What was done:
     {"moved": [[old, new]], "copied": [new], "edited": {new: [[offset, old bytes as hex]]},
-    "stashed": [[old, its name in the stash folder]]}. A file set aside gets a short name there (a number): its
-    own path under the stash folder would be too long for Windows."""
-    rec = {"moved": [], "copied": [], "edited": {}, "stashed": []}
+    "stashed": [[old, its name in the stash folder]], "rows": {"moved": [row], "copied": [row], "stashed": [row]},
+    "sources": [the file each copy was made from]}: rows, one for each item of the three lists, [armor, body] of
+    the row (as it was before this move) the item is put back with (row_undo). A file set aside gets a short name there (a number): its own path under the
+    stash folder would be too long for Windows."""
+    rec = {"moved": [], "copied": [], "edited": {}, "stashed": [],
+           "rows": {"moved": [], "copied": [], "stashed": []}, "sources": []}
     for op in ops:                      # copies first: a file about to be set aside may still be copied from
         if op.mode == "copy":
             dst = os.path.join(base, op.dst)
@@ -745,13 +750,17 @@ def _run(sc, base, root, ops, stash):
             name = "%s-%04d" % (root or "top", len(rec["stashed"]) + 1)
             shutil.move(os.path.join(base, op.src), os.path.join(stash, name))
             rec["stashed"].append([op.src, name])
+            rec["rows"]["stashed"].append(list(op.line) if op.line else None)
     _rename_all(base, [(op.src, op.dst) for op in ops if op.mode == "move"])
     for op in ops:
         if op.mode == "copy":
             os.rename(os.path.join(base, op.dst) + ".flkcopy", os.path.join(base, op.dst))
             rec["copied"].append(op.dst)
+            rec["rows"]["copied"].append(list(op.line))
+            rec["sources"].append(op.src)
         elif op.mode == "move":
             rec["moved"].append([op.src, op.dst])
+            rec["rows"]["moved"].append(list(op.line))
     for op in ops:
         if op.mode == "stash":
             continue
@@ -997,7 +1006,7 @@ def apply(mod_path, sc, plans, work):
         shutil.rmtree(stash, ignore_errors=True)
         raise
     moved, stashed = count(plans)
-    choices = sorted(set((op.line, op.new) for ops in plans.values() for op in ops if op.line))
+    choices = sorted(set((op.line, op.new) for ops in plans.values() for op in ops if op.mode != "stash"))
     records = _load_records(mod_path)
     records.append({"id": record_id, "lines": [[a, b, new] for (a, b), new in choices], "roots": done})
     _save_records(mod_path, records)
@@ -1058,6 +1067,161 @@ def undo(mod_path, work):
     _change(mod_path, work, roots, back)
     _save_records(mod_path, [])
     rep = {"moved": moved[0], "deploy": None}
+    if managed:
+        rep["deploy"] = core.apply_options(mod_path, core.load_state(mod_path)["enabled"])
+    return rep
+
+
+# ---------------------------------------------------------------- one row back
+
+_LISTS = ("moved", "copied", "stashed")
+
+
+def _threads(records):
+    """The rows the moves made, each followed through the records: {row as it is now (armor, body): set of
+    (record index, (armor, body) the row was in that record)}. Rows moved onto one armor in one apply are one."""
+    now = {}                        # (armor, body) now -> set of steps
+    for i, rec in enumerate(records):
+        step = {}
+        for armor, body, new in rec.get("lines", ()):
+            steps = now.pop((armor, body), set())
+            steps.add((i, (armor, body)))
+            step.setdefault((new, body), set()).update(steps)
+        for key, steps in step.items():
+            now.setdefault(key, set()).update(steps)
+    return now
+
+
+def _items(records):
+    """Every item of the records: (record index, root, list name, index, row (armor, body) or None, its paths
+    lowercase, the paths it needs back as they were: a copy, the file it was made from). None for the row: a
+    record made before the rows were marked."""
+    out = []
+    for i, rec in enumerate(records):
+        for root, done in rec["roots"].items():
+            rows = done.get("rows") if isinstance(done.get("rows"), dict) else {}
+            sources = done.get("sources") or []
+            for name in _LISTS:
+                marks = rows.get(name) or []
+                for n, item in enumerate(done.get(name, [])):
+                    paths = [item[0], item[1]] if name == "moved" else [item] if name == "copied" else [item[0]]
+                    needs = [sources[n]] if name == "copied" and n < len(sources) else []
+                    row = tuple(marks[n]) if n < len(marks) and marks[n] else None
+                    out.append((i, root, name, n, row, set(p.lower() for p in paths),
+                                set(p.lower() for p in needs)))
+    return out
+
+
+def _closure(records, threads, keys):
+    """(the rows now that must go back together with keys, the steps of all of them); None when one of them
+    reaches a record without row marks. A step's items touch files; an item of another row in the same record
+    or a later one that touches one of those files means that row must go back too (it took the place, or its
+    file is where this row's was). So does the row that moved away the file a copy of this row was made from
+    (rows that shared a file): the copy goes, and the file must be back for this row."""
+    items = _items(records)
+    unmarked = set(it[0] for it in items if it[4] is None)
+    keys = set(keys)
+    while True:
+        steps = set()
+        for k in keys:
+            steps |= threads.get(k, set())
+        if any(i in unmarked for i, _row in steps):
+            return None
+        mine = [it for it in items if (it[0], it[4]) in steps]
+        more = set()
+        for it in items:
+            if (it[0], it[4]) in steps:
+                continue
+            for m in mine:
+                if it[1] == m[1] and it[0] >= m[0] and it[5] & (m[5] | m[6]):
+                    if it[4] is None:
+                        return None
+                    more |= set(k for k, st in threads.items() if (it[0], it[4]) in st)
+        if more <= keys:
+            return keys, steps
+        keys |= more
+
+
+def row_undo(mod_path):
+    """{row now (armor, body): [the other rows that must go back with it]} for the moved rows that can be put back
+    on their own (undo_lines); a row of a record made before the rows were marked is not in it."""
+    records = history(mod_path)
+    if not records:
+        return {}
+    threads = _threads(records)
+    firsts = origins(records)
+    out = {}
+    for key in sorted(threads):
+        if key not in firsts:
+            continue
+        got = _closure(records, threads, [key])
+        if got is not None:
+            out[key] = sorted(k for k in got[0] if k != key)
+    return out
+
+
+def _part(done, keep):
+    """The items of one root of a record whose (list name, index) keep says, as a record of their own."""
+    out = {name: [item for n, item in enumerate(done.get(name, [])) if keep(name, n)] for name in _LISTS}
+    news = set(new for _old, new in out["moved"])
+    out["edited"] = dict((k, v) for k, v in done.get("edited", {}).items() if k in news)
+    return out
+
+
+def undo_lines(mod_path, keys, work):
+    """Put these rows back where they began, with the rows that must go with them (row_undo), the latest move
+    first. {"moved": files put back, "lines": the rows put back, "deploy": ...}; None when nothing can be. Raises
+    InUse like apply."""
+    records = history(mod_path)
+    got = _closure(records, _threads(records), keys) if records else None
+    if not got:
+        return None
+    lines, steps = got
+    mine = set((it[0], it[1], it[2], it[3]) for it in _items(records) if (it[0], it[4]) in steps)
+    managed = core.is_managed(mod_path)
+    all_roots, _names = mod_roots(mod_path)
+    roots = sorted(set(it[1] for it in mine if it[1] in all_roots))
+    if not managed and _locked(mod_path, [new for i, r, name, n in mine if name == "moved"
+                                          for new in [records[i]["roots"][r]["moved"][n][1]]]):
+        raise InUse(mod_path)
+    moved = [0]
+
+    def back(base, root):
+        for i in range(len(records) - 1, -1, -1):
+            done = records[i]["roots"].get(root)
+            if not done:
+                continue
+            part = _part(done, lambda name, n: (i, root, name, n) in mine)
+            if any(part[name] for name in _LISTS):
+                _run_back(base, root, part, _stash_dir(mod_path, records[i]["id"]))
+                moved[0] += len(part["moved"]) + len(part["copied"])
+        return True
+
+    _change(mod_path, work, roots, back)
+    left = []
+    for i, rec in enumerate(records):
+        stash = _stash_dir(mod_path, rec["id"])
+        new_roots = {}
+        for root, done in rec["roots"].items():
+            for n, (_old, name) in enumerate(done.get("stashed", [])):
+                if (i, root, "stashed", n) in mine:
+                    try:
+                        os.remove(os.path.join(stash, name))
+                    except OSError:
+                        pass
+            part = _part(done, lambda name, n: (i, root, name, n) not in mine)
+            marks = done.get("rows") or {}
+            part["rows"] = {name: [m for n, m in enumerate(marks.get(name) or []) if (i, root, name, n) not in mine]
+                            for name in _LISTS}
+            if any(part[name] for name in _LISTS):
+                new_roots[root] = part
+        rec_lines = [l for l in rec.get("lines", ()) if (i, (l[0], l[1])) not in steps]
+        if new_roots or rec_lines:
+            left.append(dict(rec, roots=new_roots, lines=rec_lines))
+        else:
+            shutil.rmtree(stash, ignore_errors=True)
+    _save_records(mod_path, left)
+    rep = {"moved": moved[0], "lines": sorted(lines), "deploy": None}
     if managed:
         rep["deploy"] = core.apply_options(mod_path, core.load_state(mod_path)["enabled"])
     return rep

@@ -77,6 +77,8 @@ def target_parts(model, names, info):
         parts.append((tr("game physics differs"), ui.PART_WARN))
     if info.get("game_material"):
         parts.append((tr("game material differs"), ui.PART_WARN))
+    if info.get("attach"):
+        parts.append((tr("sits elsewhere"), ui.PART_WARN))
     if info.get("transforming"):
         parts.append((tr("transforming weapon"), ui.PART_WARN))
     if info.get("motion"):
@@ -122,6 +124,10 @@ def picked_warnings(name, model, names, info):
         add(tr("%s \u2192 %s: colors and textures may break.") % (name, target),
             tr("This mod has no material file and uses the game's material of the original weapon. The game's "
                "material of the weapon picked does not fit this model."))
+    if info.get("attach"):
+        # seen in the game: Zoh Shia Longsword's blade moved from Zoh Rafel to Hope Blade sank into the back
+        add(tr("%s \u2192 %s: the weapon may sit out of place when put away.") % (name, target),
+            tr("The original weapon and the weapon picked are set to sit at different places when put away."))
     if info.get("transforming"):
         add(tr("%s \u2192 %s: the shape may look off (transforming weapon).") % (name, target),
             tr("The weapon picked folds or opens with a motion of its own. A model not made for it may look off."))

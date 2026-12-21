@@ -44,7 +44,7 @@ _named = {}
 
 def load_table(path=None):
     """{"models": {"it03/00/0022": {"0": {"files": [model paths the part's prefab points to], "motion": "wp03gimmick"},
-    "chain": [hashes of the bones the game's own chain file of the part moves]}, "1": {...}}}} from weapon_refs.json (read once). Empty if it cannot be read."""
+    "attach": [where the part sits when put away, see sits_apart], "chain": [hashes of the bones the game's own chain file of the part moves]}, "1": {...}}}} from weapon_refs.json (read once). Empty if it cannot be read."""
     path = path or REFS
     if path not in _table:
         out = {"models": {}}
@@ -54,7 +54,8 @@ def load_table(path=None):
             for model, parts in data["models"].items():
                 out["models"][model] = dict(
                     (part, {"files": list(entry.get("files") or ()), "motion": entry.get("motion") or "",
-                            "chain": list(entry.get("chain") or ())})
+                            "chain": list(entry.get("chain") or ()),
+                            "attach": list(entry.get("attach") or ())})
                     for part, entry in parts.items())
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             out = {"models": {}}
@@ -123,6 +124,25 @@ def usual_motion(kind, part, table=None):
                 counts[parts[part]["motion"]] = counts.get(parts[part]["motion"], 0) + 1
         usual[(kind, part)] = max(sorted(counts), key=lambda m: counts[m]) if counts else ""
     return usual[(kind, part)]
+
+
+# where a part sits when the weapon is put away, as weapon_refs.json has it: position (0-2), rotation in degrees
+# (3-5), scale (6), parent position (7-9), parent rotation (10-12), then the joints (13-15)
+_AT_POSITION, _AT_ROTATION, _AT_SCALE, _AT_JOINTS = (0, 1, 2, 7, 8, 9), (3, 4, 5, 10, 11, 12), 6, 13
+SIT_METRES, SIT_DEGREES, SIT_SCALE = 0.05, 5.0, 0.1         # less apart than this is not told
+
+
+def sits_apart(a, b):
+    """Whether two parts sit apart when put away: on another joint, or more than 5 cm, 5 degrees or a tenth in size
+    apart. False when either is not known."""
+    if len(a) < 16 or len(b) < 16:
+        return False
+    if a[_AT_JOINTS:] != b[_AT_JOINTS:]:
+        return True
+    if any(abs(a[i] - b[i]) > SIT_METRES for i in _AT_POSITION) or abs(a[_AT_SCALE] - b[_AT_SCALE]) > SIT_SCALE:
+        return True
+    turns = [abs(a[i] - b[i]) % 360 for i in _AT_ROTATION]
+    return any(min(t, 360 - t) > SIT_DEGREES for t in turns)
 
 
 _names = {}
@@ -400,7 +420,9 @@ def target_info(sc, line, new, others=None, table=None):
       "motion"        the row's weapon uses a gimmick motion of its own and new uses another
       "game_material" the row has a mesh and no material (in the options turned on): the game's material of its
                       weapon paints it, and new's is another (Zoh Shia Longsword's mesh alone, 2026-12-21)
-    The last five only for the parts the mod has no prefab of its own for (its prefab moves along and brings them)."""
+      "attach"        the row's weapon and new sit apart when put away (sits_apart): the game's setting of new
+                      places the mod's model (Zoh Shia Longsword at Hope Blade sank into the back, 2026-12-21)
+    The last six only for the parts the mod has no prefab of its own for (its prefab moves along and brings them)."""
     table = table or sc.table or load_table()
     models = table["models"]
     there = models.get(new, {})
@@ -410,7 +432,7 @@ def target_info(sc, line, new, others=None, table=None):
             "colors": gogma(new),
             "no_second": SECOND in line.parts and SECOND not in there,
             "second_stays": bool(line.parts) and SECOND not in line.parts and SECOND in there,
-            "no_physics": False, "game_physics": False, "game_material": False, "transforming": False, "motion": False}
+            "no_physics": False, "game_physics": False, "game_material": False, "attach": False, "transforming": False, "motion": False}
     for part in sorted(line.parts - line.own_prefab):
         if part not in there:
             continue
@@ -422,6 +444,8 @@ def target_info(sc, line, new, others=None, table=None):
             info["game_physics"] = True
         if sc.bare(line, part):
             info["game_material"] = True
+        if part in here and sits_apart(here[part].get("attach", ()), there[part].get("attach", ())):
+            info["attach"] = True
         usual = usual_motion(line.kind, part, table)
         if there[part]["motion"] != usual:
             info["transforming"] = True

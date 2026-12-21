@@ -215,5 +215,7 @@
   "Files moved: %d.": "Перемещено файлов: %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "Файлов убрано из-за совпадения имён: %d. При отмене они вернутся.",
   "The game is using the files. Close the game and try again.": "Игра использует эти файлы. Закройте игру и попробуйте снова.",
-  "Show only armor with compatible physics": "Показывать только броню с совместимой физикой"
+  "Show only armor with compatible physics": "Показывать только броню с совместимой физикой",
+  "Changed the option storage folders to the new layout (%d mods).": "Папки хранения опций переведены на новую структуру (модов: %d).",
+  "Not changed: %s\nTried again the next time MO2 starts.": "Не переведены: %s\nПовторная попытка при следующем запуске MO2."
 }

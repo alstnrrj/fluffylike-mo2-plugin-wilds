@@ -215,5 +215,7 @@
   "Files moved: %d.": "移動したファイル: %d 個。",
   "Files left out because of a name clash: %d. Undoing brings them back.": "名前が重なって外したファイル: %d 個。元に戻すと復元されます。",
   "The game is using the files. Close the game and try again.": "ゲームがファイルを使用しています。ゲームを終了してからもう一度お試しください。",
-  "Show only armor with compatible physics": "物理演算が合う防具のみ表示"
+  "Show only armor with compatible physics": "物理演算が合う防具のみ表示",
+  "Changed the option storage folders to the new layout (%d mods).": "オプション保管フォルダーを新しい構成に変更しました(MOD %d 個)。",
+  "Not changed: %s\nTried again the next time MO2 starts.": "変更できなかったMOD: %s\n次にMO2を起動したときに再試行します。"
 }

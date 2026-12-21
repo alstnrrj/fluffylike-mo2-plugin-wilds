@@ -215,5 +215,7 @@
   "Files moved: %d.": "الملفات المنقولة: %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "ملفات استُبعدت بسبب تطابق الأسماء: %d. التراجع يعيدها.",
   "The game is using the files. Close the game and try again.": "اللعبة تستخدم الملفات. أغلق اللعبة وحاول مرة أخرى.",
-  "Show only armor with compatible physics": "عرض الدروع المتوافقة فيزيائيًا فقط"
+  "Show only armor with compatible physics": "عرض الدروع المتوافقة فيزيائيًا فقط",
+  "Changed the option storage folders to the new layout (%d mods).": "تم تغيير مجلدات تخزين الخيارات إلى البنية الجديدة (%d تعديلات).",
+  "Not changed: %s\nTried again the next time MO2 starts.": "لم يتم التغيير: %s\nستتم المحاولة مرة أخرى عند تشغيل MO2 في المرة القادمة."
 }

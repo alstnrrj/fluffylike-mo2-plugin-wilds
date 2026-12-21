@@ -215,5 +215,7 @@
   "Files moved: %d.": "변경한 파일 %d개.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "겹쳐서 빠진 파일 %d개. 되돌리면 복구됩니다.",
   "The game is using the files. Close the game and try again.": "게임이 파일을 쓰고 있습니다. 게임을 끄고 다시 하세요.",
-  "Show only armor with compatible physics": "물리 효과 호환되는 방어구만 표시"
+  "Show only armor with compatible physics": "물리 효과 호환되는 방어구만 표시",
+  "Changed the option storage folders to the new layout (%d mods).": "옵션 보관 폴더를 새 구조로 바꿨습니다(모드 %d개).",
+  "Not changed: %s\nTried again the next time MO2 starts.": "못 바꾼 모드: %s\n다음에 MO2를 켤 때 다시 시도합니다."
 }

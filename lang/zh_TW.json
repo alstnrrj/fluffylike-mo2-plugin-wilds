@@ -215,5 +215,7 @@
   "Files moved: %d.": "已移動檔案: %d 個。",
   "Files left out because of a name clash: %d. Undoing brings them back.": "因名稱重複而移出的檔案: %d 個。復原後會還原。",
   "The game is using the files. Close the game and try again.": "遊戲正在使用這些檔案。請關閉遊戲後再試一次。",
-  "Show only armor with compatible physics": "僅顯示物理效果相容的防具"
+  "Show only armor with compatible physics": "僅顯示物理效果相容的防具",
+  "Changed the option storage folders to the new layout (%d mods).": "已將選項存放資料夾改為新結構(%d 個模組)。",
+  "Not changed: %s\nTried again the next time MO2 starts.": "未能變更的模組: %s\n下次啟動 MO2 時會重試。"
 }

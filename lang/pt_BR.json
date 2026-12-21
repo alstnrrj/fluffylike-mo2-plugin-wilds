@@ -215,5 +215,7 @@
   "Files moved: %d.": "Arquivos movidos: %d.",
   "Files left out because of a name clash: %d. Undoing brings them back.": "Arquivos deixados de fora por nome repetido: %d. Desfazer os traz de volta.",
   "The game is using the files. Close the game and try again.": "O jogo está usando os arquivos. Feche o jogo e tente novamente.",
-  "Show only armor with compatible physics": "Mostrar só armaduras com física compatível"
+  "Show only armor with compatible physics": "Mostrar só armaduras com física compatível",
+  "Changed the option storage folders to the new layout (%d mods).": "As pastas de armazenamento de opções foram alteradas para a nova estrutura (%d mods).",
+  "Not changed: %s\nTried again the next time MO2 starts.": "Não alterados: %s\nSerá tentado novamente na próxima vez que o MO2 iniciar."
 }

@@ -767,6 +767,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         self._organizer = None
         self._main_window = None
         self._mod_list = None
+        self._storage_moved = ([], [])          # (moved, failed) when MO2 started: told once the window is up
         self._preview = None
         self._tabs = None
         self._watcher = _MenuWatcher(self)
@@ -798,10 +799,12 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         return True
 
     def _move_old_storage(self):
-        """Storage folders kept under the old name (mo2_options, before 0.2.0) get the name MO2 hides, all at once."""
+        """Storage folders in an old layout (mo2_options before 0.2.0, fo.mohidden/<tag>-NN before 0.3.0) are moved to
+        fo.mohidden/<tag>/NNN, all mods at once. What was moved is told once the window is up (_tell_storage_moved)."""
         try:
             t = time.monotonic()
             moved, failed = core.move_old_storage(self._organizer.modsPath())
+            self._storage_moved = (moved, failed)
             if moved or failed:
                 log("storage folders renamed", len(moved), "failed", failed, "%.3fs" % (time.monotonic() - t))
         except Exception:
@@ -912,12 +915,27 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
     def _startup_check(self):
         """Right after MO2 starts: if there are numbered mod paks, ask whether to rename them."""
         try:
+            self._tell_storage_moved()
             tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename"), tr("Leave as is")))
             self._tell_game_paks("startup", tr("Leave as is"))
             self._ask_re_data("startup", tr("Fix"), tr("Leave as is"))
             self._tell_other_installers("startup")
         except Exception:
             log_exc("startup check")
+
+    def _tell_storage_moved(self):
+        """Once after MO2 started: say how many mods had their storage folders moved to the new layout, and which
+        could not be (they keep working in the old layout and are tried again next time)."""
+        moved, failed = self._storage_moved
+        self._storage_moved = ([], [])
+        if not moved and not failed:
+            return
+        text = tr("Changed the option storage folders to the new layout (%d mods).") % len(moved)
+        if failed:
+            text += "\n\n" + tr("Not changed: %s\nTried again the next time MO2 starts.") % ", ".join(failed)
+            QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike", text)
+        else:
+            QtWidgets.QMessageBox.information(self._main_window, "Fluffylike", text)
 
     def _tell_other_installers(self, when):
         """If a plugin that does not work with Fluffylike is on (another installer of Fluffy layout mods, LootPaks),

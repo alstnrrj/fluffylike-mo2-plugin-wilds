@@ -623,6 +623,49 @@ def is_weapon(spot):
     return spot[1] == WEAPON
 
 
+# --- hairstyles: the hunter's hair models art/model/character/ch01/CCC/0/NNN (CCC 000 male, 001 female; other CCC are
+# non-player characters' hair) and their prefabs GameDesign/Equip/_Prefab/Hair/ch01_CCC_0NNN.pfb. A spot is
+# ("001/0501", HAIR). ch01/CCC/1 and /2 are other parts of the head, not hair.
+HAIR = "H"
+HAIR_BODIES = {"000": "M", "001": "F"}
+_HAIR_MODEL = re.compile(r"/character/ch01/(\d{3})/0/(\d{3})/", re.I)
+_HAIR_PREFAB = re.compile(r"/_prefab/hair/ch01_(\d{3})_(\d{4})\.pfb(?:\.\d+)?$", re.I)
+# a helm's hair adjust files (ch02/ch03 ... /3/hair/): they tell how hair sits under that helm
+_HAIR_ADJUST = re.compile(r"/character/(?:ch|mh)0[23]/\d{3}/\d{3}/3/hair/", re.I)
+
+
+def hair_match(folder):
+    """("001/0501", HAIR) of a hair model folder (or a folder in it), or None."""
+    m = _HAIR_MODEL.search(folder.replace("\\", "/") + "/")
+    return ("%s/0%s" % m.groups(), HAIR) if m else None
+
+
+def hair_of_path(path):
+    """The hairstyle spot of a file path: its model folder or, for a prefab, its name; None if neither."""
+    path = "/" + path.replace("\\", "/")
+    m = _HAIR_PREFAB.search(path)
+    if m:
+        return "%s/%s" % m.groups(), HAIR
+    return hair_match(os.path.dirname(path))
+
+
+def is_hair(spot):
+    return spot[1] == HAIR
+
+
+def is_armor(spot):
+    return spot[1] not in (WEAPON, HAIR)
+
+
+def _without_hair_adjust(files, spots):
+    """The files to read armors from: with a hair model among the spots, not the helms' hair adjust files (a hair mod
+    ships them for the helms its hair is fitted to; they are not an armor it changes). An armor file of the mod still
+    makes its armor's row, and the hair adjust files of that helm go with it as before."""
+    if not any(is_hair(s) for s in spots):
+        return files
+    return [f for f in files if not _HAIR_ADJUST.search("/" + f.replace("\\", "/"))]
+
+
 def equip_match(folder):
     return armor_match(folder) or weapon_match(folder)
 
@@ -632,11 +675,14 @@ def equip_spots(mod_path):
     of their files known from equip_hashes.json (pak_spots): of an option mod the paks of its enabled options
     (mod_paks), of any other mod the paks at its top (numbered names included: the game reads those itself)."""
     files, other = _armor_files(mod_path)
-    out = armor_spots_of_files(files)
+    out = set()
     for dp in other:
-        spot = weapon_match(dp)
+        spot = weapon_match(dp) or hair_match(dp)
         if spot:
             out.add(spot)
+        elif dp.replace("\\", "/").lower().endswith("/_prefab/hair"):
+            out |= {s for s in (hair_of_path(os.path.join(dp, n)) for n in os.listdir(dp)) if s}
+    out |= armor_spots_of_files(_without_hair_adjust(files, out))
     if is_managed(mod_path):
         paks = [p for p, _k, _n in mod_paks(mod_path)]
     else:
@@ -743,13 +789,13 @@ def armor_spots_of_files(files):
 
 
 def equip_spots_of_files(files):
-    """armor_spots_of_files with the weapons."""
-    out = armor_spots_of_files(files)
+    """armor_spots_of_files with the weapons and the hairstyles."""
+    out = set()
     for f in files:
-        spot = weapon_match(os.path.dirname("/" + f.replace("\\", "/")))
+        spot = weapon_match(os.path.dirname("/" + f.replace("\\", "/"))) or hair_of_path(f)
         if spot:
             out.add(spot)
-    return out
+    return out | armor_spots_of_files(_without_hair_adjust(files, out))
 
 
 MANGIE_TAG = "[mm]"                         # in the names of Mangie's options
@@ -800,7 +846,14 @@ def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_tex
     colors = weapon_colors() if group else {}
     merged = {}         # the spot shown for a group (the weapon's model): [colour count, {other mods}]
     single = []
+    hairs = {}          # a hairstyle's label: [{bodies}, {other mods}] ("No. 18 (M·F)": the same number on both)
     for spot in spots:
+        if spot[1] == HAIR and group:
+            label, body = hair_label(spot[0], names)
+            entry = hairs.setdefault(label, [set(), set()])
+            entry[0].add(body)
+            entry[1].update(others.get(spot, []))
+            continue
         base = colors.get(spot[0]) if spot[1] == WEAPON else None
         if base is None and spot[1] == WEAPON and any(colors.get(s[0]) == spot[0] for s in spots):
             base = spot[0]          # the model of a weapon whose colours are here too
@@ -819,8 +872,16 @@ def armor_line(spots, names, others, most=ARMOR_LINE_MOST, group=True, color_tex
         if count:
             label += " \u00b7 " + color_text % count
         single.append((label, sorted(mods, key=str.lower)))
-    items = sorted(single, key=lambda t: t[0].lower())
+    for label, (bodies, mods) in hairs.items():
+        bodies = "\u00b7".join(b for b in ("M", "F") if b in bodies)
+        single.append(("%s (%s)" % (label, bodies) if bodies else label, sorted(mods, key=str.lower)))
+    items = sorted(single, key=lambda t: _natural(t[0].lower()) if hairs else t[0].lower())     # hair: No. 9, No. 10
     return items[:most], max(len(items) - most, 0)
+
+
+def _natural(text):
+    """A sort key that puts "No. 9" before "No. 10"."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", text)]
 
 
 def with_body(label, body):
@@ -835,9 +896,12 @@ def with_body(label, body):
 
 
 def spot_label(spot, names):
-    """The shown name of an armor ("Conga (F-F)") or a weapon ("Zoh Rafel (Long Sword)"); a weapon the table does not
-    name: its type and model number ("Long Sword 00/0040")."""
+    """The shown name of an armor ("Conga (F-F)"), a weapon ("Zoh Rafel (Long Sword)") or a hairstyle ("No. 30 (F)",
+    hair_labels); a weapon the table does not name: its type and model number ("Long Sword 00/0040")."""
     key, body = spot
+    if body == HAIR:
+        label, hair_body = hair_label(key, names)
+        return "%s (%s)" % (label, hair_body) if hair_body else label
     if body == WEAPON:
         if key in names:
             return names[key]
@@ -935,11 +999,56 @@ def weapon_colors(path=None):
     return _weapon_colors[path]
 
 
-def equip_display_names(lang, extra=None):
-    """armor_display_names and weapon_display_names together (their keys do not clash)."""
+def equip_display_names(lang, extra=None, hair_texts=None):
+    """armor_display_names, weapon_display_names and hair_labels (hair_texts, see there) together (their keys do not
+    clash: "005_000", "it03/00/0022", "001/0501")."""
     out = armor_display_names(lang, extra)
     out.update(weapon_display_names(lang))
+    out.update(hair_labels(hair_texts))
     return out
+
+
+HAIR_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hair_names.json")    # dev\build_hair_names.py
+HAIR_TEXTS = ("No. %d", "NPC %s", "Model %s")   # the editor's number, a non-player character's hair, a model not known
+_HAIR_TEXTS_KEY = HAIR      # where hair_labels keeps the texts, for the models the table does not have
+
+
+def hair_labels(texts=None, path=None):
+    """{"001/0501": "No. 30"} for the hairstyles in hair_names.json: the number the character editor shows; a
+    non-player character's hair "NPC 524" (with its variant: "NPC 900-3"); one the editor does not show "Model 0999".
+    texts: the three texts of HAIR_TEXTS in the language shown. The body (M/F) is added by hair_label."""
+    texts = tuple(texts or HAIR_TEXTS)
+    out = {_HAIR_TEXTS_KEY: texts}
+    try:
+        with open(path or HAIR_NAMES, encoding="utf-8") as fh:
+            models = json.load(fh)["models"]
+        items = list(models.items())
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        items = []
+    for key, number in items:
+        if not isinstance(key, str) or not re.match(r"^\d{3}/\d{4}$", key):
+            continue
+        if isinstance(number, int) and key[:3] in HAIR_BODIES:
+            out[key] = texts[0] % number
+        elif key[:3] not in HAIR_BODIES:
+            out[key] = _npc_hair(key, texts)
+    return out
+
+
+def _npc_hair(key, texts):
+    variant = int(key[4:])
+    return texts[1] % (key[:3] + ("-%d" % variant if variant else ""))
+
+
+def hair_label(key, names):
+    """(label, body "M"/"F" or "") of a hairstyle model: from hair_labels in names; a model the table does not have
+    gets its number ("Model 0525"), a non-player character's "NPC 530"."""
+    texts = names.get(_HAIR_TEXTS_KEY) or HAIR_TEXTS
+    body = HAIR_BODIES.get(key[:3], "")
+    label = names.get(key)
+    if not isinstance(label, str):
+        label = texts[2] % key[4:] if body else _npc_hair(key, texts)
+    return label, body
 
 
 def armor_list_names(mod_paths):

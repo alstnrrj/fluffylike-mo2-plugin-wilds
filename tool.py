@@ -87,7 +87,8 @@ def armor_status(organizer):
     found = core.armor_overlaps({os.path.basename(p): p for p in paths})
     if not found:
         return found, {}
-    return found, core.equip_display_names(equip_names_language(organizer), core.armor_list_names(paths))
+    return found, core.equip_display_names(equip_names_language(organizer), core.armor_list_names(paths),
+                                           ui.hair_texts())
 
 
 def armor_others(organizer, exclude):
@@ -111,7 +112,8 @@ def armor_info(organizer, exclude):
     try:
         started = time.monotonic()
         paths = active_mod_paths(organizer)
-        info = (core.equip_display_names(equip_names_language(organizer), core.armor_list_names(paths)),
+        info = (core.equip_display_names(equip_names_language(organizer), core.armor_list_names(paths),
+                                         ui.hair_texts()),
                 armor_others(organizer, exclude))
         log("armor line: other mods' armors", len(info[1]), "%.3fs" % (time.monotonic() - started))
         return info
@@ -161,7 +163,8 @@ def armor_overlap_text(found, names):
             label += " (%s)" % spot[0]
         lines.append("%s: %s" % (label, ", ".join(found[spot])))
     return "\n".join(lines) + "\n\n" + tr(
-        "Turn one of the mods off, or move one to another armor. Of mods that change the same armor or weapon, the "
+        "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, weapon or "
+        "hairstyle, the "
         "one with the higher priority shows in the game.") + "\n" + tr(
         "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.")
 
@@ -597,6 +600,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.move_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.move_button.clicked.connect(self._on_move_button)
         self.weapon = ui.armor_label()          # and the weapons
+        self.hair = ui.armor_label()            # and the hairstyles
         # the other enabled mods that change the same armors: a line each (amber), with a button to turn its alert
         # off or on
         self.armor_warn = QtWidgets.QWidget()
@@ -606,6 +610,7 @@ class PreviewTab(QtWidgets.QWidget):
         self._armor_names = None                # (language, names): read again only when the language changes
         text.addWidget(self.armor)
         text.addWidget(self.weapon)
+        text.addWidget(self.hair)
         text.addWidget(self.armor_warn)
         text.addWidget(self.added)
         text.addWidget(self.gone)
@@ -640,6 +645,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.armor.setVisible(False)
             self.move_button.setVisible(False)
             self.weapon.setVisible(False)
+            self.hair.setVisible(False)
             self.armor_warn.setVisible(False)
             return
         self._mod_name = mod.name()
@@ -696,6 +702,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.armor.setVisible(False)
         self.move_button.setVisible(False)
         self.weapon.setVisible(False)
+        self.hair.setVisible(False)
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
         try:
@@ -711,10 +718,10 @@ class PreviewTab(QtWidgets.QWidget):
             lang = equip_names_language(organizer)
             if self._armor_names is None or self._armor_names[0] != lang:
                 self._armor_names = (lang, core.equip_display_names(
-                    lang, core.armor_list_names(active_mod_paths(organizer))))
+                    lang, core.armor_list_names(active_mod_paths(organizer)), ui.hair_texts()))
             names = self._armor_names[1]
             if not core.is_essentials(path):
-                armors = {s for s in spots if not core.is_weapon(s)}
+                armors = {s for s in spots if core.is_armor(s)}
                 try:                    # moved by "Move armor" or the Mangie mod tools: what it was before, in grey
                     before = core.armor_originals(path, armors)
                 except Exception:
@@ -722,6 +729,7 @@ class PreviewTab(QtWidgets.QWidget):
                     before = {}
                 ui.show_armors(self.armor, armors, names, {}, before=before)
             ui.show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, names, {}, weapons=True)
+            ui.show_armors(self.hair, {s for s in spots if core.is_hair(s)}, names, {}, hairs=True)
             over = preview_overlaps(mod.name(), spots)
             if over:
                 found = diagnose_instance._armors()[0]
@@ -1591,8 +1599,8 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
     def description(self):
         return (tr("Warns about problems that keep mods from loading: %d or more enabled paks (the limit is %d), "
                    "numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could "
-                   "not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor "
-                   "or weapon.")
+                   "not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor, "
+                   "weapon or hairstyle.")
                 % (core.PAK_WARN, core.PAK_LIMIT))
 
     def version(self):
@@ -1708,7 +1716,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
 
     def shortDescription(self, key):
         if key == PROBLEM_ARMOR_OVERLAP:
-            return tr("Some enabled mods change the same armor or weapon: %d") % len(self._armors_alerted()[0])
+            return tr("Some enabled mods change the same armor, weapon or hairstyle: %d") % len(self._armors_alerted()[0])
         if key == PROBLEM_GAME_FOLDER_PAK:
             return tr("Mod paks put directly in the game folder are not loaded: %d") % len(self._game_paks())
         if key == PROBLEM_OTHER_INSTALLER:

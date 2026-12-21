@@ -452,7 +452,7 @@ def _pak_spots(sc):
             continue
         for n in names:
             if n.lower().endswith(".pak") and os.path.isfile(os.path.join(folder, n)):
-                out |= {s for s in core.pak_spots(os.path.join(folder, n)) if not core.is_weapon(s)}
+                out |= {s for s in core.pak_spots(os.path.join(folder, n)) if core.is_armor(s)}
     return out
 
 

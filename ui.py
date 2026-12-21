@@ -378,9 +378,14 @@ def original_text(names):
     return tr("[original: %s]") % ", ".join(names)
 
 
-def armor_html(items, rest, weapons=False):
+def hair_texts():
+    """core.HAIR_TEXTS in the language shown: "No. 30", "NPC 524", "Model 0525"."""
+    return tr("No. %d"), tr("NPC %s"), tr("Model %s")
+
+
+def armor_html(items, rest, weapons=False, hairs=False):
     """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line);
-    the weapon line ("Weapon files: ...") with weapons. An armor that was moved: "Hope (F-M) [original: Alloy
+    the weapon line ("Weapon files: ...") with weapons, the hairstyle line ("Hairstyles: No. 30 (F)") with hairs. An armor that was moved: "Hope (F-M) [original: Alloy
     (F-M)]", the bracket grey."""
     parts = []
     for label, others, *was in items:
@@ -393,7 +398,7 @@ def armor_html(items, rest, weapons=False):
         parts.append(part)
     if rest:
         parts.append('<span style="color:%s">%s</span>' % (ARMOR_GREY, html_escape(tr("and %d more") % rest)))
-    title = tr("Weapon files: %s") if weapons else tr("Armor files: %s")
+    title = tr("Hairstyles: %s") if hairs else tr("Weapon files: %s") if weapons else tr("Armor files: %s")
     return html_escape(title % "\x00").replace("\x00", ", ".join(parts))
 
 
@@ -404,14 +409,14 @@ def armor_tip(items):
                      for label, others, *was in items)
 
 
-def show_armors(label, spots, names, others, weapons=False, before=None):
+def show_armors(label, spots, names, others, weapons=False, before=None, hairs=False):
     """Fill an armor line label (rich text) for these (armor, body); hidden when there are none. weapons: the weapon
-    line (spots of weapons). before (core.armor_originals): the armors that were moved name what they were."""
+    line (spots of weapons), hairs: the hairstyle line. before (core.armor_originals): the armors that were moved name what they were."""
     if not spots:
         label.setVisible(False)
         return
     items, rest = core.armor_line(spots, names, others, color_text=tr("%d colors"), before=before)
-    label.setText(armor_html(items, rest, weapons))
+    label.setText(armor_html(items, rest, weapons, hairs))
     label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False, before=before)[0]))
     label.setVisible(True)
 
@@ -842,6 +847,8 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.addWidget(self.armor)
         self.weapon = armor_label()
         rl.addWidget(self.weapon)
+        self.hair = armor_label()
+        rl.addWidget(self.hair)
         rl.addWidget(desc_scroll)
         rl.addWidget(self.warn_scroll)
 
@@ -1051,16 +1058,19 @@ class OptionsDialog(QtWidgets.QDialog):
             self.desc.setText("")
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
+            self.hair.setVisible(False)
             return
         try:
             spots = core.equip_spots_of_files(o.loose) if o.kind == "option" and self._armors else set()
             info = self._armors or ({}, {})
-            show_armors(self.armor, {s for s in spots if not core.is_weapon(s)}, *info)
+            show_armors(self.armor, {s for s in spots if core.is_armor(s)}, *info)
             show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True)
+            show_armors(self.hair, {s for s in spots if core.is_hair(s)}, *info, hairs=True)
         except Exception:
             log_exc("armor line")
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
+            self.hair.setVisible(False)
         path = o.image
         fallback = False
         if not path and self._cover is not None:

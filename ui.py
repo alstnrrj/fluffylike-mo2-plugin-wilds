@@ -379,8 +379,8 @@ def original_text(names):
 
 
 def hair_texts():
-    """core.HAIR_TEXTS in the language shown: "No. 30", "NPC 524", "Model 0525"."""
-    return tr("No. %d"), tr("NPC %s"), tr("Model %s")
+    """core.HAIR_TEXTS in the language shown: "No. 30", "NPC 524", "Model 0525", 'No. 46 "Hero's Topknot"'."""
+    return tr("No. %d"), tr("NPC %s"), tr("Model %s"), tr('%s "%s"')
 
 
 def armor_html(items, rest, weapons=False, hairs=False):

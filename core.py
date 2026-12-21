@@ -1012,32 +1012,42 @@ def equip_display_names(lang, extra=None, hair_texts=None):
     clash: "005_000", "it03/00/0022", "001/0501")."""
     out = armor_display_names(lang, extra)
     out.update(weapon_display_names(lang))
-    out.update(hair_labels(hair_texts))
+    out.update(hair_labels(hair_texts, lang=lang))
     return out
 
 
 HAIR_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hair_names.json")    # dev\build_hair_names.py
-HAIR_TEXTS = ("No. %d", "NPC %s", "Model %s")   # the editor's number, a non-player character's hair, a model not known
+# the editor's number, a non-player character's hair, a model not known, a DLC hairstyle's number and name
+HAIR_TEXTS = ("No. %d", "NPC %s", "Model %s", '%s "%s"')
 _HAIR_TEXTS_KEY = HAIR      # where hair_labels keeps the texts, for the models the table does not have
 
 
-def hair_labels(texts=None, path=None):
-    """{"001/0501": "No. 30"} for the hairstyles in hair_names.json: the number the character editor shows; a
-    non-player character's hair "NPC 524" (with its variant: "NPC 900-3"); one the editor does not show "Model 0999".
-    texts: the three texts of HAIR_TEXTS in the language shown. The body (M/F) is added by hair_label."""
+def hair_labels(texts=None, path=None, lang="en"):
+    """{"001/0501": "No. 30"} for the hairstyles in hair_names.json: the number the character editor shows, with
+    a DLC hairstyle's name in that language (English if it has none there): 'No. 46 "Hero's Topknot"'; a non-player
+    character's hair "NPC 524" (with its variant: "NPC 900-3"); one the editor does not show "Model 0999".
+    texts: the texts of HAIR_TEXTS in the language shown (the first three alone still do). The body (M/F) is added by
+    hair_label."""
     texts = tuple(texts or HAIR_TEXTS)
     out = {_HAIR_TEXTS_KEY: texts}
     try:
         with open(path or HAIR_NAMES, encoding="utf-8") as fh:
-            models = json.load(fh)["models"]
-        items = list(models.items())
+            table = json.load(fh)
+        items = list(table["models"].items())
+        dlc = table.get("dlc")
+        dlc = dlc if isinstance(dlc, dict) else {}
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        items = []
+        items, dlc = [], {}
+    joined = texts[3] if len(texts) > 3 else HAIR_TEXTS[3]
     for key, number in items:
         if not isinstance(key, str) or not re.match(r"^\d{3}/\d{4}$", key):
             continue
         if isinstance(number, int) and key[:3] in HAIR_BODIES:
             out[key] = texts[0] % number
+            entry = dlc.get(str(number))
+            name = entry.get(lang) or entry.get("en") if isinstance(entry, dict) else None
+            if isinstance(name, str) and name:
+                out[key] = joined % (out[key], name)
         elif key[:3] not in HAIR_BODIES:
             out[key] = _npc_hair(key, texts)
     return out

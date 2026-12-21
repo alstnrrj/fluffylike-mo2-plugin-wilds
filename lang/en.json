@@ -225,5 +225,8 @@
   "All changed armor goes back to the original. Continue?": "All changed armor goes back to the original. Continue?",
   "%s → %s: physics may differ a little.": "%s → %s: physics may differ a little.",
   "%s → %s: physics may differ.": "%s → %s: physics may differ.",
-  "%s → %s: shown where no armor is worn.": "%s → %s: shown where no armor is worn."
+  "%s → %s: shown where no armor is worn.": "%s → %s: shown where no armor is worn.",
+  "no piece: %s": "no piece: %s",
+  "%s → %s: no %s here, so they do not show.": "%s → %s: no %s here, so they do not show.",
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual."
 }

@@ -3,7 +3,7 @@
 
 No window code here (armor_move_ui.py). What it does:
   scan()         the rows of a mod: one per armor number and body, with the files that belong to it
-  target_info()  what is known about moving a row to another armor (physics the same or not, slinger, in use)
+  target_info()  what is known about moving a row to another armor (physics the same or not, missing pieces, slinger, in use)
   plan()         the files to rename, copy and set aside, option by option
   apply()        does it on copies of the options, swaps them in and deploys the enabled options again
   undo()         puts everything back from what apply() wrote down
@@ -538,6 +538,21 @@ PHYSICS_READ = "read"       # the mod's physics files are read there, and the ne
 PHYSICS_OFF = "off"         # a physics file of the mod is not read at the new armor
 
 
+def row_pieces(sc, line):
+    """The pieces a row brings: those with a model file (not the hair settings) or the mod's own prefab."""
+    files = [sc.files[k] for k in line.files]
+    own = set(f.piece for f in files if f.area == "prefab" and f.piece != "avp")
+    return set(f.piece for f in files if f.area == "model" and f.piece and not f.hair) | own
+
+
+def missing_pieces(sc, line, new, refs=None):
+    """The game's names of the row's pieces armor new has no prefab for on the row's body (["Body", "Helm"]):
+    nothing wears them there, so they would not show. The slinger is told apart (target_info "no_slinger")."""
+    refs = refs or load_refs()
+    has = refs["slots"].get(new, {}).get(line.body, {})
+    return [PIECE_NAMES.get(p, p) for p in sorted(row_pieces(sc, line) - {"6"}) if p not in has]
+
+
 def physics_same(sc, line, new, refs=None):
     """How the physics of a row work on armor new: PHYSICS_SAME, PHYSICS_READ, PHYSICS_OFF, or None when the row
     has no model piece. For a piece the mod has its own prefab for: the same, the prefab moves along. For the others
@@ -548,7 +563,7 @@ def physics_same(sc, line, new, refs=None):
     refs = refs or load_refs()
     files = [sc.files[k] for k in line.files]
     own = set(f.piece for f in files if f.area == "prefab" and f.piece != "avp")
-    pieces = set(f.piece for f in files if f.area == "model" and f.piece and not f.hair) | own
+    pieces = row_pieces(sc, line)
     if not pieces:
         return None
     mine = dict((f.ref, f) for f in files if f.area == "model")
@@ -575,12 +590,16 @@ def physics_same(sc, line, new, refs=None):
 
 def target_info(sc, line, new, others=None, refs=None):
     """{"physics": PHYSICS_SAME/PHYSICS_READ/PHYSICS_OFF/None, "no_slinger": the old armor has a slinger and the new one has none,
-    "used": [other enabled mods that change the new armor on this body]}."""
+    "used": [other enabled mods that change the new armor on this body], "missing": [the row's pieces the new
+    armor has none of (missing_pieces)]}. With a piece missing there is no physics verdict: the same or not means
+    nothing for a piece that does not show."""
     refs = refs or load_refs()
     slots = refs["slots"]
     had = "6" in slots.get(line.armor, {}).get(line.body, {})
     has = "6" in slots.get(new, {}).get(line.body, {})
-    return {"physics": physics_same(sc, line, new, refs) if line.kind == KIND_MODEL else None,
+    missing = missing_pieces(sc, line, new, refs) if line.kind == KIND_MODEL else []
+    return {"missing": missing,
+            "physics": physics_same(sc, line, new, refs) if line.kind == KIND_MODEL and not missing else None,
             "no_slinger": bool(line.kind == KIND_MODEL and had and not has),
             "used": sorted((others or {}).get((new, line.body), []), key=str.lower)}
 

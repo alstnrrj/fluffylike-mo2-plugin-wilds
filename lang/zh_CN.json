@@ -225,5 +225,8 @@
   "All changed armor goes back to the original. Continue?": "将把所有更改过的防具恢复为原来的防具。要继续吗?",
   "%s → %s: physics may differ a little.": "%s → %s：物理效果可能略有不同。",
   "%s → %s: physics may differ.": "%s → %s：物理效果可能不同。",
-  "%s → %s: shown where no armor is worn.": "%s → %s：在未穿戴防具的部位显示。"
+  "%s → %s: shown where no armor is worn.": "%s → %s：在未穿戴防具的部位显示。",
+  "no piece: %s": "无部位：%s",
+  "%s → %s: no %s here, so they do not show.": "%s → %s：没有 %s 部位，因此不会显示。",
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "所选防具没有这些部位的模型。这些部位在游戏中不会显示。其他部位照常更改。"
 }

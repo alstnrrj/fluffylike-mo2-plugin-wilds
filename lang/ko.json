@@ -225,5 +225,8 @@
   "All changed armor goes back to the original. Continue?": "변경한 방어구를 모두 기존 방어구로 되돌립니다. 계속할까요?",
   "%s → %s: physics may differ a little.": "%s → %s: 물리 효과가 조금 다를 수 있습니다.",
   "%s → %s: physics may differ.": "%s → %s: 물리 효과가 달라질 수 있습니다.",
-  "%s → %s: shown where no armor is worn.": "%s → %s: 방어구를 벗은 부위에 표시됩니다."
+  "%s → %s: shown where no armor is worn.": "%s → %s: 방어구를 벗은 부위에 표시됩니다.",
+  "no piece: %s": "부위 없음: %s",
+  "%s → %s: no %s here, so they do not show.": "%s → %s: %s 부위가 없어 표시되지 않습니다.",
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "고른 방어구에는 이 부위의 모델이 없습니다. 이 부위는 게임에서 보이지 않습니다. 다른 부위는 그대로 변경됩니다."
 }

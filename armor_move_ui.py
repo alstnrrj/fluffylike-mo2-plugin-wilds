@@ -79,10 +79,14 @@ def warning_tip(warning):
     }.get(warning, "")
 
 
-def picked_warnings(name, target, armor, physics):
+def picked_warnings(name, target, armor, physics, missing=()):
     """[(line, tooltip)] for a row (name) moving to armor (target: its name as shown), whose physics there are
-    physics (armor_move.physics_same)."""
+    physics (armor_move.physics_same). missing: the row's pieces armor has none of (armor_move.missing_pieces)."""
     out = []
+    if missing:
+        out.append(("\u26a0 " + tr("%s \u2192 %s: no %s here, so they do not show.") % (name, target, ", ".join(missing)),
+                    tr("The armor picked has no model for these pieces. They do not show in the game. The other "
+                       "pieces move as usual.")))
     if physics == armor_move.PHYSICS_READ:
         out.append(("\u26a0 " + tr("%s \u2192 %s: physics may differ a little.") % (name, target),
                     tr("The mod's physics files are read, but the armor picked has other physics files too, or lacks "
@@ -110,6 +114,8 @@ def target_text(armor, names, info, body=None):
     parts = ["%s  %s" % (armor, core.with_body(name, body)) if name else armor]
     if armor in armor_move.INNERWEAR:
         parts.append(tr("Innerwear"))
+    if info.get("missing"):
+        parts.append(tr("no piece: %s") % ", ".join(info["missing"]))
     if info["physics"] == armor_move.PHYSICS_SAME:
         parts.append(tr("same physics"))
     elif info["physics"] == armor_move.PHYSICS_OFF:
@@ -122,15 +128,15 @@ def target_text(armor, names, info, body=None):
 
 
 def listed(targets, only, search="", english=None, keep=None):
-    """The lines of a "Move to" list ([(armor, text, physics)]): with only, without the armors where a physics
-    file of the mod is not read; with search, those that have it in the line as shown (the number, the name) or in
+    """The lines of a "Move to" list ([(armor, text, physics, missing)]): with only, without the armors where a
+    physics file of the mod is not read or a piece of the row is missing; with search, those that have it in the line as shown (the number, the name) or in
     the armor's English name (english: {armor: name}), in any case. keep: an armor that always stays (the one
     picked)."""
     needle = search.strip().lower()
     out = []
     for t in targets:
         if t[0] != keep:
-            if only and t[2] == armor_move.PHYSICS_OFF:
+            if only and (t[2] == armor_move.PHYSICS_OFF or t[3]):
                 continue
             if needle and needle not in t[1].lower() and needle not in (english or {}).get(t[0], "").lower():
                 continue
@@ -266,7 +272,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
 
     # ---- a "Move to" list ----
     def _targets(self, line):
-        """[(armor, text, physics)] for a row: every armor of its body the game has a name for (a number without
+        """[(armor, text, physics, missing)] for a row: every armor of its body the game has a name for (a number without
         one is not an armor a hunter can wear). With no names at all (the table is missing) nothing is left out."""
         key = line.key
         if key not in self._target_cache:
@@ -275,7 +281,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 if armor == line.armor or (self._names and not self._names.get(armor)):
                     continue
                 info = armor_move.target_info(self._scan, line, armor, self._others)
-                out.append((armor, target_text(armor, self._names, info, line.body), info["physics"]))
+                out.append((armor, target_text(armor, self._names, info, line.body), info["physics"],
+                            info["missing"]))
             self._target_cache[key] = out
         return self._target_cache[key]
 
@@ -288,7 +295,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         if line.key in self._undo_rows:
             combo.addItem(tr("Back to the original: %s") % ", ".join(
                 core.original_names(self._before.get(line.key, ()), self._names, line.body)), BACK)
-        for armor, text, _physics in listed(self._targets(line), self.compatible.isChecked(), self._search_text,
+        for armor, text, _physics, _missing in listed(self._targets(line), self.compatible.isChecked(), self._search_text,
                                             self._english, None if picked == BACK else picked):
             combo.addItem(text, armor)
         index = combo.findData(picked) if picked else 0
@@ -374,10 +381,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         for key, armor in picked.items():
             if armor == BACK:
                 continue
-            physics = dict((a, p) for a, _t, p in self._target_cache.get(key, ())).get(armor)
+            physics, missing = dict((t[0], t[2:]) for t in self._target_cache.get(key, ())).get(armor, (None, []))
             body = key[1]
             target = core.with_body(self._names[armor], body) if self._names.get(armor) else armor
-            warnings += picked_warnings(self._row_names.get(key, key[0]), target, armor, physics)
+            warnings += picked_warnings(self._row_names.get(key, key[0]), target, armor, physics, missing)
         self.shown_warnings = warnings
         for label in self._warn_labels:
             label.setParent(None)

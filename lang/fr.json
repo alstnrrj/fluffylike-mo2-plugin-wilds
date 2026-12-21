@@ -225,5 +225,8 @@
   "All changed armor goes back to the original. Continue?": "Toutes les armures changées reviennent à l'armure d'origine. Continuer ?",
   "%s → %s: physics may differ a little.": "%s → %s : la physique peut être un peu différente.",
   "%s → %s: physics may differ.": "%s → %s : la physique peut être différente.",
-  "%s → %s: shown where no armor is worn.": "%s → %s : affiché là où aucune armure n'est portée."
+  "%s → %s: shown where no armor is worn.": "%s → %s : affiché là où aucune armure n'est portée.",
+  "no piece: %s": "Pièce absente : %s",
+  "%s → %s: no %s here, so they do not show.": "%s → %s : pas de %s ici, donc non affiché.",
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "L'armure choisie n'a pas de modèle pour ces pièces. Elles ne s'affichent pas en jeu. Les autres pièces sont changées normalement."
 }

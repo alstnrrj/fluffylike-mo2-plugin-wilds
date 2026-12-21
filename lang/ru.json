@@ -225,5 +225,8 @@
   "All changed armor goes back to the original. Continue?": "Вся изменённая броня вернётся к исходной. Продолжить?",
   "%s → %s: physics may differ a little.": "%s → %s: физика может немного отличаться.",
   "%s → %s: physics may differ.": "%s → %s: физика может отличаться.",
-  "%s → %s: shown where no armor is worn.": "%s → %s: отображается там, где нет брони."
+  "%s → %s: shown where no armor is worn.": "%s → %s: отображается там, где нет брони.",
+  "no piece: %s": "Нет части: %s",
+  "%s → %s: no %s here, so they do not show.": "%s → %s: нет %s, поэтому не отображается.",
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "У выбранной брони нет модели для этих частей. В игре они не отображаются. Остальные части меняются как обычно."
 }

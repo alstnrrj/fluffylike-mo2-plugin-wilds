@@ -225,5 +225,8 @@
   "All changed armor goes back to the original. Continue?": "Wszystkie zmienione pancerze wrócą do pierwotnych. Kontynuować?",
   "%s → %s: physics may differ a little.": "%s → %s: fizyka może być nieco inna.",
   "%s → %s: physics may differ.": "%s → %s: fizyka może być inna.",
-  "%s → %s: shown where no armor is worn.": "%s → %s: widoczne tam, gdzie nie nosisz pancerza."
+  "%s → %s: shown where no armor is worn.": "%s → %s: widoczne tam, gdzie nie nosisz pancerza.",
+  "no piece: %s": "Brak części: %s",
+  "%s → %s: no %s here, so they do not show.": "%s → %s: brak %s, więc nie będzie widoczne.",
+  "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "Wybrany pancerz nie ma modelu tych części. Nie będą widoczne w grze. Pozostałe części zostaną zmienione normalnie."
 }

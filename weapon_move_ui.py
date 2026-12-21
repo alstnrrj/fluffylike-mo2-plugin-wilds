@@ -63,13 +63,14 @@ def part_text(kind):
 
 def target_parts(model, names, info):
     """[(text, colour)] of a line of the "New weapon" list: the name (ui.PART_NAME), what may break (PART_WARN),
-    what is only to know (PART_INFO: the game's own sheath shows, the mods in use). The second part comes first: it
+    what is only to know (PART_INFO: the mods in use). The game's own sheath showing is amber too: seen in the game,
+    a blade alone does not fit the sheath of the weapon picked (Zoh Shia Longsword, Virtuous Treaty). The second part comes first: it
     is told of most lines, so it stays in one place."""
     parts = [(short_label(model, names), ui.PART_NAME)]
     if info.get("no_second"):
         parts.append((tr("no %s") % part_text(model[2:4]), ui.PART_WARN))
     if info.get("second_stays"):
-        parts.append((tr("game's %s stays") % part_text(model[2:4]), ui.PART_INFO))
+        parts.append((tr("game's %s stays") % part_text(model[2:4]), ui.PART_WARN))
     if info.get("colors"):
         parts.append((tr("colors may break"), ui.PART_WARN))
     if info.get("no_physics"):

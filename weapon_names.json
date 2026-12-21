@@ -1038,6 +1038,40 @@
    "ar": "ختم التحطم",
    "th": "สายดาบผนึกร้าว",
    "es_419": "Árbol de destrozarreflejos"
+  },
+  "artian": {
+   "en": "Artian Weapons",
+   "ja": "アーティア武器",
+   "ko": "아티어 무기",
+   "zh_CN": "机械武器",
+   "zh_TW": "機械武器",
+   "fr": "Armes Artian",
+   "it": "Armi Artian",
+   "de": "Artian-Waffen",
+   "es": "Armas artianas",
+   "ru": "Артианское оружие",
+   "pl": "Artiańskie bronie",
+   "pt_BR": "Armas Artianas",
+   "ar": "أسلحة أرتيان",
+   "th": "อาวุธอาร์เทียน",
+   "es_419": "Armas artianas"
+  },
+  "gogma": {
+   "en": "Gogma Artian Weapons",
+   "ja": "巨戟アーティア武器",
+   "ko": "거극 아티어 무기",
+   "zh_CN": "巨戟机械武器",
+   "zh_TW": "巨戟機械武器",
+   "fr": "Armes Artian Gogma",
+   "it": "Armi Artian Gogma",
+   "de": "Gogma-Artian-Waffen",
+   "es": "Armas artianas Gogma",
+   "ru": "Гог-артианское оружие",
+   "pl": "Artiańskie bronie z Gogmy",
+   "pt_BR": "Armas Gogma-Artianas",
+   "ar": "أسلحة أرتيان غوغما",
+   "th": "อาวุธอาร์เทียนก็อกมา",
+   "es_419": "Armas artianas de Gogma"
   }
  },
  "models": {
@@ -1326,7 +1360,8 @@
    "pt_BR": "Ostrak Esquecido",
    "ar": "غفلة أوستراك",
    "th": "คมลบล้างภพ",
-   "es_419": "Olvido de Ostrak"
+   "es_419": "Olvido de Ostrak",
+   "series": "gogma"
   },
   "it00/00/0017": {
    "en": "G. Veldian Gladius",
@@ -1648,7 +1683,8 @@
    "pt_BR": "Lâmina Artiana",
    "ar": "نصل أرتيان 1",
    "th": "ดาบใหญ่อาร์เทียน",
-   "es_419": "Hoja artiana"
+   "es_419": "Hoja artiana",
+   "series": "artian"
   },
   "it00/10/0008": {
    "en": "Ostrak Oblivion Color 1",
@@ -2151,7 +2187,8 @@
    "pt_BR": "Kyrie Verd",
    "ar": "كيري فيرد",
    "th": "ไครีเวิร์ด",
-   "es_419": "Kyrie Verd"
+   "es_419": "Kyrie Verd",
+   "series": "gogma"
   },
   "it01/00/0022": {
    "en": "G. Veldian Mucro",
@@ -2455,7 +2492,8 @@
    "pt_BR": "Espada Artiana",
    "ar": "سيف أرتيان 1",
    "th": "ดาบอาร์เทียน",
-   "es_419": "Espada artiana"
+   "es_419": "Espada artiana",
+   "series": "artian"
   },
   "it01/10/0008": {
    "en": "Kyrie Verd Color 1",
@@ -2958,7 +2996,8 @@
    "pt_BR": "Despedida Eterna",
    "ar": "نصال الأبدية",
    "th": "คมหนามนิรันดร์",
-   "es_419": "Cúspide Eterna"
+   "es_419": "Cúspide Eterna",
+   "series": "gogma"
   },
   "it02/00/0021": {
    "en": "G. Veldian Harpes",
@@ -3226,7 +3265,8 @@
    "pt_BR": "Chakrams Artianos",
    "ar": "شفرات أرتيان 1",
    "th": "ดาบคู่อาร์เทียน",
-   "es_419": "Filos artianos"
+   "es_419": "Filos artianos",
+   "series": "artian"
   },
   "it02/10/0009": {
    "en": "Eternal Cusp Color 1",
@@ -3747,7 +3787,8 @@
    "pt_BR": "Hamus Executora",
    "ar": "هاموس الجلاد",
    "th": "เคียวเพชฌฆาต",
-   "es_419": "Hamus el Verdugo"
+   "es_419": "Hamus el Verdugo",
+   "series": "gogma"
   },
   "it03/00/0021": {
    "en": "G. Veldian Ensis",
@@ -3979,7 +4020,8 @@
    "pt_BR": "Sabre Artiano",
    "ar": "سيف أرتيان المُنحني 1",
    "th": "เซเบอร์อาร์เทียน",
-   "es_419": "Sable artiano"
+   "es_419": "Sable artiano",
+   "series": "artian"
   },
   "it03/10/0008": {
    "en": "Headsman's Hamus Color 1",
@@ -4446,7 +4488,8 @@
    "pt_BR": "Repreensão Atada",
    "ar": "العذاب المقيد",
    "th": "พันธะแห่งการตักเตือน",
-   "es_419": "Reprensión atada"
+   "es_419": "Reprensión atada",
+   "series": "gogma"
   },
   "it04/00/0019": {
    "en": "G. Veldian Malleus",
@@ -4696,7 +4739,8 @@
    "pt_BR": "Martelo Artiano",
    "ar": "مطرقة أرتيان 1",
    "th": "ค้อนอาร์เทียน",
-   "es_419": "Martillo artiano"
+   "es_419": "Martillo artiano",
+   "series": "artian"
   },
   "it04/10/0007": {
    "en": "Bound Admonition Color 1",
@@ -5163,7 +5207,8 @@
    "pt_BR": "Choros de Ônix",
    "ar": "أونيكس كوروس",
    "th": "ระบำโมรา",
-   "es_419": "Choros ónix"
+   "es_419": "Choros ónix",
+   "series": "gogma"
   },
   "it05/00/0018": {
    "en": "G. Veldian Sibilus",
@@ -5413,7 +5458,8 @@
    "pt_BR": "Sonoro Artiano",
    "ar": "سابر أرتيان 1",
    "th": "อาวุธเสียงอาร์เทียน",
-   "es_419": "Sonora artiana"
+   "es_419": "Sonora artiana",
+   "series": "artian"
   },
   "it05/10/0008": {
    "en": "Onyx Choros Color 1",
@@ -5934,7 +5980,8 @@
    "pt_BR": "Hasta Etérea",
    "ar": "رمح الأثير",
    "th": "ทวนอีเธอร์",
-   "es_419": "Pica etérea"
+   "es_419": "Pica etérea",
+   "series": "gogma"
   },
   "it06/00/0021": {
    "en": "G. Veldian Lancea",
@@ -6148,7 +6195,8 @@
    "pt_BR": "Lança Artiana",
    "ar": "رمح أرتيان 1",
    "th": "หอกอาร์เทียน",
-   "es_419": "Lanza artiana"
+   "es_419": "Lanza artiana",
+   "series": "artian"
   },
   "it06/10/0008": {
    "en": "Aether Pike Color 1",
@@ -6615,7 +6663,8 @@
    "pt_BR": "Presságio Augural",
    "ar": "نذير المستقبل",
    "th": "ลางพยากรณ์",
-   "es_419": "Augurio profético"
+   "es_419": "Augurio profético",
+   "series": "gogma"
   },
   "it07/00/0018": {
    "en": "G. Veldian Hasta",
@@ -6811,7 +6860,8 @@
    "pt_BR": "Canhão Artiano",
    "ar": "مدفع أرتيان 1",
    "th": "ปืนใหญ่อาร์เทียน",
-   "es_419": "Cañón artiano"
+   "es_419": "Cañón artiano",
+   "series": "artian"
   },
   "it07/10/0002": {
    "en": "Warring Fulgur",
@@ -7278,7 +7328,8 @@
    "pt_BR": "Regnum Profano",
    "ar": "سيادة الشر",
    "th": "อาณาจักรชั่วร้าย",
-   "es_419": "Regnum perverso"
+   "es_419": "Regnum perverso",
+   "series": "gogma"
   },
   "it08/00/0017": {
    "en": "G. Veldian Securis",
@@ -7492,7 +7543,8 @@
    "pt_BR": "Serra Artiana",
    "ar": "منشار أرتيان 1",
    "th": "เลื่อยอาร์เทียน",
-   "es_419": "Sierra artiana"
+   "es_419": "Sierra artiana",
+   "series": "artian"
   },
   "it08/10/0008": {
    "en": "Wicked Regnum Color 1",
@@ -7995,7 +8047,8 @@
    "pt_BR": "Abismo Prometido",
    "ar": "الهاوية الموعودة",
    "th": "นรกที่ไม่อาจเลี่ยง",
-   "es_419": "Abismo prometido"
+   "es_419": "Abismo prometido",
+   "series": "gogma"
   },
   "it09/00/0020": {
    "en": "G. Veldian Labrys",
@@ -8155,7 +8208,8 @@
    "pt_BR": "Defensor Artiano",
    "ar": "مدافع أرتيان 1",
    "th": "ดาบพิทักษ์อาร์เทียน",
-   "es_419": "Defensor artiano"
+   "es_419": "Defensor artiano",
+   "series": "artian"
   },
   "it09/10/0007": {
    "en": "Promised Abyss Color 1",
@@ -8640,7 +8694,8 @@
    "pt_BR": "Limbo Llor",
    "ar": "برزخ لاكور",
    "th": "เสียงสะอื้นจากขุมนรก",
-   "es_419": "Limbo Llor"
+   "es_419": "Limbo Llor",
+   "series": "gogma"
   },
   "it10/00/0019": {
    "en": "G. Veldian Trudis",
@@ -8908,7 +8963,8 @@
    "pt_BR": "Glaive Artiana",
    "ar": "سيف أرتيان عريض النصل 1",
    "th": "พลองอาร์เทียน",
-   "es_419": "Glaive artiano"
+   "es_419": "Glaive artiano",
+   "series": "artian"
   },
   "it10/10/0007": {
    "en": "Limbo Llor Color 1",
@@ -9410,7 +9466,8 @@
    "pt_BR": "Anjo Calamitoso",
    "ar": "ملاك الكوارث",
    "th": "ทูตแห่งหายนะ",
-   "es_419": "Ángel calamitoso"
+   "es_419": "Ángel calamitoso",
+   "series": "gogma"
   },
   "it11/00/0020": {
    "en": "G. Veldian Arcum",
@@ -9625,7 +9682,8 @@
    "pt_BR": "Mira Artiana",
    "ar": "منظار أرتيان 1",
    "th": "ธนูอาร์เทียน",
-   "es_419": "Visión artiana"
+   "es_419": "Visión artiana",
+   "series": "artian"
   },
   "it11/10/0008": {
    "en": "Calamitous Angel Color 1",
@@ -10074,7 +10132,8 @@
    "pt_BR": "Hels Tremulante",
    "ar": "الجحيم المرعب",
    "th": "ขุมนรกสั่นสะท้าน",
-   "es_419": "Hels tembloroso"
+   "es_419": "Hels tembloroso",
+   "series": "gogma"
   },
   "it12/00/0018": {
    "en": "G. Veldian Tormentum",
@@ -10252,7 +10311,8 @@
    "pt_BR": "Lançador Artiano",
    "ar": "قاذفة أرتيان 1",
    "th": "ปืนหนักอาร์เทียน",
-   "es_419": "Coraza artiana"
+   "es_419": "Coraza artiana",
+   "series": "artian"
   },
   "it12/10/0006": {
    "en": "Trembling Hels Color 1",
@@ -10719,7 +10779,8 @@
    "pt_BR": "Agonia Espinhosa",
    "ar": "عذاب الأشواك",
    "th": "ความทุกข์ระทมขมขื่น",
-   "es_419": "Agonía espinosa"
+   "es_419": "Agonía espinosa",
+   "series": "gogma"
   },
   "it13/00/0019": {
    "en": "G. Veldian Impetum",
@@ -10933,7 +10994,8 @@
    "pt_BR": "Detonador Artiano",
    "ar": "مفجر أرتيان 1",
    "th": "บลาสเตอร์อาร์เทียน",
-   "es_419": "Bláster artiano"
+   "es_419": "Bláster artiano",
+   "series": "artian"
   },
   "it13/10/0009": {
    "en": "Bethorned Agony Color 1",

@@ -231,5 +231,5 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "L'armure choisie n'a pas de modèle pour ces pièces. Elles ne s'affichent pas en jeu. Les autres pièces sont changées normalement.",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "L'armure choisie utilise une physique de tissu (gpuc) sur cette pièce. Sa forme peut se déformer au chargement du jeu ; retirer puis remettre la pièce corrige cela.",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s : la forme peut se déformer au lancement du jeu (physique de tissu).",
-  "cloth physics": "physique de tissu"
+  "different cloth physics": "physique de tissu différente"
 }

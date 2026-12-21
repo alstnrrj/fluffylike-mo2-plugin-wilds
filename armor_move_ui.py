@@ -124,7 +124,7 @@ def target_text(armor, names, info, body=None):
     if info["physics"] == armor_move.PHYSICS_SAME:
         parts.append(tr("same physics"))
     elif info["physics"] == armor_move.PHYSICS_CLOTH:
-        parts.append(tr("cloth physics"))
+        parts.append(tr("different cloth physics"))
     elif info["physics"] == armor_move.PHYSICS_OFF:
         parts.append(tr("different physics"))
     if info["no_slinger"]:

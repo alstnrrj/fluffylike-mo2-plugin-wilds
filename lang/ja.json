@@ -231,5 +231,5 @@
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "選んだ防具にはこの部位のモデルがありません。この部位はゲーム内で表示されません。ほかの部位は通常どおり変更されます。",
   "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "選んだ防具はこの部位に布の物理演算(gpuc)を使います。ゲームの読み込み時に形が崩れることがあり、その部位を外して着け直すと戻ります。",
   "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: ゲーム起動時に形が崩れることがあります(布の物理演算)。",
-  "cloth physics": "布の物理演算"
+  "different cloth physics": "布の物理演算が異なる"
 }

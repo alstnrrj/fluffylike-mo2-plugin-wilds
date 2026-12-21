@@ -32,6 +32,9 @@ KIND_MODEL, KIND_PREFAB = "model", "prefab"
 NO_BODY = ""            # the second half of a row's key (armor_move's rows are (armor, body))
 SECOND = "1"            # the second part: sheath, shield, the other blade, quiver
 PHYSICS = ("chain2", "jcns", "jntexprgraph", "sfur")
+# what the second part of a weapon type is; the types not named have one part
+SHEATH, SHIELD, BLADE, QUIVER = "sheath", "shield", "blade", "quiver"
+SECOND_PARTS = {"01": SHIELD, "02": BLADE, "03": SHEATH, "06": SHIELD, "07": SHIELD, "09": SHIELD, "11": QUIVER}
 
 _table = {}
 _named = {}
@@ -70,6 +73,12 @@ def named(path=None):
             pass
         _named[path] = out
     return _named[path]
+
+
+def second_part(kind):
+    """SHEATH, SHIELD, BLADE (the other of the Dual Blades) or QUIVER: the second part of a weapon type ("03"); None
+    for a type with one part."""
+    return SECOND_PARTS.get(kind)
 
 
 def gogma(model):

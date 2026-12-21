@@ -65,7 +65,7 @@ class HairMoveDialog(QtWidgets.QDialog):
         self.setWindowTitle(tr("Move hairstyle - %s") % name)
 
         self.table = QtWidgets.QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Hairstyle"), tr("Move to")])
+        self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Hairstyle"), tr("New hairstyle")])
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)

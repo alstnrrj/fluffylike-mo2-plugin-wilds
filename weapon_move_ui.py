@@ -34,20 +34,30 @@ def row_label(line, names, before=()):
     return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
 
 
-def target_text(model, names, info):
-    """A line of the "Move to" list: "Zoh Rafel · no physics · in use: Yamato". The type is left out of the name:
-    every weapon of the list is of the row's type."""
+def short_label(model, names):
+    """"Zoh Rafel": the weapon's name without its type, for the list (every weapon of it is of the row's type)."""
     name = weapon_label(model, names)
     kind = names.get(model[:4])
     if kind and name.endswith(" (%s)" % kind):
         name = name[:-len(" (%s)" % kind)]
-    parts = [name]
+    return name
+
+
+def part_text(kind):
+    """What the second part of a weapon type ("03") is called: "sheath", "shield", "second blade", "quiver"."""
+    return {weapon_move.SHEATH: tr("sheath"), weapon_move.SHIELD: tr("shield"), weapon_move.BLADE: tr("second blade"),
+            weapon_move.QUIVER: tr("quiver")}.get(weapon_move.second_part(kind), "")
+
+
+def target_text(model, names, info):
+    """A line of the "New weapon" list: "Zoh Rafel · no physics · in use: Yamato"."""
+    parts = [short_label(model, names)]
     if info.get("colors"):
         parts.append(tr("colors may break"))
     if info.get("no_second"):
-        parts.append(tr("no sheath or shield"))
+        parts.append(tr("no %s") % part_text(model[2:4]))
     if info.get("second_stays"):
-        parts.append(tr("game sheath or shield stays"))
+        parts.append(tr("game's %s stays") % part_text(model[2:4]))
     if info.get("no_physics"):
         parts.append(tr("no physics"))
     if info.get("transforming"):
@@ -59,8 +69,41 @@ def target_text(model, names, info):
     return " \u00b7 ".join(parts)
 
 
+def picked_warnings(name, model, names, info):
+    """[(line, tooltip)] for a row (name, as shown) moving to the weapon model, of which info is known
+    (weapon_move.target_info): what the list line says in a word, as a sentence with the reason under the mouse."""
+    target = short_label(model, names)
+    part = part_text(model[2:4])
+    out = []
+
+    def add(text, tip):
+        out.append(("\u26a0 " + text, tip))
+    if info.get("colors"):
+        add(tr("%s \u2192 %s: colors may break.") % (name, target),
+            tr("The weapon picked is a Gogma Artian weapon. The game puts its own color materials on it."))
+    if info.get("no_second"):
+        add(tr("%s \u2192 %s: the weapon picked has no %s, so it does not show.") % (name, target, part),
+            tr("The mod's files for it are kept aside and come back when the weapon is put back."))
+    if info.get("second_stays"):
+        add(tr("%s \u2192 %s: the %s of the weapon picked shows as it is.") % (name, target, part),
+            tr("This mod has no model for it, so the game's own shows."))
+    if info.get("no_physics"):
+        add(tr("%s \u2192 %s: physics may not work.") % (name, target),
+            tr("The weapon picked does not read some of this mod's physics files."))
+    if info.get("transforming"):
+        add(tr("%s \u2192 %s: the shape may look off (transforming weapon).") % (name, target),
+            tr("The weapon picked folds or opens with a motion of its own. A model not made for it may look off."))
+    if info.get("motion"):
+        # seen in the game by MHWmodfixer's author: an Artian Great Sword look moved from 00/0002 to 0007 kept its
+        # glow on when sheathed
+        add(tr("%s \u2192 %s: moving parts may not work.") % (name, target),
+            tr("The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights "
+               "that change when drawn may be lost or stay on."))
+    return out
+
+
 def listed(targets, search="", english=None, keep=None):
-    """The lines of a "Move to" list ([(model, text)]) the search text finds: in the line as shown, in the weapon's
+    """The lines of a "New weapon" list ([(model, text, ...)]) the search text finds: in the line as shown, in the weapon's
     English name (english: {model: name}) or in its model number, in any case. keep: a weapon that always stays (the
     one picked)."""
     needle = search.strip().lower()
@@ -88,23 +131,24 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         self._others = others or {}
         self._on_changed = on_changed
         self._scan = None
-        self._combos = {}               # (model, "") -> its "Move to" list
+        self._combos = {}               # (model, "") -> its "New weapon" list
         self._target_cache = {}
         self._search_text = ""
         self._undo_rows = {}
         self._before = {}
+        self._warnings = []             # [(line, tooltip)] fill() found; those of the weapons picked follow them
         self._warn_labels = []
         self.shown_warnings = []
         self.changed = False
         self.setWindowTitle(tr("Move weapon - %s") % name)
 
-        self.search = QtWidgets.QLineEdit()         # narrows every row's "Move to" list
+        self.search = QtWidgets.QLineEdit()         # narrows every row's "New weapon" list
         self.search.setPlaceholderText(tr("Search weapon"))
         self.search.setToolTip(tr("Search by name, English name or number."))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._on_search)
         self.table = QtWidgets.QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Weapon"), tr("Move to")])
+        self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Weapon"), tr("New weapon")])
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -136,7 +180,7 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         self.resize(900, 400)
         self.fill()
 
-    # ---- a "Move to" list ----
+    # ---- a "New weapon" list ----
     def _on_search(self, text):
         self._search_text = text if isinstance(text, str) else ""
         picked = self.choices()
@@ -146,14 +190,15 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         self._update_buttons()
 
     def _targets(self, line):
-        """[(model, text)] for a row: the weapons of its type it can move to (weapon_move.targets), not its own."""
+        """[(model, text, info)] for a row: the weapons of its type it can move to (weapon_move.targets), not its
+        own, with what is known about each (weapon_move.target_info)."""
         if line.key not in self._target_cache:
             out = []
             for model in weapon_move.targets(line.kind):
                 if model == line.model:
                     continue
                 info = weapon_move.target_info(self._scan, line, model, self._others)
-                out.append((model, target_text(model, self._names, info)))
+                out.append((model, target_text(model, self._names, info), info))
             self._target_cache[line.key] = out
         return self._target_cache[line.key]
 
@@ -165,9 +210,8 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         if line.key in self._undo_rows:
             combo.addItem(tr("Back to the original weapon: %s") % ", ".join(
                 weapon_label(m, self._names) for m in self._before.get(line.key, ())), BACK)
-        for model, text in listed(self._targets(line), self._search_text, self._english,
-                                  None if picked == BACK else picked):
-            combo.addItem(text, model)
+        for t in listed(self._targets(line), self._search_text, self._english, None if picked == BACK else picked):
+            combo.addItem(t[1], t[0])
         index = combo.findData(picked) if picked else 0
         combo.setCurrentIndex(index if index > 0 else 0)
         combo.blockSignals(False)
@@ -222,10 +266,17 @@ class WeaponMoveDialog(QtWidgets.QDialog):
                 warnings.append(("\u26a0 %s: %s" % (weapon_label(line.model, self._names),
                                                     armor_move_ui.warning_text(armor_move_ui.IN_PAK)),
                                  armor_move_ui.warning_tip(armor_move_ui.IN_PAK)))
-        self._show_warnings(warnings)
+        self._warnings = warnings
         self._update_buttons()
 
-    def _show_warnings(self, warnings):
+    def _show_picked(self, picked):
+        """The warnings of the mod, then those of the weapon picked for each row ({(model, ""): new model})."""
+        warnings = list(self._warnings)
+        for key in sorted(picked, key=str):
+            line = self._scan.lines.get(key)
+            info = dict((t[0], t[2]) for t in self._targets(line)).get(picked[key]) if line is not None else None
+            if info:
+                warnings += picked_warnings(weapon_label(key[0], self._names), picked[key], self._names, info)
         self.shown_warnings = warnings
         for label in self._warn_labels:
             label.setParent(None)
@@ -250,7 +301,9 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         return out
 
     def _update_buttons(self, *_):
-        self.apply_button.setEnabled(bool(self.choices()))
+        picked = self.choices()
+        self._show_picked(dict((k, v) for k, v in picked.items() if isinstance(v, str) and v != BACK))
+        self.apply_button.setEnabled(bool(picked))
         try:
             undo = bool(weapon_move.history(self._path))
         except Exception:

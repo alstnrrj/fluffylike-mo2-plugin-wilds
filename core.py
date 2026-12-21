@@ -19,10 +19,16 @@ import uuid
 OPTIONS_DIR = "fo.mohidden"
 # its earlier names (0.1.0, then the first hidden one); moved to OPTIONS_DIR when MO2 starts or the mod is used
 OLD_OPTIONS_DIRS = ("mo2_options.mohidden", "mo2_options")
-OPTIONS_DIRS = (OPTIONS_DIR,) + OLD_OPTIONS_DIRS
-EXTRAS_DIR = "_extras"           # old name of the folder for the archive's files outside every option (kept, not deployed)
-EXTRAS_SUFFIX = "-extras"        # its name now: <tag[:6]>-extras, the mod's own, so no two mods share a path (MO2
-                                 # counts files under the same path in two mods as a conflict, even hidden ones)
+MOVING_DIR = "fo_move.mohidden"  # the storage folder for a moment while it goes into fo.mohidden/<tag> (nest_storage)
+OPTIONS_DIRS = (OPTIONS_DIR,) + OLD_OPTIONS_DIRS + (MOVING_DIR,)
+# Since 0.3.0 a mod's storage is fo.mohidden/<tag[:6]>\: its options 001, 002, ... (three digits), the folder of the
+# archive's files outside every option "extras", and the state file. The tag folder keeps two mods from having the
+# same paths (MO2 counts files under the same path in two mods as a conflict, even hidden ones), and MO2's view of
+# all mods together shows one folder per mod. Before (0.2.0): fo.mohidden/<tag[:6]>-01 ..., <tag[:6]>-extras and
+# the state file side by side; still read while a mod could not be moved yet.
+EXTRAS_DIR = "_extras"           # 0.1.0 name of the folder for the archive's files outside every option
+EXTRAS_SUFFIX = "-extras"        # 0.2.0 name: <tag[:6]>-extras
+EXTRAS_NESTED = "extras"         # its name inside the tag folder
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp")
 PAK_LIMIT = 87                   # mod pak limit found by testing (up to patch 102 with official patch 15; same for Nexus build 01240 and nightly 01473)
 PAK_WARN = 80
@@ -483,9 +489,9 @@ def folder_extras(options):
 
 # ---------------------------------------------------------------- installed mods
 
-def options_root(mod_path):
-    """The mod's storage folder. One under the old name is renamed to the new one first; if it cannot be (a program
-    holds a file in it), the old one keeps being used."""
+def _storage_base(mod_path):
+    """fo.mohidden of the mod. One under an old name (mo2_options) is renamed first; if it cannot be (a program holds
+    a file in it), the old one keeps being used."""
     new = os.path.join(mod_path, OPTIONS_DIR)
     if os.path.isdir(new):
         return new
@@ -500,28 +506,225 @@ def options_root(mod_path):
     return new
 
 
+def _is_tag(name):
+    return len(name) == 6 and all(c in "0123456789abcdef" for c in name.lower())
+
+
+def _state_names(folder):
+    try:
+        return sorted(n for n in os.listdir(folder) if n.lower().startswith("_state") and n.lower().endswith(".json")
+                      and os.path.isfile(os.path.join(folder, n)))
+    except OSError:
+        return []
+
+
+def _nested_root(base):
+    """fo.mohidden/<tag> of a mod in the 0.3.0 layout, or None: a tag folder, when no state file sits in base itself
+    (a mod being installed has its tag folder before its state file)."""
+    if _state_names(base):
+        return None
+    try:
+        tags = sorted(n for n in os.listdir(base) if _is_tag(n) and os.path.isdir(os.path.join(base, n)))
+    except OSError:
+        return None
+    with_state = [t for t in tags if _state_names(os.path.join(base, t))]
+    pick = (with_state or tags)[:1]
+    return os.path.join(base, pick[0]) if pick else None
+
+
+def is_nested(root):
+    """Whether a storage folder (options_root) is the 0.3.0 one: fo.mohidden/<tag>."""
+    return _is_tag(os.path.basename(root)) and os.path.basename(os.path.dirname(root)).lower() == OPTIONS_DIR
+
+
+_OLD_OPTION = re.compile(r"^([0-9a-f]{6})-(\d+)$", re.I)
+
+
+def _nested_name(folder, tag6):
+    """The 0.3.0 name of a 0.2.0 storage folder of the mod with tag6: "abcdef-01" -> "001", its extras -> "extras";
+    None for any other folder."""
+    m = _OLD_OPTION.match(folder)
+    if m and m.group(1).lower() == tag6.lower():
+        return "%03d" % int(m.group(2))
+    if folder.lower() in (EXTRAS_DIR, (tag6 + EXTRAS_SUFFIX).lower()):
+        return EXTRAS_NESTED
+    return None
+
+
+def _finish_nest(root, names=None):
+    """Rename the 0.2.0 folders left in a tag folder to their 0.3.0 names, the state file's names with them (the
+    option table "dirs", the roots of the armor move records): written first, so a stop in between leaves an old
+    folder that the next call finishes; a rename that fails is written back. True when nothing is left."""
+    tag6 = os.path.basename(root).lower()
+    if names is None:
+        try:
+            names = os.listdir(root)
+        except OSError:
+            return False
+    plan = {}
+    for n in names:
+        new = _nested_name(n, tag6)
+        if new is not None and os.path.isdir(os.path.join(root, n)) and not os.path.exists(os.path.join(root, new)):
+            plan[n] = new
+    states = _state_names(root)
+    path = os.path.join(root, states[0]) if states else None
+    state = None
+    if path:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                state = json.load(fh)
+        except (OSError, ValueError):
+            return False
+        if not isinstance(state, dict):
+            state = None
+
+    def renamed(fn):
+        """Apply fn to every folder name the state file holds. Whether anything changed."""
+        changed = False
+        if isinstance(state.get("dirs"), dict):
+            table = dict((fn(k), v) for k, v in state["dirs"].items())
+            changed = table != state["dirs"]
+            state["dirs"] = table
+        if isinstance(state.get("armor_move"), list):
+            for rec in state["armor_move"]:
+                if isinstance(rec, dict) and isinstance(rec.get("roots"), dict):
+                    roots = dict((fn(k), v) for k, v in rec["roots"].items())
+                    if roots != rec["roots"]:
+                        rec["roots"] = roots
+                        changed = True
+        return changed
+
+    def write():
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(state, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, path)
+
+    def to_new(k):
+        """A name of the table in the 0.3.0 form, unless its folder is on disk under the old name and stays."""
+        if not isinstance(k, str):
+            return k
+        new = _nested_name(k, tag6)
+        if new is None or (os.path.isdir(os.path.join(root, k)) and k not in plan):
+            return k
+        return new
+
+    if state is not None and renamed(to_new):
+        try:
+            write()
+        except OSError:
+            return False
+    failed = {}
+    for old, new in sorted(plan.items()):
+        try:
+            os.rename(os.path.join(root, old), os.path.join(root, new))
+        except OSError:
+            failed[new] = old
+    if failed and state is not None and renamed(lambda k: failed.get(k, k)):
+        try:
+            write()
+        except OSError:
+            pass
+    return not failed
+
+
+def nest_storage(mod_path):
+    """Move a mod's storage to the 0.3.0 layout: the whole fo.mohidden into fo.mohidden/<tag> at once (through
+    MOVING_DIR: one rename, then one more), then each folder renamed (_finish_nest). A step that cannot be done
+    (a program holds a file) leaves a mod that still works, finished the next time. (storage folder now, whether it
+    is all done.) A mod without a state file is left as it is."""
+    moving = os.path.join(mod_path, MOVING_DIR)
+    base = os.path.join(mod_path, OPTIONS_DIR)
+    if os.path.isdir(moving) and not os.path.isdir(base):        # stopped right after the first rename
+        tag = _tag_of_states(_state_names(moving))
+        if tag:
+            try:
+                os.makedirs(base)
+                os.rename(moving, os.path.join(base, tag[:6]))
+            except OSError:
+                return moving, False
+    base = _storage_base(mod_path)
+    nested = _nested_root(base) if os.path.basename(base).lower() == OPTIONS_DIR else None
+    if nested:
+        try:
+            names = os.listdir(nested)
+        except OSError:
+            return nested, False
+        tag6 = os.path.basename(nested)
+        if not any(_nested_name(n, tag6) for n in names):
+            return nested, True
+        return nested, _finish_nest(nested, names)
+    tag = _tag_of_states(_state_names(base))
+    if not tag:
+        return base, True
+    try:
+        os.rename(base, moving)
+    except OSError:
+        return base, False
+    try:
+        os.makedirs(os.path.join(mod_path, OPTIONS_DIR))
+        os.rename(moving, os.path.join(mod_path, OPTIONS_DIR, tag[:6]))
+    except OSError:
+        try:
+            if os.path.isdir(os.path.join(mod_path, OPTIONS_DIR)):
+                os.rmdir(os.path.join(mod_path, OPTIONS_DIR))
+            os.rename(moving, os.path.join(mod_path, OPTIONS_DIR))
+            return os.path.join(mod_path, OPTIONS_DIR), False
+        except OSError:
+            return moving, False
+    nested = os.path.join(mod_path, OPTIONS_DIR, tag[:6])
+    return nested, _finish_nest(nested)
+
+
+def _tag_of_states(names):
+    for n in names:
+        t = n[len("_state_"):-len(".json")] if n.lower().startswith("_state_") else ""
+        if len(t) >= 6 and _is_tag(t[:6]):
+            return t.lower()
+    return None
+
+
+def options_root(mod_path):
+    """The mod's storage folder: fo.mohidden/<tag> (0.3.0). A mod in an older layout is moved first (nest_storage);
+    while it cannot be, its old folder keeps being used."""
+    return nest_storage(mod_path)[0]
+
+
+def _needs_nest(mod_path):
+    """Whether a mod's storage is not (all) in the 0.3.0 layout yet. File names only, nothing changed."""
+    if os.path.isdir(os.path.join(mod_path, MOVING_DIR)):
+        return True
+    for name in OLD_OPTIONS_DIRS:
+        if _state_names(os.path.join(mod_path, name)):
+            return True
+    base = os.path.join(mod_path, OPTIONS_DIR)
+    if _state_names(base):
+        return True
+    nested = _nested_root(base)
+    if not nested:
+        return False
+    tag6 = os.path.basename(nested)
+    try:
+        return any(_nested_name(n, tag6) for n in os.listdir(nested) if os.path.isdir(os.path.join(nested, n)))
+    except OSError:
+        return False
+
+
 def move_old_storage(mods_dir):
-    """Rename the old storage folder (mo2_options) of every mod in the mods folder to the new one, once, when MO2
-    starts. (names of the mods moved, names of those that could not be: they are tried again when used)."""
+    """Move the storage of every mod in the mods folder to the 0.3.0 layout (nest_storage; 0.1.0 and 0.2.0 ones),
+    once, when MO2 starts. (names of the mods moved all the way, names of those that could not be: they are tried
+    again when used and at the next start)."""
     moved, failed = [], []
     try:
         mods = sorted(os.listdir(mods_dir), key=str.lower)
     except OSError:
         return moved, failed
     for m in mods:
-        new = os.path.join(mods_dir, m, OPTIONS_DIR)
-        old = next((os.path.join(mods_dir, m, n) for n in OLD_OPTIONS_DIRS
-                    if os.path.isdir(os.path.join(mods_dir, m, n))), None)
-        if old and not os.path.isdir(new):
-            try:
-                os.rename(old, new)
-                moved.append(m)
-            except OSError:
-                failed.append(m)
-                continue
-        if os.path.isdir(os.path.join(new, EXTRAS_DIR)) and \
-                _move_extras(new, _state_tag(os.path.join(mods_dir, m))) == os.path.join(new, EXTRAS_DIR):
-            failed.append(m)
+        path = os.path.join(mods_dir, m)
+        if not os.path.isdir(path) or not _needs_nest(path):
+            continue
+        _root, done = nest_storage(path)
+        (moved if done else failed).append(m)
     return moved, failed
 
 
@@ -532,7 +735,7 @@ def extras_name(tag):
 def is_extras(folder):
     """Whether a folder in the storage folder is the extras folder (old or new name), not an option."""
     low = folder.lower()
-    return low == EXTRAS_DIR or (low.endswith(EXTRAS_SUFFIX) and len(low) == 6 + len(EXTRAS_SUFFIX)
+    return low in (EXTRAS_DIR, EXTRAS_NESTED) or (low.endswith(EXTRAS_SUFFIX) and len(low) == 6 + len(EXTRAS_SUFFIX)
                                  and all(c in "0123456789abcdef" for c in low[:6]))
 
 
@@ -552,8 +755,12 @@ def _move_extras(root, tag):
 
 
 def extras_root(mod_path):
-    """The folder holding a mod's files outside every option (moved to the new name first, as options_root does)."""
-    return _move_extras(options_root(mod_path), _state_tag(mod_path))
+    """The folder holding a mod's files outside every option: <storage>/extras (0.3.0); in a mod not moved yet the
+    0.2.0 name (an 0.1.0 _extras renamed to it first)."""
+    root = options_root(mod_path)
+    if is_nested(root):
+        return os.path.join(root, EXTRAS_NESTED)
+    return _move_extras(root, _state_tag(mod_path))
 
 
 # --- armors the mods change. Armor mods (Mangie's and others) put the armor's files under folders named after its
@@ -1211,9 +1418,11 @@ def used_tags(mods_dir):
         names = []
         for d in OPTIONS_DIRS:
             try:
-                names += os.listdir(os.path.join(mods_dir, m, d))
+                here = os.listdir(os.path.join(mods_dir, m, d))
             except OSError:
-                pass
+                continue
+            names += here
+            out.update(n.lower() for n in here if _is_tag(n))        # 0.3.0: the tag folders
         for n in names:
             low = n.lower()
             if low.startswith("_state_") and low.endswith(".json") and len(low) >= len("_state_") + 6 + 5:
@@ -1222,15 +1431,15 @@ def used_tags(mods_dir):
 
 
 def storage_names(folders, tag):
-    """{option folder name: short folder name inside mo2_options}: tag[:6]-number, numbered in option order.
+    """{option folder name: short folder name inside fo.mohidden/<tag[:6]>}: 001, 002, ... in option order.
 
-    The option folder names of the archive, with mo2_options and the game path after them, often make paths longer
-    than Windows handles. The tag keeps two mods from having the same storage path (MO2 marks those as conflicts).
-    The option names are kept in the state file ("dirs") and used everywhere else.
+    The option folder names of the archive, with the storage folder and the game path after them, often make paths
+    longer than Windows handles. The tag folder above keeps two mods from having the same storage path (MO2 marks
+    those as conflicts). The option names are kept in the state file ("dirs") and used everywhere else.
     """
     ordered = sorted(folders, key=natural_key)
-    width = max(2, len(str(len(ordered))))
-    return {f: "%s-%0*d" % (tag[:6], width, i + 1) for i, f in enumerate(ordered)}
+    width = max(3, len(str(len(ordered))))
+    return {f: "%0*d" % (width, i + 1) for i, f in enumerate(ordered)}
 
 
 def option_names(mod_path):
@@ -2073,13 +2282,13 @@ def add_options(mod_path, new_options, source, chosen):
     keep_names = set(f.lower() for f, _d in existing if f not in replaced)
     old_dirs = [d for f, d in existing if f in replaced]
 
-    prefix = tag[:6] + "-"
+    prefix = "" if is_nested(root) else tag[:6] + "-"
     top = 0
     # rows of deleted options stay in the table (their folders are gone): their numbers are not given again
     for n in set(os.listdir(root)) | set(dirs):
         if n.lower().startswith(prefix) and n[len(prefix):].isdigit():
             top = max(top, int(n[len(prefix):]))
-    width = max(2, len(str(top + len(new_options))))
+    width = max(3 if is_nested(root) else 2, len(str(top + len(new_options))))
 
     plan = []           # (final name, storage folder, files)
     taken = set(keep_names)

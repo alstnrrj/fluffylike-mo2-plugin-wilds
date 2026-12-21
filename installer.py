@@ -1026,33 +1026,36 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
 
     def _keep_extras(self, tree, new_tree, tag):
         """Keep the archive's files outside every option (README, preview images, anything else) in
-        fo.mohidden/<tag>-extras, under their archive paths. They are not deployed (Fluffy Mod Manager does not install
+        fo.mohidden/<tag>/extras, under their archive paths. They are not deployed (Fluffy Mod Manager does not install
         them either), but stay where the user can open them. Called after the options were merged out of tree."""
         moved = 0
         for e in self._file_entries(tree):
             path = e.path("/")
             try:
-                new_tree.move(e, core.OPTIONS_DIR + "/" + core.extras_name(tag) + "/" + path)
+                new_tree.move(e, core.OPTIONS_DIR + "/" + tag[:6] + "/" + core.EXTRAS_NESTED + "/" + path)
                 moved += 1
             except Exception:
                 log_exc("keep extras " + path)
         if moved:
-            log("install: files outside the options kept in", core.OPTIONS_DIR + "/" + core.extras_name(tag), moved)
+            log("install: files outside the options kept in", core.OPTIONS_DIR + "/" + tag[:6] + "/" + core.EXTRAS_NESTED,
+                moved)
 
     @staticmethod
     def _drop_states(tree):
-        """Throw away state files that came inside the archive (mo2_options/_state*.json at the top). They belong
-        to someone else's folder, and their list of files would be removed when options change."""
+        """Throw away state files that came inside the archive (mo2_options/_state*.json at the top, or one level
+        down: fo.mohidden/<tag>/). They belong to someone else's folder, and their list of files would be removed
+        when options change."""
         try:
             for name in core.OPTIONS_DIRS:
                 d = tree.find(name)
                 if d is None or not d.isDir():
                     continue
-                for e in list(d):
-                    n = e.name().lower()
-                    if e.isFile() and n.startswith("_state") and n.endswith(".json"):
-                        log("install: dropped state file from the archive", e.name())
-                        e.detach()
+                for folder in [d] + [e for e in list(d) if e.isDir()]:
+                    for e in list(folder):
+                        n = e.name().lower()
+                        if e.isFile() and n.startswith("_state") and n.endswith(".json"):
+                            log("install: dropped state file from the archive", e.name())
+                            e.detach()
         except Exception:
             log_exc("drop states")
 
@@ -1115,7 +1118,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             dirs = core.storage_names([opt.folder for opt, _e in found], tag)
             for opt, entry in found:
                 self._strip_numbered(entry)          # each option's numbered paks, as for a plain mod
-                new_tree.addDirectory(core.OPTIONS_DIR + "/" + dirs[opt.folder]).merge(entry)
+                new_tree.addDirectory(core.OPTIONS_DIR + "/" + tag[:6] + "/" + dirs[opt.folder]).merge(entry)
             self._keep_extras(tree, new_tree, tag)
             if not self._paths_fit(name, new_tree):
                 return mobase.InstallResult.CANCELED

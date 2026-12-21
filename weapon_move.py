@@ -219,6 +219,19 @@ class Scan(object):
         self._written = {}          # path as written in a file (lowercase) -> [keys]
         self.table = None
         self._leans = {}            # (model, part) -> the bones of the mod's mesh the game's chain file moves
+        self.on = None              # the option folders turned on; None: a mod without options
+
+    def bare(self, line, part):
+        """Whether a row's part is a mesh without a material: the game's material of the row's weapon paints it. By
+        the options turned on (another option of the mod may bring the material); by all of them for a row whose
+        options are all off."""
+        files = [self.files[k] for k in line.files]
+        files = [f for f in files if f.kind == KIND_MODEL and f.part == part and not f.color]
+        roots = None
+        if self.on is not None and any(r in self.on for f in files for r in f.where):
+            roots = self.on
+        here = set(f.ext for f in files if roots is None or any(r in roots for r in f.where))
+        return "mesh" in here and "mdf2" not in here
 
     def leans(self, line, part, table):
         """The hashes of the bones of a row's part that the game's own chain file of the row's weapon moves: the mod
@@ -321,6 +334,7 @@ def scan(mod_path, table=None):
     if sc.managed:
         enabled = set(core.load_state(mod_path)["enabled"])
         on = set(r for r in sc.roots if sc.names.get(r, r) in enabled or r in enabled)
+    sc.on = on
     for line in sc.lines.values():
         files = [sc.files[k] for k in line.files]
         line.own_prefab = set(f.part for f in files if f.kind == KIND_PREFAB and f.part and f.ext == "pfb")
@@ -384,7 +398,9 @@ def target_info(sc, line, new, others=None, table=None):
                       and new's chain file does not move all of them (Yamato's Sword and Shield, 2026-12-21)
       "transforming"  new uses a gimmick motion of its own (a weapon that folds or opens)
       "motion"        the row's weapon uses a gimmick motion of its own and new uses another
-    The last four only for the parts the mod has no prefab of its own for (its prefab moves along and brings them)."""
+      "game_material" the row has a mesh and no material (in the options turned on): the game's material of its
+                      weapon paints it, and new's is another (Zoh Shia Longsword's mesh alone, 2026-12-21)
+    The last five only for the parts the mod has no prefab of its own for (its prefab moves along and brings them)."""
     table = table or sc.table or load_table()
     models = table["models"]
     there = models.get(new, {})
@@ -394,7 +410,7 @@ def target_info(sc, line, new, others=None, table=None):
             "colors": gogma(new),
             "no_second": SECOND in line.parts and SECOND not in there,
             "second_stays": bool(line.parts) and SECOND not in line.parts and SECOND in there,
-            "no_physics": False, "game_physics": False, "transforming": False, "motion": False}
+            "no_physics": False, "game_physics": False, "game_material": False, "transforming": False, "motion": False}
     for part in sorted(line.parts - line.own_prefab):
         if part not in there:
             continue
@@ -404,6 +420,8 @@ def target_info(sc, line, new, others=None, table=None):
             info["no_physics"] = True
         if part in here and not sc.leans(line, part, table) <= set(there[part].get("chain", ())):
             info["game_physics"] = True
+        if sc.bare(line, part):
+            info["game_material"] = True
         usual = usual_motion(line.kind, part, table)
         if there[part]["motion"] != usual:
             info["transforming"] = True

@@ -75,6 +75,8 @@ def target_parts(model, names, info):
         parts.append((tr("no physics"), ui.PART_WARN))
     if info.get("game_physics"):
         parts.append((tr("game physics differs"), ui.PART_WARN))
+    if info.get("game_material"):
+        parts.append((tr("game material differs"), ui.PART_WARN))
     if info.get("transforming"):
         parts.append((tr("transforming weapon"), ui.PART_WARN))
     if info.get("motion"):
@@ -115,6 +117,11 @@ def picked_warnings(name, model, names, info):
         add(tr("%s \u2192 %s: cord and chain physics may change.") % (name, target),
             tr("This mod has no physics file and moves with the game's physics of the original weapon. The game's "
                "physics of the weapon picked does not move some of this model's bones."))
+    if info.get("game_material"):
+        # seen in the game: Zoh Shia Longsword's mesh alone moved from Zoh Rafel to Hope Blade showed black
+        add(tr("%s \u2192 %s: colors and textures may break.") % (name, target),
+            tr("This mod has no material file and uses the game's material of the original weapon. The game's "
+               "material of the weapon picked does not fit this model."))
     if info.get("transforming"):
         add(tr("%s \u2192 %s: the shape may look off (transforming weapon).") % (name, target),
             tr("The weapon picked folds or opens with a motion of its own. A model not made for it may look off."))

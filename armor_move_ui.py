@@ -120,6 +120,7 @@ def picked_warnings(name, target, armor, physics, missing=(), hair=None):
 
 BACK = "\x00back"           # a row's list item "Back to the original: ..." (armor_move.undo_lines)
 COMPATIBLE_KEY = "armor_move_compatible_only"      # the check box's last state, in MO2's hidden per-plugin storage
+SAME_HAIR_KEY = "armor_move_same_hair_only"         # the hair check box's, the same way
 
 
 def target_text(armor, names, info, body=None):
@@ -148,16 +149,18 @@ def target_text(armor, names, info, body=None):
     return " \u00b7 ".join(parts)
 
 
-def listed(targets, only, search="", english=None, keep=None):
+def listed(targets, only, search="", english=None, keep=None, same_hair=False):
     """The lines of a "Move to" list ([(armor, text, physics, missing, hair)]): with only, without the armors where a
     physics file of the mod is not read or a piece of the row is missing; with search, those that have it in the line as shown (the number, the name) or in
     the armor's English name (english: {armor: name}), in any case. keep: an armor that always stays (the one
-    picked)."""
+    picked). same_hair: without the armors where the hair under the helm changes (armor_move.hair_change)."""
     needle = search.strip().lower()
     out = []
     for t in targets:
         if t[0] != keep:
             if only and (t[2] in armor_move.PHYSICS_DIFFERENT or t[3]):
+                continue
+            if same_hair and len(t) > 4 and t[4]:
                 continue
             if needle and needle not in t[1].lower() and needle not in (english or {}).get(t[0], "").lower():
                 continue
@@ -238,8 +241,15 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self._warn_lay.setSpacing(0)
 
         self.compatible = QtWidgets.QCheckBox(tr("Show only armor with compatible physics"))
-        self.compatible.setChecked(self._compatible_saved())
+        self.compatible.setChecked(self._saved(COMPATIBLE_KEY))
         self.compatible.toggled.connect(self._on_compatible)
+        # on at first: the mods nearly all show the hair, and a mod without its avp takes the armor picked's
+        # setting, so on an armor that hides it the hair the author meant to show is lost (user, 2026-12-21)
+        self.same_hair = QtWidgets.QCheckBox(tr("Show only armor with the same helm hair setting"))
+        self.same_hair.setToolTip(tr("Leaves out the armor whose setting for hiding the hair under the helm differs "
+                                     "from the original armor's."))
+        self.same_hair.setChecked(self._saved(SAME_HAIR_KEY))
+        self.same_hair.toggled.connect(self._on_same_hair)
         self.apply_button = QtWidgets.QPushButton(tr("Apply"))
         self.apply_button.clicked.connect(self._apply)
         self.back_button = QtWidgets.QPushButton(tr("All back to the original place"))
@@ -257,27 +267,38 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         lay.addWidget(self.search)
         lay.addWidget(self.table, 1)
         lay.addWidget(self.warn)
-        lay.addWidget(self.compatible)
+        boxes = QtWidgets.QHBoxLayout()
+        boxes.addWidget(self.compatible)
+        boxes.addWidget(self.same_hair)
+        boxes.addStretch(1)
+        lay.addLayout(boxes)
         lay.addLayout(buttons)
         self.resize(1000, 480)
         self.fill()
 
     # ---- the check box ----
-    def _compatible_saved(self):
+    def _saved(self, key):
+        """A check box's last state (key), on when none was kept."""
         try:
             if self._plugin:
-                return self._organizer.persistent(self._plugin, COMPATIBLE_KEY, True) not in (False, "false", 0)
+                return self._organizer.persistent(self._plugin, key, True) not in (False, "false", 0)
         except Exception:
             log_exc("armor move: read the check box")
         return True
 
-    def _on_compatible(self, on):
+    def _keep(self, key, on):
         try:
             if self._plugin:
-                self._organizer.setPersistent(self._plugin, COMPATIBLE_KEY, bool(on), True)
+                self._organizer.setPersistent(self._plugin, key, bool(on), True)
         except Exception:
             log_exc("armor move: keep the check box")
         self._refill()
+
+    def _on_compatible(self, on):
+        self._keep(COMPATIBLE_KEY, on)
+
+    def _on_same_hair(self, on):
+        self._keep(SAME_HAIR_KEY, on)
 
     def _on_search(self, text):
         self._search_text = text if isinstance(text, str) else ""
@@ -316,8 +337,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         if line.key in self._undo_rows:
             combo.addItem(tr("Back to the original: %s") % ", ".join(
                 core.original_names(self._before.get(line.key, ()), self._names, line.body)), BACK)
-        for armor, text, _physics, _missing, _hair in listed(self._targets(line), self.compatible.isChecked(), self._search_text,
-                                            self._english, None if picked == BACK else picked):
+        for armor, text, _physics, _missing, _hair in listed(self._targets(line), self.compatible.isChecked(),
+                                                             self._search_text, self._english,
+                                                             None if picked == BACK else picked,
+                                                             self.same_hair.isChecked()):
             combo.addItem(text, armor)
         index = combo.findData(picked) if picked else 0
         combo.setCurrentIndex(index if index > 0 else 0)

@@ -237,5 +237,7 @@
   "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: o cabelo fica oculto ao usar o elmo.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Este mod não tem arquivo de configuração de armadura (avp), então são usadas as configurações da armadura escolhida. Elas ocultam o cabelo ao usar o elmo.",
   "%s → %s: the hair shows even with the helm on.": "%s → %s: o cabelo aparece mesmo com o elmo.",
-  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod não tem arquivo de configuração de armadura (avp), então são usadas as configurações da armadura escolhida. A armadura original ocultava o cabelo, mas a escolhida não, então o cabelo pode atravessar o elmo."
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod não tem arquivo de configuração de armadura (avp), então são usadas as configurações da armadura escolhida. A armadura original ocultava o cabelo, mas a escolhida não, então o cabelo pode atravessar o elmo.",
+  "Show only armor with the same helm hair setting": "Mostrar só armaduras com a mesma configuração de cabelo com elmo",
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Remove da lista as armaduras cuja configuração para ocultar o cabelo sob o elmo difere da armadura original."
 }

@@ -237,5 +237,7 @@
   "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: el pelo se oculta al llevar el casco.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Este mod no tiene archivo de ajustes de armadura (avp), así que se usan los ajustes de la armadura elegida. Ocultan el pelo al llevar el casco.",
   "%s → %s: the hair shows even with the helm on.": "%s → %s: el pelo se ve aunque se lleve el casco.",
-  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod no tiene archivo de ajustes de armadura (avp), así que se usan los ajustes de la armadura elegida. La armadura original ocultaba el pelo, pero la elegida no, así que el pelo puede asomar por el casco."
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Este mod no tiene archivo de ajustes de armadura (avp), así que se usan los ajustes de la armadura elegida. La armadura original ocultaba el pelo, pero la elegida no, así que el pelo puede asomar por el casco.",
+  "Show only armor with the same helm hair setting": "Mostrar solo armaduras con el mismo ajuste de pelo con casco",
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "Quita de la lista las armaduras cuyo ajuste para ocultar el pelo bajo el casco difiere del de la armadura original."
 }

@@ -237,5 +237,7 @@
   "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: ผมจะถูกซ่อนเมื่อสวมหมวก",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "ม็อดนี้ไม่มีไฟล์ตั้งค่าชุดเกราะ (avp) จึงใช้การตั้งค่าของชุดเกราะที่เลือก ซึ่งจะซ่อนผมเมื่อสวมหมวก",
   "%s → %s: the hair shows even with the helm on.": "%s → %s: ผมยังแสดงอยู่แม้สวมหมวก",
-  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "ม็อดนี้ไม่มีไฟล์ตั้งค่าชุดเกราะ (avp) จึงใช้การตั้งค่าของชุดเกราะที่เลือก ชุดเกราะเดิมซ่อนผม แต่ชุดที่เลือกไม่ซ่อน ผมจึงอาจโผล่ออกนอกหมวก"
+  "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "ม็อดนี้ไม่มีไฟล์ตั้งค่าชุดเกราะ (avp) จึงใช้การตั้งค่าของชุดเกราะที่เลือก ชุดเกราะเดิมซ่อนผม แต่ชุดที่เลือกไม่ซ่อน ผมจึงอาจโผล่ออกนอกหมวก",
+  "Show only armor with the same helm hair setting": "แสดงเฉพาะชุดเกราะที่ตั้งค่าผมใต้หมวกเหมือนกัน",
+  "Leaves out the armor whose setting for hiding the hair under the helm differs from the original armor's.": "นำชุดเกราะที่ตั้งค่าการซ่อนผมใต้หมวกต่างจากชุดเกราะเดิมออกจากรายการ"
 }

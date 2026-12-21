@@ -92,7 +92,8 @@ def picked_warnings(name, target, armor, physics, missing=()):
                     tr("The mod's physics files are read, but the armor picked has other physics files too, or lacks "
                        "some. The sway may differ a little.")))
     elif physics == armor_move.PHYSICS_CLOTH:
-        out.append(("\u26a0 " + tr("%s \u2192 %s: physics may differ.") % (name, target),
+        out.append(("\u26a0 " + tr("%s \u2192 %s: the shape may break when the game starts (cloth physics).")
+                    % (name, target),
                     tr("The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game "
                        "loads it; taking the piece off and on again fixes it.")))
     elif physics == armor_move.PHYSICS_OFF:
@@ -122,7 +123,9 @@ def target_text(armor, names, info, body=None):
         parts.append(tr("no piece: %s") % ", ".join(info["missing"]))
     if info["physics"] == armor_move.PHYSICS_SAME:
         parts.append(tr("same physics"))
-    elif info["physics"] in armor_move.PHYSICS_DIFFERENT:
+    elif info["physics"] == armor_move.PHYSICS_CLOTH:
+        parts.append(tr("cloth physics"))
+    elif info["physics"] == armor_move.PHYSICS_OFF:
         parts.append(tr("different physics"))
     if info["no_slinger"]:
         parts.append(tr("no slinger"))

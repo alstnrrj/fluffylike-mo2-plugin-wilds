@@ -229,5 +229,7 @@
   "no piece: %s": "Sin pieza: %s",
   "%s → %s: no %s here, so they do not show.": "%s → %s: no hay %s aquí, así que no se muestra.",
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "La armadura elegida no tiene modelo para estas piezas. No se muestran en el juego. Las demás piezas se cambian con normalidad.",
-  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "La armadura elegida usa física de tela (gpuc) en esta pieza. Su forma puede romperse al cargar el juego; quitar la pieza y volver a ponerla lo arregla."
+  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "La armadura elegida usa física de tela (gpuc) en esta pieza. Su forma puede romperse al cargar el juego; quitar la pieza y volver a ponerla lo arregla.",
+  "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: la forma puede romperse al iniciar el juego (física de tela).",
+  "cloth physics": "física de tela"
 }

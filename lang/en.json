@@ -229,5 +229,7 @@
   "no piece: %s": "no piece: %s",
   "%s → %s: no %s here, so they do not show.": "%s → %s: no %s here, so they do not show.",
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.",
-  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it."
+  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.",
+  "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s: the shape may break when the game starts (cloth physics).",
+  "cloth physics": "cloth physics"
 }

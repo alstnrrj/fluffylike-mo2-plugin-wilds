@@ -229,5 +229,7 @@
   "no piece: %s": "无部位：%s",
   "%s → %s: no %s here, so they do not show.": "%s → %s：没有 %s 部位，因此不会显示。",
   "The armor picked has no model for these pieces. They do not show in the game. The other pieces move as usual.": "所选防具没有这些部位的模型。这些部位在游戏中不会显示。其他部位照常更改。",
-  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "所选防具在此部位使用布料物理（gpuc）。游戏加载时外形可能破损，卸下该部位后重新穿上即可恢复。"
+  "The armor picked uses cloth physics (gpuc) on this piece. Its shape may break when the game loads it; taking the piece off and on again fixes it.": "所选防具在此部位使用布料物理（gpuc）。游戏加载时外形可能破损，卸下该部位后重新穿上即可恢复。",
+  "%s → %s: the shape may break when the game starts (cloth physics).": "%s → %s：启动游戏时外形可能破损（布料物理）。",
+  "cloth physics": "布料物理"
 }

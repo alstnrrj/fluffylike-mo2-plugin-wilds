@@ -32,6 +32,8 @@ KIND_MODEL, KIND_PREFAB = "model", "prefab"
 NO_BODY = ""            # the second half of a row's key (armor_move's rows are (armor, body))
 SECOND = "1"            # the second part: sheath, shield, the other blade, quiver
 PHYSICS = ("chain2", "jcns", "jntexprgraph", "sfur")
+CHAIN = "chain2"
+_NAME = re.compile(rb"[A-Za-z_][A-Za-z0-9_]{2,40}(?=\x00)")       # a bone name among a mesh file's names
 # what the second part of a weapon type is; the types not named have one part
 SHEATH, SHIELD, BLADE, QUIVER = "sheath", "shield", "blade", "quiver"
 SECOND_PARTS = {"01": SHIELD, "02": BLADE, "03": SHEATH, "06": SHIELD, "07": SHIELD, "09": SHIELD, "11": QUIVER}
@@ -42,7 +44,7 @@ _named = {}
 
 def load_table(path=None):
     """{"models": {"it03/00/0022": {"0": {"files": [model paths the part's prefab points to], "motion": "wp03gimmick"},
-    "1": {...}}}} from weapon_refs.json (read once). Empty if it cannot be read."""
+    "chain": [hashes of the bones the game's own chain file of the part moves]}, "1": {...}}}} from weapon_refs.json (read once). Empty if it cannot be read."""
     path = path or REFS
     if path not in _table:
         out = {"models": {}}
@@ -51,7 +53,8 @@ def load_table(path=None):
                 data = json.load(fh)
             for model, parts in data["models"].items():
                 out["models"][model] = dict(
-                    (part, {"files": list(entry.get("files") or ()), "motion": entry.get("motion") or ""})
+                    (part, {"files": list(entry.get("files") or ()), "motion": entry.get("motion") or "",
+                            "chain": list(entry.get("chain") or ())})
                     for part, entry in parts.items())
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             out = {"models": {}}
@@ -120,6 +123,26 @@ def usual_motion(kind, part, table=None):
                 counts[parts[part]["motion"]] = counts.get(parts[part]["motion"], 0) + 1
         usual[(kind, part)] = max(sorted(counts), key=lambda m: counts[m]) if counts else ""
     return usual[(kind, part)]
+
+
+_names = {}
+
+
+def mesh_names(path):
+    """The names written in a mesh file (bone names among them, and a few chance letters), read once for a file as
+    it is; empty if it cannot be read. The file's layout is not parsed: only the names the game's chain files look
+    for are asked of it."""
+    try:
+        st = os.stat(path)
+        key = (path, st.st_mtime_ns, st.st_size)
+        if key not in _names:
+            with open(path, "rb") as fh:
+                data = fh.read()
+            _names.clear() if len(_names) > 64 else None
+            _names[key] = set(m.group().decode("ascii") for m in _NAME.finditer(data))
+        return _names[key]
+    except OSError:
+        return set()
 
 
 # ---------------------------------------------------------------- telling files apart
@@ -195,6 +218,25 @@ class Scan(object):
         self.lines = {}             # (model, NO_BODY) -> Line
         self._written = {}          # path as written in a file (lowercase) -> [keys]
         self.table = None
+        self._leans = {}            # (model, part) -> the bones of the mod's mesh the game's chain file moves
+
+    def leans(self, line, part, table):
+        """The hashes of the bones of a row's part that the game's own chain file of the row's weapon moves: the mod
+        is made for that physics. Empty when the mod has a chain file of its own for the part."""
+        key = (line.model, part)
+        if key not in self._leans:
+            out = set()
+            files = [self.files[k] for k in line.files]
+            files = [f for f in files if f.kind == KIND_MODEL and f.part == part and not f.color]
+            moved = set(table["models"].get(line.model, {}).get(part, {}).get("chain", ()))
+            if moved and not any(f.ext == CHAIN for f in files):
+                for f in files:
+                    if f.ext == "mesh" and "/streaming/" not in "/" + f.key:
+                        for root, rel in f.where.items():
+                            names = mesh_names(os.path.join(self.roots[root], rel))
+                            out |= set(core.murmur3_32(n.encode("utf-16-le")) for n in names) & moved
+            self._leans[key] = out
+        return self._leans[key]
 
     def rows(self):
         return [self.lines[k] for k in sorted(self.lines)]
@@ -338,9 +380,11 @@ def target_info(sc, line, new, others=None, table=None):
       "no_second"     the row has a second part (sheath, shield) and new has none: it is set aside
       "second_stays"  the row has no second part and new has one: the game's own shows
       "no_physics"    a physics file of the row is of a kind new's prefab does not read from its folder
+      "game_physics"  the row has no chain file and its bones are named for the game's chain file of its weapon,
+                      and new's chain file does not move all of them (Yamato's Sword and Shield, 2026-12-21)
       "transforming"  new uses a gimmick motion of its own (a weapon that folds or opens)
       "motion"        the row's weapon uses a gimmick motion of its own and new uses another
-    The last three only for the parts the mod has no prefab of its own for (its prefab moves along and brings them)."""
+    The last four only for the parts the mod has no prefab of its own for (its prefab moves along and brings them)."""
     table = table or sc.table or load_table()
     models = table["models"]
     there = models.get(new, {})
@@ -350,7 +394,7 @@ def target_info(sc, line, new, others=None, table=None):
             "colors": gogma(new),
             "no_second": SECOND in line.parts and SECOND not in there,
             "second_stays": bool(line.parts) and SECOND not in line.parts and SECOND in there,
-            "no_physics": False, "transforming": False, "motion": False}
+            "no_physics": False, "game_physics": False, "transforming": False, "motion": False}
     for part in sorted(line.parts - line.own_prefab):
         if part not in there:
             continue
@@ -358,6 +402,8 @@ def target_info(sc, line, new, others=None, table=None):
         if any(f.kind == KIND_MODEL and f.part == part and not f.color and f.ext in PHYSICS and f.ext not in read
                for f in files):
             info["no_physics"] = True
+        if part in here and not sc.leans(line, part, table) <= set(there[part].get("chain", ())):
+            info["game_physics"] = True
         usual = usual_motion(line.kind, part, table)
         if there[part]["motion"] != usual:
             info["transforming"] = True

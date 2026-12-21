@@ -73,6 +73,8 @@ def target_parts(model, names, info):
         parts.append((tr("game's %s stays") % part_text(model[2:4]), ui.PART_INFO))
     if info.get("no_physics"):
         parts.append((tr("no physics"), ui.PART_WARN))
+    if info.get("game_physics"):
+        parts.append((tr("game physics differs"), ui.PART_WARN))
     if info.get("transforming"):
         parts.append((tr("transforming weapon"), ui.PART_WARN))
     if info.get("motion"):
@@ -108,6 +110,11 @@ def picked_warnings(name, model, names, info):
     if info.get("no_physics"):
         add(tr("%s \u2192 %s: physics may not work.") % (name, target),
             tr("The weapon picked does not read some of this mod's physics files."))
+    if info.get("game_physics"):
+        # seen in the game: Yamato's Sword and Shield moved from Rey Goecuiltus to Fornax Pyroblade, the cords went wrong
+        add(tr("%s \u2192 %s: cord and chain physics may change.") % (name, target),
+            tr("This mod has no physics file and moves with the game's physics of the original weapon. The game's "
+               "physics of the weapon picked does not move some of this model's bones."))
     if info.get("transforming"):
         add(tr("%s \u2192 %s: the shape may look off (transforming weapon).") % (name, target),
             tr("The weapon picked folds or opens with a motion of its own. A model not made for it may look off."))

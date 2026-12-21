@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "Tout remettre à la coiffure d'origine",
   "All moved hairstyles go back to the original. Continue?": "Toutes les coiffures déplacées reviennent à l'origine. Continuer ?",
   "Put the moved armor of this mod back first.": "Remettez d'abord l'armure déplacée de ce mod.",
-  "Put the moved hairstyles of this mod back first.": "Remettez d'abord les coiffures déplacées de ce mod."
+  "Put the moved hairstyles of this mod back first.": "Remettez d'abord les coiffures déplacées de ce mod.",
+  "Move weapon…": "Déplacer l'arme…",
+  "Move weapon - %s": "Déplacer l'arme - %s",
+  "Weapon": "Arme",
+  "Search weapon": "Rechercher une arme",
+  "Back to the original weapon: %s": "Retour à l'arme d'origine : %s",
+  "All back to the original weapon": "Tout remettre à l'arme d'origine",
+  "All moved weapons go back to the original. Continue?": "Toutes les armes déplacées reviennent à l'origine. Continuer ?",
+  "9 colors not moved": "9 couleurs non déplacées",
+  "colors may break": "couleurs peut-être incorrectes",
+  "no sheath or shield": "pas de fourreau ni de bouclier",
+  "game sheath or shield stays": "le fourreau ou bouclier du jeu reste",
+  "no physics": "pas de physique",
+  "transforming weapon": "arme transformable",
+  "different motion": "mouvement différent"
 }

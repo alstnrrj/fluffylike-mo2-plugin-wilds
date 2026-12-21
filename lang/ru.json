@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "Всё вернуть на исходную причёску",
   "All moved hairstyles go back to the original. Continue?": "Все перемещённые причёски вернутся к исходным. Продолжить?",
   "Put the moved armor of this mod back first.": "Сначала верните перемещённую броню этого мода.",
-  "Put the moved hairstyles of this mod back first.": "Сначала верните перемещённые причёски этого мода."
+  "Put the moved hairstyles of this mod back first.": "Сначала верните перемещённые причёски этого мода.",
+  "Move weapon…": "Переместить оружие…",
+  "Move weapon - %s": "Перемещение оружия - %s",
+  "Weapon": "Оружие",
+  "Search weapon": "Поиск оружия",
+  "Back to the original weapon: %s": "Вернуть исходное оружие: %s",
+  "All back to the original weapon": "Всё вернуть на исходное оружие",
+  "All moved weapons go back to the original. Continue?": "Всё перемещённое оружие вернётся к исходному. Продолжить?",
+  "9 colors not moved": "9 цветов не перемещаются",
+  "colors may break": "цвета могут сломаться",
+  "no sheath or shield": "без ножен и щита",
+  "game sheath or shield stays": "остаются ножны или щит из игры",
+  "no physics": "без физики",
+  "transforming weapon": "трансформируемое оружие",
+  "different motion": "движение другое"
 }

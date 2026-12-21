@@ -8,7 +8,7 @@ import time
 import mobase
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from . import armor_move, armor_move_ui, core, hair_move, hair_move_ui, i18n, ui
+from . import armor_move, armor_move_ui, core, hair_move, hair_move_ui, i18n, ui, weapon_move, weapon_move_ui
 from .common import (AUTHOR, GAME_NAME, MASTER_NAME, PLUGIN_DIR, VERSION, data_dir, set_data_dir, game_dir, is_wilds,
                      log, log_exc, mo2_ini, tell_changed, wilds_only)
 from .i18n import tr
@@ -131,6 +131,18 @@ def armor_can_move(mod):
         return armor_move.can_move(mod.absolutePath())
     except Exception:
         log_exc("armor can move")
+        return False
+
+
+def weapon_can_move(mod):
+    """Whether "Move weapon…" is offered for a mod of the mod list (weapon_move.can_move: it has files in a weapon's
+    model or prefab folder). Reads file paths only."""
+    try:
+        if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
+            return False
+        return weapon_move.can_move(mod.absolutePath())
+    except Exception:
+        log_exc("weapon can move")
         return False
 
 
@@ -611,7 +623,10 @@ class PreviewTab(QtWidgets.QWidget):
         self.move_button = QtWidgets.QPushButton(tr("Move armor…"))     # to the right of "Change options…"
         self.move_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.move_button.clicked.connect(self._on_move_button)
-        self.hair_button = QtWidgets.QPushButton(tr("Move hairstyle…"))     # to the right of "Move armor…"
+        self.weapon_button = QtWidgets.QPushButton(tr("Move weapon…"))     # to the right of "Move armor…"
+        self.weapon_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.weapon_button.clicked.connect(self._on_weapon_button)
+        self.hair_button = QtWidgets.QPushButton(tr("Move hairstyle…"))     # to the right of "Move weapon…"
         self.hair_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hair_button.clicked.connect(self._on_hair_button)
         self.weapon = ui.armor_label()          # and the weapons
@@ -633,6 +648,7 @@ class PreviewTab(QtWidgets.QWidget):
         buttons = QtWidgets.QHBoxLayout()       # a hidden button takes no room: the other one sits at the left
         buttons.addWidget(self.button)
         buttons.addWidget(self.move_button)
+        buttons.addWidget(self.weapon_button)
         buttons.addWidget(self.hair_button)
         buttons.addStretch(1)
         lay.addLayout(buttons)
@@ -645,6 +661,10 @@ class PreviewTab(QtWidgets.QWidget):
     def _on_move_button(self):
         if self._mod_name:
             self._owner._move_by_name(self._mod_name)
+
+    def _on_weapon_button(self):
+        if self._mod_name:
+            self._owner._weapon_by_name(self._mod_name)
 
     def _on_hair_button(self):
         if self._mod_name:
@@ -664,6 +684,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.button.setVisible(False)
             self.armor.setVisible(False)
             self.move_button.setVisible(False)
+            self.weapon_button.setVisible(False)
             self.hair_button.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
@@ -722,15 +743,17 @@ class PreviewTab(QtWidgets.QWidget):
         and the other enabled mods that change the same ones (also for the Essentials)."""
         self.armor.setVisible(False)
         self.move_button.setVisible(False)
+        self.weapon_button.setVisible(False)
         self.hair_button.setVisible(False)
         self.weapon.setVisible(False)
         self.hair.setVisible(False)
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
         try:
-            # "Move armor…", "Move hairstyle…": for the mods the right-click menu offers them for, also with
+            # "Move armor…", "Move weapon…", "Move hairstyle…": for the mods the right-click menu offers them for, also with
             # equip_check off
             self.move_button.setVisible(armor_can_move(mod))
+            self.weapon_button.setVisible(weapon_can_move(mod))
             self.hair_button.setVisible(hair_can_move(mod))
             if not equip_check_on(self._owner._organizer):
                 return
@@ -1403,8 +1426,9 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             sum(1 for o in core.scan_installed(mod.absolutePath()) if o.kind == "option") >= 2
         # "Move armor…": armor mods only, also those Fluffylike did not install
         armor = armor_can_move(mod)
+        weapon = weapon_can_move(mod)
         hair = hair_can_move(mod)
-        if not options and not armor and not hair:
+        if not options and not armor and not weapon and not hair:
             return
         menu.setProperty("fluffylike_added", True)
         first = menu.actions()[0] if menu.actions() else None
@@ -1415,6 +1439,10 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         if armor:
             act = QtGui.QAction(tr("Move armor…"), menu)
             act.triggered.connect(lambda _checked=False, name=mod.name(): self._move_by_name(name))
+            menu.insertAction(first, act)
+        if weapon:
+            act = QtGui.QAction(tr("Move weapon…"), menu)
+            act.triggered.connect(lambda _checked=False, name=mod.name(): self._weapon_by_name(name))
             menu.insertAction(first, act)
         if hair:
             act = QtGui.QAction(tr("Move hairstyle…"), menu)
@@ -1540,6 +1568,44 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                                              "Check fluffylike.log in the plugin folder."))
             return False
 
+
+    # ---- moving a weapon ----
+    def _weapon_by_name(self, name):
+        QtCore.QTimer.singleShot(0, lambda: self._weapon_now(name))
+
+    def _weapon_now(self, name):
+        mod = self._organizer.modList().getMod(name)
+        if mod is not None:
+            self.move_weapon(mod)
+
+    def move_weapon(self, mod):
+        """The "Move weapon" window of a mod, like move_armor."""
+        try:
+            path = mod.absolutePath()
+            name = mod.name()
+            names = core.weapon_display_names(equip_names_language(self._organizer))
+            english = core.weapon_display_names("en")       # the search finds the English names too
+            others = armor_others(self._organizer, name)
+
+            def changed():
+                tell_changed(self._organizer, [name])
+                pak_changed()
+
+            dlg = weapon_move_ui.WeaponMoveDialog(self._organizer, name, path, self._main_window, names=names,
+                                                  others=others, on_changed=changed, english=english)
+            run_dialog(dlg)
+            done = dlg.changed
+            dlg.deleteLater()
+            if done:
+                QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+                self._refresh_later()
+            return done
+        except Exception:
+            log_exc("move_weapon")
+            QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike",
+                                          tr("Something went wrong while changing options. "
+                                             "Check fluffylike.log in the plugin folder."))
+            return False
 
     # ---- moving a hairstyle ----
     def _hair_by_name(self, name):

@@ -77,7 +77,10 @@ class Store(object):
 
 ARMOR = Store(STATE_KEY, RECORD_DIR, STASH_DIR, WORK_DIR)
 HAIR = Store("hair_move", "fluffylike_hair_move.mohidden", "hair_move", "fluffylike_hair_move")   # hair_move.py
-STORES = (ARMOR, HAIR)
+STORES = (ARMOR, HAIR)             # the features of which a mod takes one at a time (OtherMoves)
+# weapon_move.py. Not in STORES: a weapon's files share nothing with an armor's or a hairstyle's, so its moves neither
+# wait for theirs nor make them wait (user, 2026-12-21)
+WEAPON = Store("weapon_move", "fluffylike_weapon_move.mohidden", "weapon_move", "fluffylike_weapon_move")
 
 
 # ---------------------------------------------------------------- the game's own prefabs
@@ -1054,7 +1057,7 @@ def apply(mod_path, sc, plans, work, store=ARMOR):
     """Carry out a plan. {"moved": files at a new place, "stashed": files set aside, "deploy": what
     core.apply_options returned (a Fluffylike mod)}. Raises InUse, before changing anything, when the game holds a
     file of the mod, and OtherMoves when the other feature's moves are not put back."""
-    if any(history(mod_path, other) for other in STORES if other is not store):
+    if store in STORES and any(history(mod_path, other) for other in STORES if other is not store):
         raise OtherMoves(mod_path)
     record_id = uuid.uuid4().hex[:8]
     stash = _stash_dir(mod_path, record_id, store)

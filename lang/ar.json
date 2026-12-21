@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "إعادة الكل إلى التسريحة الأصلية",
   "All moved hairstyles go back to the original. Continue?": "ستعود كل التسريحات المنقولة إلى الأصلية. هل تريد المتابعة؟",
   "Put the moved armor of this mod back first.": "أعد الدرع المنقول لهذا التعديل أولاً.",
-  "Put the moved hairstyles of this mod back first.": "أعد تسريحات الشعر المنقولة لهذا التعديل أولاً."
+  "Put the moved hairstyles of this mod back first.": "أعد تسريحات الشعر المنقولة لهذا التعديل أولاً.",
+  "Move weapon…": "نقل السلاح…",
+  "Move weapon - %s": "نقل السلاح - %s",
+  "Weapon": "السلاح",
+  "Search weapon": "البحث عن سلاح",
+  "Back to the original weapon: %s": "العودة إلى السلاح الأصلي: %s",
+  "All back to the original weapon": "إعادة الكل إلى السلاح الأصلي",
+  "All moved weapons go back to the original. Continue?": "ستعود كل الأسلحة المنقولة إلى الأصلية. هل تريد المتابعة؟",
+  "9 colors not moved": "9 ألوان لا تُنقل",
+  "colors may break": "قد تتعطل الألوان",
+  "no sheath or shield": "بلا غمد أو درع",
+  "game sheath or shield stays": "يبقى غمد اللعبة أو درعها",
+  "no physics": "بلا فيزياء",
+  "transforming weapon": "سلاح متحوّل",
+  "different motion": "حركة مختلفة"
 }

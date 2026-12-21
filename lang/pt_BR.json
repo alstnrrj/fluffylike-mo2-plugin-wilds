@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "Voltar tudo ao penteado original",
   "All moved hairstyles go back to the original. Continue?": "Todos os penteados movidos voltam ao original. Continuar?",
   "Put the moved armor of this mod back first.": "Primeiro volte a armadura movida deste mod.",
-  "Put the moved hairstyles of this mod back first.": "Primeiro volte os penteados movidos deste mod."
+  "Put the moved hairstyles of this mod back first.": "Primeiro volte os penteados movidos deste mod.",
+  "Move weapon…": "Mover arma…",
+  "Move weapon - %s": "Mover arma - %s",
+  "Weapon": "Arma",
+  "Search weapon": "Buscar arma",
+  "Back to the original weapon: %s": "Voltar à arma original: %s",
+  "All back to the original weapon": "Voltar tudo à arma original",
+  "All moved weapons go back to the original. Continue?": "Todas as armas movidas voltam ao original. Continuar?",
+  "9 colors not moved": "9 cores não movidas",
+  "colors may break": "as cores podem quebrar",
+  "no sheath or shield": "sem bainha nem escudo",
+  "game sheath or shield stays": "fica a bainha ou o escudo do jogo",
+  "no physics": "sem física",
+  "transforming weapon": "arma transformável",
+  "different motion": "movimento diferente"
 }

@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "All back to the original hairstyle",
   "All moved hairstyles go back to the original. Continue?": "All moved hairstyles go back to the original. Continue?",
   "Put the moved armor of this mod back first.": "Put the moved armor of this mod back first.",
-  "Put the moved hairstyles of this mod back first.": "Put the moved hairstyles of this mod back first."
+  "Put the moved hairstyles of this mod back first.": "Put the moved hairstyles of this mod back first.",
+  "Move weapon…": "Move weapon…",
+  "Move weapon - %s": "Move weapon - %s",
+  "Weapon": "Weapon",
+  "Search weapon": "Search weapon",
+  "Back to the original weapon: %s": "Back to the original weapon: %s",
+  "All back to the original weapon": "All back to the original weapon",
+  "All moved weapons go back to the original. Continue?": "All moved weapons go back to the original. Continue?",
+  "9 colors not moved": "9 colors not moved",
+  "colors may break": "colors may break",
+  "no sheath or shield": "no sheath or shield",
+  "game sheath or shield stays": "game sheath or shield stays",
+  "no physics": "no physics",
+  "transforming weapon": "transforming weapon",
+  "different motion": "different motion"
 }

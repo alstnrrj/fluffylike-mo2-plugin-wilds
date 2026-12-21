@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "คืนทั้งหมดเป็นทรงผมเดิม",
   "All moved hairstyles go back to the original. Continue?": "ทรงผมที่ย้ายทั้งหมดจะกลับเป็นทรงผมเดิม ดำเนินการต่อหรือไม่",
   "Put the moved armor of this mod back first.": "คืนชุดเกราะที่ย้ายของม็อดนี้ก่อน",
-  "Put the moved hairstyles of this mod back first.": "คืนทรงผมที่ย้ายของม็อดนี้ก่อน"
+  "Put the moved hairstyles of this mod back first.": "คืนทรงผมที่ย้ายของม็อดนี้ก่อน",
+  "Move weapon…": "ย้ายอาวุธ…",
+  "Move weapon - %s": "ย้ายอาวุธ - %s",
+  "Weapon": "อาวุธ",
+  "Search weapon": "ค้นหาอาวุธ",
+  "Back to the original weapon: %s": "กลับเป็นอาวุธเดิม: %s",
+  "All back to the original weapon": "คืนทั้งหมดเป็นอาวุธเดิม",
+  "All moved weapons go back to the original. Continue?": "อาวุธที่ย้ายทั้งหมดจะกลับเป็นอาวุธเดิม ดำเนินการต่อหรือไม่",
+  "9 colors not moved": "9 สีไม่ถูกย้าย",
+  "colors may break": "สีอาจเพี้ยน",
+  "no sheath or shield": "ไม่มีฝักหรือโล่",
+  "game sheath or shield stays": "ฝักหรือโล่ของเกมยังอยู่",
+  "no physics": "ไม่มีฟิสิกส์",
+  "transforming weapon": "อาวุธแปลงร่าง",
+  "different motion": "การเคลื่อนไหวต่างกัน"
 }

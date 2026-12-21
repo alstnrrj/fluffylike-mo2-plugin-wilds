@@ -1,0 +1,340 @@
+# -*- coding: utf-8 -*-
+"""The "Move weapon" window: one row per weapon model the mod has files for, a weapon of the same type to pick for
+each, then everything applied at once (weapon_move.py does the work). Its own window, like "Move hairstyle"; the list
+is long (about forty weapons a type), so it has the search box of "Move armor"."""
+import os
+
+from PyQt6 import QtCore, QtGui, QtWidgets
+
+from . import armor_move, armor_move_ui, core, ui, weapon_move
+from .common import log, log_exc
+from .i18n import tr
+
+Qt = QtCore.Qt
+BACK = armor_move_ui.BACK
+
+
+def work_dir(organizer):
+    return os.path.join(os.path.dirname(os.path.normpath(organizer.modsPath())), weapon_move.WORK_DIR)
+
+
+def weapon_label(model, names):
+    """"Zoh Rafel (Long Sword)" of a weapon model, as the weapon line names it."""
+    return core.spot_label((model, core.WEAPON), names)
+
+
+def row_label(line, names, before=()):
+    """"Zoh Rafel (Long Sword)": the weapon's name; a Gogma Artian row with colour folders says they do not move,
+    a moved row names the weapons it came from, a row whose files are all in options that are off says so."""
+    label = weapon_label(line.model, names)
+    if line.colors:
+        label += "  " + tr("9 colors not moved")
+    if before:
+        label += "  " + ui.original_text([weapon_label(m, names) for m in before])
+    return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
+
+
+def target_text(model, names, info):
+    """A line of the "Move to" list: "Zoh Rafel · no physics · in use: Yamato". The type is left out of the name:
+    every weapon of the list is of the row's type."""
+    name = weapon_label(model, names)
+    kind = names.get(model[:4])
+    if kind and name.endswith(" (%s)" % kind):
+        name = name[:-len(" (%s)" % kind)]
+    parts = [name]
+    if info.get("colors"):
+        parts.append(tr("colors may break"))
+    if info.get("no_second"):
+        parts.append(tr("no sheath or shield"))
+    if info.get("second_stays"):
+        parts.append(tr("game sheath or shield stays"))
+    if info.get("no_physics"):
+        parts.append(tr("no physics"))
+    if info.get("transforming"):
+        parts.append(tr("transforming weapon"))
+    if info.get("motion"):
+        parts.append(tr("different motion"))
+    if info.get("used"):
+        parts.append(tr("in use: %s") % ", ".join(info["used"]))
+    return " \u00b7 ".join(parts)
+
+
+def listed(targets, search="", english=None, keep=None):
+    """The lines of a "Move to" list ([(model, text)]) the search text finds: in the line as shown, in the weapon's
+    English name (english: {model: name}) or in its model number, in any case. keep: a weapon that always stays (the
+    one picked)."""
+    needle = search.strip().lower()
+    out = []
+    for t in targets:
+        if t[0] != keep and needle and needle not in t[1].lower() \
+                and needle not in (english or {}).get(t[0], "").lower() and needle not in t[0].lower():
+            continue
+        out.append(t)
+    return out
+
+
+class WeaponMoveDialog(QtWidgets.QDialog):
+    """names: core.weapon_display_names (or equip_display_names). others: {(model, WEAPON): [other enabled mods that
+    change it]}. on_changed(): called after the mod's files changed. english: the names in English, which the search
+    box finds too."""
+
+    def __init__(self, organizer, name, path, parent=None, names=None, others=None, on_changed=None, english=None):
+        super().__init__(parent)
+        self._organizer = organizer
+        self._name = name
+        self._path = path
+        self._names = names or {}
+        self._english = english or {}
+        self._others = others or {}
+        self._on_changed = on_changed
+        self._scan = None
+        self._combos = {}               # (model, "") -> its "Move to" list
+        self._target_cache = {}
+        self._search_text = ""
+        self._undo_rows = {}
+        self._before = {}
+        self._warn_labels = []
+        self.shown_warnings = []
+        self.changed = False
+        self.setWindowTitle(tr("Move weapon - %s") % name)
+
+        self.search = QtWidgets.QLineEdit()         # narrows every row's "Move to" list
+        self.search.setPlaceholderText(tr("Search weapon"))
+        self.search.setToolTip(tr("Search by name, English name or number."))
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self._on_search)
+        self.table = QtWidgets.QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels([tr("Target options"), tr("Weapon"), tr("Move to")])
+        self.table.verticalHeader().setVisible(False)
+        self.table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
+        self.table.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        header = self.table.horizontalHeader()
+        for col in range(2):
+            header.setSectionResizeMode(col, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QtWidgets.QHeaderView.ResizeMode.Stretch)
+        self.warn = QtWidgets.QWidget()
+        self._warn_lay = QtWidgets.QVBoxLayout(self.warn)
+        self._warn_lay.setContentsMargins(0, 0, 0, 0)
+        self._warn_lay.setSpacing(0)
+        self.apply_button = QtWidgets.QPushButton(tr("Apply"))
+        self.apply_button.clicked.connect(self._apply)
+        self.back_button = QtWidgets.QPushButton(tr("All back to the original weapon"))
+        self.back_button.clicked.connect(self._back)
+        self.close_button = QtWidgets.QPushButton(tr("Close"))
+        self.close_button.clicked.connect(self.accept)
+        buttons = QtWidgets.QHBoxLayout()
+        buttons.addWidget(self.apply_button)
+        buttons.addWidget(self.back_button)
+        buttons.addStretch(1)
+        buttons.addWidget(self.close_button)
+        lay = QtWidgets.QVBoxLayout(self)
+        lay.addWidget(self.search)
+        lay.addWidget(self.table, 1)
+        lay.addWidget(self.warn)
+        lay.addLayout(buttons)
+        self.resize(900, 400)
+        self.fill()
+
+    # ---- a "Move to" list ----
+    def _on_search(self, text):
+        self._search_text = text if isinstance(text, str) else ""
+        picked = self.choices()
+        for line in self._scan.rows():
+            if line.key in self._combos:
+                self._fill_combo(self._combos[line.key], line, picked.get(line.key))
+        self._update_buttons()
+
+    def _targets(self, line):
+        """[(model, text)] for a row: the weapons of its type it can move to (weapon_move.targets), not its own."""
+        if line.key not in self._target_cache:
+            out = []
+            for model in weapon_move.targets(line.kind):
+                if model == line.model:
+                    continue
+                info = weapon_move.target_info(self._scan, line, model, self._others)
+                out.append((model, target_text(model, self._names, info)))
+            self._target_cache[line.key] = out
+        return self._target_cache[line.key]
+
+    def _fill_combo(self, combo, line, picked=None):
+        """Fill a row's list with the weapons the search text finds. picked: what to keep selected (it stays listed)."""
+        combo.blockSignals(True)
+        combo.clear()
+        combo.addItem(tr("None"), None)
+        if line.key in self._undo_rows:
+            combo.addItem(tr("Back to the original weapon: %s") % ", ".join(
+                weapon_label(m, self._names) for m in self._before.get(line.key, ())), BACK)
+        for model, text in listed(self._targets(line), self._search_text, self._english,
+                                  None if picked == BACK else picked):
+            combo.addItem(text, model)
+        index = combo.findData(picked) if picked else 0
+        combo.setCurrentIndex(index if index > 0 else 0)
+        combo.blockSignals(False)
+
+    # ---- the rows ----
+    def fill(self):
+        """Read the mod again and show its rows."""
+        self._combos = {}
+        self._target_cache = {}
+        self._scan = weapon_move.scan(self._path)
+        sc = self._scan
+        rows = sc.rows()
+        self.table.setRowCount(len(rows))
+        try:
+            self._before = armor_move.origins(weapon_move.history(self._path))
+            self._undo_rows = weapon_move.row_undo(self._path)
+        except Exception:
+            log_exc("weapon move: history")
+            self._before, self._undo_rows = {}, {}
+        every = []
+        if sc.managed:
+            try:
+                every = [o.folder for o in core.scan_installed(self._path) if o.kind == "option"]
+            except Exception:
+                log_exc("weapon move: options")
+        warnings = []
+        for row, line in enumerate(rows):
+            held = set(sc.names.get(r, r) for k in line.files for r in sc.files[k].where)
+            opt_text, opt_tip = armor_move_ui.option_cells(sorted(n for n in held if n in every), every)
+            label = row_label(line, self._names, self._before.get(line.key, ()))
+            for col, (text, tip) in enumerate(((opt_text, opt_tip), (label, label))):
+                item = QtWidgets.QTableWidgetItem(text)
+                item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                if tip:
+                    item.setToolTip(tip)
+                if line.off:
+                    item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
+                                                                         QtGui.QPalette.ColorRole.Text)))
+                self.table.setItem(row, col, item)
+            if not line.movable:
+                item = QtWidgets.QTableWidgetItem(tr("Files inside a pak cannot be moved"))
+                item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                self.table.setItem(row, 2, item)
+                continue
+            combo = QtWidgets.QComboBox()
+            combo.setMaxVisibleItems(25)
+            self._fill_combo(combo, line)
+            combo.currentIndexChanged.connect(self._update_buttons)
+            self.table.setCellWidget(row, 2, combo)
+            self._combos[line.key] = combo
+            if line.in_pak:
+                warnings.append(("\u26a0 %s: %s" % (weapon_label(line.model, self._names),
+                                                    armor_move_ui.warning_text(armor_move_ui.IN_PAK)),
+                                 armor_move_ui.warning_tip(armor_move_ui.IN_PAK)))
+        self._show_warnings(warnings)
+        self._update_buttons()
+
+    def _show_warnings(self, warnings):
+        self.shown_warnings = warnings
+        for label in self._warn_labels:
+            label.setParent(None)
+            label.deleteLater()
+        self._warn_labels = []
+        for text, tip in warnings:
+            label = QtWidgets.QLabel(text)
+            label.setWordWrap(True)
+            label.setTextFormat(Qt.TextFormat.PlainText)
+            label.setStyleSheet("QLabel { color: %s; }" % ui.NOTE_WARN)
+            label.setToolTip(tip)
+            self._warn_lay.addWidget(label)
+            self._warn_labels.append(label)
+        self.warn.setVisible(bool(warnings))
+
+    def choices(self):
+        out = {}
+        for key, combo in self._combos.items():
+            model = combo.currentData()
+            if model:
+                out[key] = model
+        return out
+
+    def _update_buttons(self, *_):
+        self.apply_button.setEnabled(bool(self.choices()))
+        try:
+            undo = bool(weapon_move.history(self._path))
+        except Exception:
+            log_exc("weapon move: history")
+            undo = False
+        self.back_button.setEnabled(undo)
+
+    # ---- the work ----
+    def _wait(self, fn):
+        return armor_move_ui.ArmorMoveDialog._wait(self, fn)
+
+    def _confirm(self, text):
+        return QtWidgets.QMessageBox.question(self, "Fluffylike", text) == QtWidgets.QMessageBox.StandardButton.Yes
+
+    def _told(self):
+        self.changed = True
+        if self._on_changed is not None:
+            try:
+                self._on_changed()
+            except Exception:
+                log_exc("weapon move: tell")
+
+    def _do(self, what, fn):
+        try:
+            rep = self._wait(fn)
+        except armor_move.InUse:
+            log("weapon move:", what, self._name, "in use")
+            QtWidgets.QMessageBox.warning(self, "Fluffylike",
+                                          tr("The game is using the files. Close the game and try again."))
+            return
+        except Exception:
+            log_exc("weapon move: " + what)
+            self._told()
+            QtWidgets.QMessageBox.warning(self, "Fluffylike", tr("Something went wrong while changing options. "
+                                                                 "Check fluffylike.log in the plugin folder."))
+            self.fill()
+            return
+        log("weapon move:", what, self._name, rep)
+        if rep is not None:
+            self._told()
+            QtWidgets.QMessageBox.information(self, "Fluffylike", armor_move_ui.result_text(
+                rep.get("moved", 0), rep.get("stashed", 0)))
+            ui.tell_skipped(self, (rep.get("deploy") or {}).get("skipped") or [])
+        self.fill()
+
+    def _apply(self):
+        choices = self.choices()
+        backs = sorted(k for k, v in choices.items() if v == BACK)
+        moves = dict((k, v) for k, v in choices.items() if v != BACK)
+        work = work_dir(self._organizer)
+        path = self._path
+        if not backs:
+            sc = self._scan
+            plans = weapon_move.plan(sc, moves)
+            if not plans:
+                return
+            log("weapon move: apply", self._name, sorted(moves.items()), weapon_move.count(plans))
+            self._do("apply", lambda: weapon_move.apply(path, sc, plans, work))
+            return
+        partners = sorted(set(p for k in backs for p in self._undo_rows.get(k, ())) - set(backs))
+        if partners and not self._confirm(tr("%s will be put back too. Continue?") % ", ".join(
+                weapon_label(k[0], self._names) for k in partners)):
+            return
+        for k in partners:
+            moves.pop(k, None)
+        log("weapon move: back", self._name, backs, "then", sorted(moves.items()))
+
+        def job():
+            rep = weapon_move.undo_lines(path, backs, work) or {"moved": 0, "deploy": None}
+            if moves:
+                sc = weapon_move.scan(path)
+                plans = weapon_move.plan(sc, moves)
+                if plans:
+                    more = weapon_move.apply(path, sc, plans, work)
+                    skipped = list(((rep.get("deploy") or {}).get("skipped") or [])) + \
+                        list(((more.get("deploy") or {}).get("skipped") or []))
+                    rep = {"moved": rep["moved"] + more["moved"], "stashed": more["stashed"],
+                           "deploy": dict(more.get("deploy") or {}, skipped=skipped)}
+            return rep
+
+        self._do("apply", job)
+
+    def _back(self):
+        if not self._confirm(tr("All moved weapons go back to the original. Continue?")):
+            return
+        work = work_dir(self._organizer)
+        self._do("undo", lambda: weapon_move.undo(self._path, work))

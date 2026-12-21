@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "全部恢復原髮型",
   "All moved hairstyles go back to the original. Continue?": "將把所有移動過的髮型恢復為原來的髮型。要繼續嗎?",
   "Put the moved armor of this mod back first.": "請先恢復此模組中移動過的防具。",
-  "Put the moved hairstyles of this mod back first.": "請先恢復此模組中移動過的髮型。"
+  "Put the moved hairstyles of this mod back first.": "請先恢復此模組中移動過的髮型。",
+  "Move weapon…": "移動武器…",
+  "Move weapon - %s": "移動武器 - %s",
+  "Weapon": "武器",
+  "Search weapon": "搜尋武器",
+  "Back to the original weapon: %s": "恢復原武器（%s）",
+  "All back to the original weapon": "全部恢復原武器",
+  "All moved weapons go back to the original. Continue?": "將把所有移動過的武器恢復為原來的武器。要繼續嗎?",
+  "9 colors not moved": "9 種顏色不移動",
+  "colors may break": "顏色可能出錯",
+  "no sheath or shield": "無刀鞘或盾",
+  "game sheath or shield stays": "保留原刀鞘或盾",
+  "no physics": "無物理效果",
+  "transforming weapon": "變形武器",
+  "different motion": "動作不同"
 }

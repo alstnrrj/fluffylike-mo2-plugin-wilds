@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "모두 기존 머리 모양으로",
   "All moved hairstyles go back to the original. Continue?": "변경한 머리 모양을 모두 기존 머리 모양으로 되돌립니다. 계속할까요?",
   "Put the moved armor of this mod back first.": "이 모드에서 변경한 방어구를 먼저 되돌리세요.",
-  "Put the moved hairstyles of this mod back first.": "이 모드에서 변경한 머리 모양을 먼저 되돌리세요."
+  "Put the moved hairstyles of this mod back first.": "이 모드에서 변경한 머리 모양을 먼저 되돌리세요.",
+  "Move weapon…": "무기 변경…",
+  "Move weapon - %s": "무기 변경 - %s",
+  "Weapon": "무기",
+  "Search weapon": "무기 검색",
+  "Back to the original weapon: %s": "기존 무기로 (%s)",
+  "All back to the original weapon": "모두 기존 무기로",
+  "All moved weapons go back to the original. Continue?": "변경한 무기를 모두 기존 무기로 되돌립니다. 계속할까요?",
+  "9 colors not moved": "색 9개는 옮기지 않음",
+  "colors may break": "색 깨질 수 있음",
+  "no sheath or shield": "칼집·방패 없음",
+  "game sheath or shield stays": "기존 칼집·방패 남음",
+  "no physics": "물리 없음",
+  "transforming weapon": "변형 무기",
+  "different motion": "움직임 다름"
 }

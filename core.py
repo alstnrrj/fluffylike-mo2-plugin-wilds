@@ -596,7 +596,8 @@ def _finish_nest(root, names=None):
             table = dict((fn(k), v) for k, v in state["dirs"].items())
             changed = table != state["dirs"]
             state["dirs"] = table
-        for records in (state.get("armor_move"), state.get("hair_move")):    # armor_move.STORES
+        # armor_move.STORES and armor_move.WEAPON
+        for records in (state.get("armor_move"), state.get("hair_move"), state.get("weapon_move")):
             if not isinstance(records, list):
                 continue
             for rec in records:

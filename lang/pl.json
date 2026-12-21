@@ -249,5 +249,19 @@
   "All back to the original hairstyle": "Wszystko z powrotem na pierwotną fryzurę",
   "All moved hairstyles go back to the original. Continue?": "Wszystkie przeniesione fryzury wrócą do pierwotnych. Kontynuować?",
   "Put the moved armor of this mod back first.": "Najpierw przywróć przeniesiony pancerz tego moda.",
-  "Put the moved hairstyles of this mod back first.": "Najpierw przywróć przeniesione fryzury tego moda."
+  "Put the moved hairstyles of this mod back first.": "Najpierw przywróć przeniesione fryzury tego moda.",
+  "Move weapon…": "Przenieś broń…",
+  "Move weapon - %s": "Przenoszenie broni - %s",
+  "Weapon": "Broń",
+  "Search weapon": "Szukaj broni",
+  "Back to the original weapon: %s": "Powrót do pierwotnej broni: %s",
+  "All back to the original weapon": "Wszystko z powrotem na pierwotną broń",
+  "All moved weapons go back to the original. Continue?": "Wszystkie przeniesione bronie wrócą do pierwotnych. Kontynuować?",
+  "9 colors not moved": "9 kolorów bez przenoszenia",
+  "colors may break": "kolory mogą się zepsuć",
+  "no sheath or shield": "bez pochwy i tarczy",
+  "game sheath or shield stays": "zostaje pochwa lub tarcza z gry",
+  "no physics": "bez fizyki",
+  "transforming weapon": "broń zmieniająca kształt",
+  "different motion": "inny ruch"
 }

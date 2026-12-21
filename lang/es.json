@@ -281,5 +281,7 @@
   "%s → %s: the shape may look off (transforming weapon).": "%s → %s: la forma puede verse desajustada (arma transformable).",
   "The weapon picked folds or opens with a motion of its own. A model not made for it may look off.": "El arma elegida se pliega o se abre con un movimiento propio. Un modelo no hecho para ella puede verse desajustado.",
   "%s → %s: moving parts may not work.": "%s → %s: las partes móviles pueden no funcionar.",
-  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "El arma original tiene un movimiento propio que el arma elegida no usa. Las formas o luces que cambian al desenvainar pueden perderse o quedar encendidas."
+  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "El arma original tiene un movimiento propio que el arma elegida no usa. Las formas o luces que cambian al desenvainar pueden perderse o quedar encendidas.",
+  "%s shared effects": "Efectos comunes: %s",
+  "%s shared sound": "Sonido común: %s"
 }

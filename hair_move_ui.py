@@ -35,12 +35,18 @@ def row_label(line, names, before=()):
     return "%s  %s" % (label, tr("(disabled option)")) if line.off else label
 
 
-def target_text(num, names, info):
-    """A line of the "Move to" list: "No. 31 · in use: Just Hair"."""
-    parts = [number_label(num, names)]
+def target_parts(num, names, info):
+    """[(text, colour)] of a line of the "New hairstyle" list: the number (ui.PART_NAME), the mods in use
+    (ui.PART_INFO)."""
+    parts = [(number_label(num, names), ui.PART_NAME)]
     if info["used"]:
-        parts.append(tr("in use: %s") % ", ".join(info["used"]))
-    return " \u00b7 ".join(parts)
+        parts.append((tr("in use: %s") % ", ".join(info["used"]), ui.PART_INFO))
+    return parts
+
+
+def target_text(num, names, info):
+    """A line of the "New hairstyle" list: "No. 31 · in use: Just Hair"."""
+    return ui.parts_text(target_parts(num, names, info))
 
 
 class HairMoveDialog(QtWidgets.QDialog):
@@ -56,7 +62,8 @@ class HairMoveDialog(QtWidgets.QDialog):
         self._others = others or {}
         self._on_changed = on_changed
         self._scan = None
-        self._combos = {}               # (num, "") -> its "Move to" list
+        self._combos = {}               # (num, "") -> its "New hairstyle" list
+        self._html = {}                 # a list line's text -> its coloured parts as rich text (ui.PartsCombo)
         self._undo_rows = {}
         self._before = {}
         self._warn_labels = []
@@ -102,7 +109,9 @@ class HairMoveDialog(QtWidgets.QDialog):
             if num == line.num:
                 continue
             info = hair_move.target_info(self._scan, line, num, self._others)
-            out.append((num, target_text(num, self._names, info)))
+            parts = target_parts(num, self._names, info)
+            self._html[ui.parts_text(parts)] = ui.parts_html(parts)
+            out.append((num, ui.parts_text(parts)))
         return out
 
     def _fill_combo(self, combo, line):
@@ -149,13 +158,15 @@ class HairMoveDialog(QtWidgets.QDialog):
                 if line.off:
                     item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
                                                                          QtGui.QPalette.ColorRole.Text)))
+                elif col == 1:
+                    item.setForeground(ui.name_brush())
                 self.table.setItem(row, col, item)
             if not line.movable:
                 item = QtWidgets.QTableWidgetItem(tr("Files inside a pak cannot be moved"))
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 self.table.setItem(row, 2, item)
                 continue
-            combo = QtWidgets.QComboBox()
+            combo = ui.PartsCombo(self._html)
             combo.setMaxVisibleItems(25)
             self._fill_combo(combo, line)
             combo.currentIndexChanged.connect(self._update_buttons)

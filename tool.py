@@ -759,7 +759,8 @@ class PreviewTab(QtWidgets.QWidget):
                 return
             path = mod.absolutePath()
             spots = core.equip_spots(path)
-            if not spots:
+            shared = core.weapon_shared_of_mod(path)
+            if not spots and not shared:
                 return
             organizer = self._owner._organizer
             lang = equip_names_language(organizer)
@@ -775,7 +776,8 @@ class PreviewTab(QtWidgets.QWidget):
                     log_exc("preview armors: originals")
                     before = {}
                 ui.show_armors(self.armor, armors, names, {}, before=before)
-            ui.show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, names, {}, weapons=True)
+            ui.show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, names, {}, weapons=True,
+                           shared=shared)
             hairs = {s for s in spots if core.is_hair(s)}
             try:                        # moved by "Move hairstyle": the number it was, in grey
                 hair_before = core.armor_originals(path, hairs) if hairs else {}

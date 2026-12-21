@@ -129,30 +129,36 @@ COMPATIBLE_KEY = "armor_move_compatible_only"      # the check box's last state,
 SAME_HAIR_KEY = "armor_move_same_hair_only"         # the hair check box's, the same way
 
 
+def target_parts(armor, names, info, body=None):
+    """[(text, colour)] of a line of the "Move to" list: the armor (ui.PART_NAME), what differs from the row's own
+    armor (ui.PART_WARN), what is only to know (ui.PART_INFO). body: see target_text."""
+    name = names.get(armor)
+    parts = [("%s  %s" % (armor, core.with_body(name, body)) if name else armor, ui.PART_NAME)]
+    if armor in armor_move.INNERWEAR:
+        parts.append((tr("Innerwear"), ui.PART_INFO))
+    if info.get("missing"):
+        parts.append((tr("no piece: %s") % ", ".join(info["missing"]), ui.PART_WARN))
+    if info["physics"] == armor_move.PHYSICS_SAME:
+        parts.append((tr("same physics"), ui.PART_INFO))
+    elif info["physics"] == armor_move.PHYSICS_CLOTH:
+        parts.append((tr("different cloth physics"), ui.PART_WARN))
+    elif info["physics"] == armor_move.PHYSICS_OFF:
+        parts.append((tr("different physics"), ui.PART_WARN))
+    if info.get("hair") == armor_move.HAIR_HIDDEN:
+        parts.append((tr("hair hidden"), ui.PART_WARN))
+    elif info.get("hair") == armor_move.HAIR_SHOWN:
+        parts.append((tr("hair shown"), ui.PART_WARN))
+    if info["no_slinger"]:
+        parts.append((tr("no slinger"), ui.PART_WARN))
+    if info["used"]:
+        parts.append((tr("in use: %s") % ", ".join(info["used"]), ui.PART_INFO))
+    return parts
+
+
 def target_text(armor, names, info, body=None):
     """A line of the "Move to" list: "013_001  Conga (F-F) · same physics · in use: Turbo". body: the body of the
     row, for the name ("Conga (F)" worn on the female body is "Conga (F-F)", as in the Armor column)."""
-    name = names.get(armor)
-    parts = ["%s  %s" % (armor, core.with_body(name, body)) if name else armor]
-    if armor in armor_move.INNERWEAR:
-        parts.append(tr("Innerwear"))
-    if info.get("missing"):
-        parts.append(tr("no piece: %s") % ", ".join(info["missing"]))
-    if info["physics"] == armor_move.PHYSICS_SAME:
-        parts.append(tr("same physics"))
-    elif info["physics"] == armor_move.PHYSICS_CLOTH:
-        parts.append(tr("different cloth physics"))
-    elif info["physics"] == armor_move.PHYSICS_OFF:
-        parts.append(tr("different physics"))
-    if info.get("hair") == armor_move.HAIR_HIDDEN:
-        parts.append(tr("hair hidden"))
-    elif info.get("hair") == armor_move.HAIR_SHOWN:
-        parts.append(tr("hair shown"))
-    if info["no_slinger"]:
-        parts.append(tr("no slinger"))
-    if info["used"]:
-        parts.append(tr("in use: %s") % ", ".join(info["used"]))
-    return " \u00b7 ".join(parts)
+    return ui.parts_text(target_parts(armor, names, info, body))
 
 
 def listed(targets, only, search="", english=None, keep=None, same_hair=False):
@@ -329,7 +335,9 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 if armor == line.armor or (self._names and not self._names.get(armor)):
                     continue
                 info = armor_move.target_info(self._scan, line, armor, self._others)
-                out.append((armor, target_text(armor, self._names, info, line.body), info["physics"],
+                parts = target_parts(armor, self._names, info, line.body)
+                self._html[ui.parts_text(parts)] = ui.parts_html(parts)
+                out.append((armor, ui.parts_text(parts), info["physics"],
                             info["missing"], info["hair"], info["no_slinger"]))
             self._target_cache[key] = out
         return self._target_cache[key]
@@ -354,6 +362,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
     def fill(self):
         """Read the mod again and show its rows."""
         self._combos = {}
+        self._html = {}                 # a list line's text -> its coloured parts as rich text (ui.PartsCombo)
         self._target_cache = {}
         self._scan = armor_move.scan(self._path)
         sc = self._scan
@@ -395,13 +404,15 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 if line.off:        # gray: the game does not get these files now (they still move)
                     item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
                                                                          QtGui.QPalette.ColorRole.Text)))
+                elif col == 1:      # the armor's name: the armor line's blue
+                    item.setForeground(ui.name_brush())
                 self.table.setItem(row, col, item)
             if not line.movable:
                 item = QtWidgets.QTableWidgetItem(tr("Files inside a pak cannot be moved"))
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 self.table.setItem(row, 4, item)
                 continue
-            combo = QtWidgets.QComboBox()
+            combo = ui.PartsCombo(self._html)
             combo.setMaxVisibleItems(25)
             self._fill_combo(combo, line)
             combo.currentIndexChanged.connect(self._update_buttons)

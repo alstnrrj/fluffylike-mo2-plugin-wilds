@@ -239,6 +239,807 @@
    "es_419": "Ballesta ligera"
   }
  },
+ "series": {
+  "1": {
+   "en": "Expedition Tree",
+   "ja": "調査隊派生",
+   "ko": "조사대 파생",
+   "zh_CN": "调查队衍生",
+   "zh_TW": "調查隊衍生",
+   "fr": "Expédition",
+   "it": "Spedizione",
+   "de": "Expedition",
+   "es": "Árbol de expedición",
+   "ru": "Древо экспедиции",
+   "pl": "Drzewo ekspedycji",
+   "pt_BR": "Expedição",
+   "ar": "شجرة البعثات",
+   "th": "สายทีมสำรวจ",
+   "es_419": "Árbol de expedición"
+  },
+  "2": {
+   "en": "Ore Tree",
+   "ja": "鉱石素材派生",
+   "ko": "광석 소재 파생",
+   "zh_CN": "矿石素材衍生",
+   "zh_TW": "礦石素材衍生",
+   "fr": "Minerai",
+   "it": "Minerale",
+   "de": "Erz",
+   "es": "Árbol de mineral",
+   "ru": "Древо руды",
+   "pl": "Drzewo rudy",
+   "pt_BR": "Minério",
+   "ar": "شجرة المعدن الخام",
+   "th": "สายแร่",
+   "es_419": "Árbol de mineral"
+  },
+  "-1365154048": {
+   "en": "Bone Tree",
+   "ja": "骨素材派生",
+   "ko": "뼈 소재 파생",
+   "zh_CN": "骨素材衍生",
+   "zh_TW": "骨素材衍生",
+   "fr": "Os",
+   "it": "Osso",
+   "de": "Knochen",
+   "es": "Árbol de hueso",
+   "ru": "Древо костей",
+   "pl": "Drzewo kości",
+   "pt_BR": "Óssea",
+   "ar": "شجرة العظام",
+   "th": "สายกระดูก",
+   "es_419": "Árbol de hueso"
+  },
+  "1028911680": {
+   "en": "Chatacabra Tree",
+   "ja": "纏蛙派生",
+   "ko": "전와 파생",
+   "zh_CN": "缠蛙衍生",
+   "zh_TW": "纏蛙衍生",
+   "fr": "Chatacabra",
+   "it": "Chatacabra",
+   "de": "Chatacabra",
+   "es": "Árbol de Chatacabra",
+   "ru": "Древо чатакабры",
+   "pl": "Drzewo Chatacabry",
+   "pt_BR": "Chatacabra",
+   "ar": "شجرة تشاتاكابرا",
+   "th": "สายชาตาคาบรา",
+   "es_419": "Árbol de Chatacabra"
+  },
+  "-1281946368": {
+   "en": "Quematrice Tree",
+   "ja": "炎尾竜派生",
+   "ko": "염미룡 파생",
+   "zh_CN": "炎尾龙衍生",
+   "zh_TW": "炎尾龍衍生",
+   "fr": "Quematrice",
+   "it": "Quematrice",
+   "de": "Quematrice",
+   "es": "Árbol de Quematrice",
+   "ru": "Древо кематриса",
+   "pl": "Drzewo Chematrice'a",
+   "pt_BR": "Quematrice",
+   "ar": "شجرة كيماتريس",
+   "th": "สายเคมาทริซ",
+   "es_419": "Árbol de Quematrice"
+  },
+  "-1246963200": {
+   "en": "Lala Barina Tree",
+   "ja": "刺花蜘蛛派生",
+   "ko": "자화지주 파생",
+   "zh_CN": "刺花蜘蛛衍生",
+   "zh_TW": "刺花蜘蛛衍生",
+   "fr": "Lala Barina",
+   "it": "Lala Barina",
+   "de": "Lala Barina",
+   "es": "Árbol de Lala Barina",
+   "ru": "Древо лалы барины",
+   "pl": "Drzewo Lala Bariny",
+   "pt_BR": "Lala Barina",
+   "ar": "شجرة لالا بارينا",
+   "th": "สายลาลา บารินา",
+   "es_419": "Árbol de Lala Barina"
+  },
+  "-772890752": {
+   "en": "Congalala Tree",
+   "ja": "桃毛獣派生",
+   "ko": "도모수 파생",
+   "zh_CN": "桃毛兽王衍生",
+   "zh_TW": "桃毛獸王衍生",
+   "fr": "Congalala",
+   "it": "Congalala",
+   "de": "Congalala",
+   "es": "Árbol de Congalala",
+   "ru": "Древо конгалалы",
+   "pl": "Drzewo Kongalali",
+   "pt_BR": "Congalala",
+   "ar": "شجرة كونغالالا",
+   "th": "สายคองกาลาลา",
+   "es_419": "Árbol de Congalala"
+  },
+  "-1830241664": {
+   "en": "Balahara Tree",
+   "ja": "沙海竜派生",
+   "ko": "사해룡 파생",
+   "zh_CN": "沙海龙衍生",
+   "zh_TW": "沙海龍衍生",
+   "fr": "Balahara",
+   "it": "Balahara",
+   "de": "Balahara",
+   "es": "Árbol de Balahara",
+   "ru": "Древо балахары",
+   "pl": "Drzewo Balahary",
+   "pt_BR": "Balahara",
+   "ar": "شجرة بالاهارا",
+   "th": "สายบาลาฮารา",
+   "es_419": "Árbol de Balahara"
+  },
+  "-492617504": {
+   "en": "Doshaguma Tree",
+   "ja": "闢獣派生",
+   "ko": "벽수 파생",
+   "zh_CN": "辟兽衍生",
+   "zh_TW": "闢獸衍生",
+   "fr": "Doshaguma",
+   "it": "Doshaguma",
+   "de": "Doshaguma",
+   "es": "Árbol de Doshaguma",
+   "ru": "Древо дошагумы",
+   "pl": "Drzewo Doshagumy",
+   "pt_BR": "Doshaguma",
+   "ar": "شجرة دوشاغوما",
+   "th": "สายโดชากุมา",
+   "es_419": "Árbol de Doshaguma"
+  },
+  "501778656": {
+   "en": "Uth Duna Tree",
+   "ja": "波衣竜派生",
+   "ko": "파의룡 파생",
+   "zh_CN": "波衣龙衍生",
+   "zh_TW": "波衣龍衍生",
+   "fr": "Uth Duna",
+   "it": "Uth Duna",
+   "de": "Uth Duna",
+   "es": "Árbol de Uth Duna",
+   "ru": "Древо ут дуны",
+   "pl": "Drzewo Uth Duny",
+   "pt_BR": "Uth Duna",
+   "ar": "شجرة أوث دونا",
+   "th": "สายอุธ ดูนา",
+   "es_419": "Árbol de Uth Duna"
+  },
+  "-89415872": {
+   "en": "Rompopolo Tree",
+   "ja": "沼噴竜派生",
+   "ko": "소분룡 파생",
+   "zh_CN": "沼喷龙衍生",
+   "zh_TW": "沼噴龍衍生",
+   "fr": "Rompopolo",
+   "it": "Rompopolo",
+   "de": "Rompopolo",
+   "es": "Árbol de Rompopolo",
+   "ru": "Древо ромпополо",
+   "pl": "Drzewo Rompopola",
+   "pt_BR": "Rompopolo",
+   "ar": "شجرة رومبوبولو",
+   "th": "สายรอมโปโปโล",
+   "es_419": "Árbol de Rompopolo"
+  },
+  "-621613632": {
+   "en": "Rey Dau Tree",
+   "ja": "煌雷竜派生",
+   "ko": "황뢰룡 파생",
+   "zh_CN": "煌雷龙衍生",
+   "zh_TW": "煌雷龍衍生",
+   "fr": "Rey Dau",
+   "it": "Rey Dau",
+   "de": "Rey Dau",
+   "es": "Árbol de Rey Dau",
+   "ru": "Древо рей дау",
+   "pl": "Drzewo Rey Dau",
+   "pt_BR": "Rey Dau",
+   "ar": "شجرة راي داو",
+   "th": "สายเรย์ ดาว",
+   "es_419": "Árbol de Rey Dau"
+  },
+  "128739328": {
+   "en": "Nerscylla Tree",
+   "ja": "影蜘蛛派生",
+   "ko": "영지주 파생",
+   "zh_CN": "影蜘蛛衍生",
+   "zh_TW": "影蜘蛛衍生",
+   "fr": "Nerscylla",
+   "it": "Nerscylla",
+   "de": "Nerscylla",
+   "es": "Árbol de Nerscylla",
+   "ru": "Древо нерскиллы",
+   "pl": "Drzewo Nerscylli",
+   "pt_BR": "Nerscylla",
+   "ar": "شجرة نيرسكيلا",
+   "th": "สายเนอร์ซิลลา",
+   "es_419": "Árbol de Nerscylla"
+  },
+  "-6931531": {
+   "en": "Hirabami Tree",
+   "ja": "風鋏竜派生",
+   "ko": "풍협룡 파생",
+   "zh_CN": "风铗龙衍生",
+   "zh_TW": "風鋏龍衍生",
+   "fr": "Hirabami",
+   "it": "Hirabami",
+   "de": "Hirabami",
+   "es": "Árbol de Hirabami",
+   "ru": "Древо хирабами",
+   "pl": "Drzewo Hirabami",
+   "pt_BR": "Hirabami",
+   "ar": "شجرة هيرابامي",
+   "th": "สายฮิราบามิ",
+   "es_419": "Árbol de Hirabami"
+  },
+  "948173312": {
+   "en": "Ajarakan Tree",
+   "ja": "赫猿獣派生",
+   "ko": "혁원수 파생",
+   "zh_CN": "赫猿兽衍生",
+   "zh_TW": "赫猿獸衍生",
+   "fr": "Ajarakan",
+   "it": "Ajarakan",
+   "de": "Ajarakan",
+   "es": "Árbol de Ajarakan",
+   "ru": "Древо ажаракана",
+   "pl": "Drzewo Ajarakana",
+   "pt_BR": "Ajarakan",
+   "ar": "شجرة أجاراكان",
+   "th": "สายอาจาราคาน",
+   "es_419": "Árbol de Ajarakan"
+  },
+  "401764448": {
+   "en": "Nu Udra Tree",
+   "ja": "獄焔蛸派生",
+   "ko": "염옥소 파생",
+   "zh_CN": "狱焰蛸衍生",
+   "zh_TW": "獄焰鱆衍生",
+   "fr": "Nu Udra",
+   "it": "Nu Udra",
+   "de": "Nu Udra",
+   "es": "Árbol de Nu Udra",
+   "ru": "Древо ну удры",
+   "pl": "Drzewo Nu Udry",
+   "pt_BR": "Nu Udra",
+   "ar": "شجرة نو أودرا",
+   "th": "สายนู อูดรา",
+   "es_419": "Árbol de Nu Udra"
+  },
+  "555478144": {
+   "en": "G. Doshaguma Tree",
+   "ja": "護闢獣派生",
+   "ko": "호벽수 파생",
+   "zh_CN": "护辟兽衍生",
+   "zh_TW": "護闢獸衍生",
+   "fr": "Doshaguma Gardien",
+   "it": "Doshaguma G.",
+   "de": "W.-Doshaguma",
+   "es": "Árbol de Doshaguma G.",
+   "ru": "Древо дошагумы-стража",
+   "pl": "Drzewo Doshagumy S.",
+   "pt_BR": "Doshaguma Guardião",
+   "ar": "شجرة دوشاغوما حارس",
+   "th": "สาย ก. โดชากุมา",
+   "es_419": "Árbol de Doshaguma G."
+  },
+  "520158048": {
+   "en": "G. Rathalos Tree",
+   "ja": "護火竜派生",
+   "ko": "호화룡 파생",
+   "zh_CN": "护火龙衍生",
+   "zh_TW": "護火龍衍生",
+   "fr": "Rathalos Gardien",
+   "it": "Rathalos G.",
+   "de": "W.-Rathalos",
+   "es": "Árbol de Rathalos G.",
+   "ru": "Древо раталоса-стража",
+   "pl": "Drzewo Rathalosa S.",
+   "pt_BR": "Rathalos Guardião",
+   "ar": "شجرة راثالوس حارس",
+   "th": "สาย ก. ราธาลอส",
+   "es_419": "Árbol de Rathalos G."
+  },
+  "-1346940416": {
+   "en": "Jin Dahaad Tree",
+   "ja": "凍峰竜派生",
+   "ko": "동봉룡 파생",
+   "zh_CN": "冻峰龙衍生",
+   "zh_TW": "凍峰龍衍生",
+   "fr": "Jin Dahaad",
+   "it": "Jin D'haad",
+   "de": "Jin Dahaad",
+   "es": "Árbol de Jin Dahaad",
+   "ru": "Древо джина дахаада",
+   "pl": "Drzewo Jin Dahaada",
+   "pt_BR": "Jin Dahaad",
+   "ar": "شجرة جين دهاد",
+   "th": "สายจิน ดาฮาด",
+   "es_419": "Árbol de Jin Dahaad"
+  },
+  "756004224": {
+   "en": "G. Ebony Tree",
+   "ja": "護兇爪竜派生",
+   "ko": "호흉조룡 파생",
+   "zh_CN": "护凶爪龙衍生",
+   "zh_TW": "護兇爪龍衍生",
+   "fr": "Odo désastre Gardien",
+   "it": "Ebano G.",
+   "de": "W.-Vulkan",
+   "es": "Árbol de Ébano G.",
+   "ru": "Древо эбен. стража",
+   "pl": "Drzewo Hebanowego S.",
+   "pt_BR": "Odogaron N. Guardião",
+   "ar": "شجرة وحش أسمر حارس",
+   "th": "สาย ก. เอโบนี",
+   "es_419": "Árbol de Ébano G."
+  },
+  "-1680519296": {
+   "en": "Xu Wu Tree",
+   "ja": "暗器蛸派生",
+   "ko": "암기소 파생",
+   "zh_CN": "暗器蛸衍生",
+   "zh_TW": "暗器鱆衍生",
+   "fr": "Xu Wu",
+   "it": "Xu Wu",
+   "de": "Xu Wu",
+   "es": "Árbol de Xu Wu",
+   "ru": "Древо сю ву",
+   "pl": "Drzewo Xu Wu",
+   "pt_BR": "Xu Wu",
+   "ar": "شجرة شو وو",
+   "th": "สายซือวู",
+   "es_419": "Árbol de Xu Wu"
+  },
+  "559385600": {
+   "en": "G. Arkveld Tree",
+   "ja": "護鎖刃竜派生",
+   "ko": "호쇄인룡 파생",
+   "zh_CN": "护锁刃龙衍生",
+   "zh_TW": "護鎖刃龍衍生",
+   "fr": "Arkveld Gardien",
+   "it": "Arkveld G.",
+   "de": "W.-Arkveld",
+   "es": "Árbol de Arkveld G.",
+   "ru": "Древо арквельда-стража",
+   "pl": "Drzewo Arkvelda S.",
+   "pt_BR": "Arkveld Guardião",
+   "ar": "شجرة آركفيلد حارس",
+   "th": "สาย ก. อาร์คเวลด์",
+   "es_419": "Árbol de Arkveld G."
+  },
+  "1239485824": {
+   "en": "Yian Kut-Ku Tree",
+   "ja": "怪鳥派生",
+   "ko": "괴조 파생",
+   "zh_CN": "怪鸟衍生",
+   "zh_TW": "怪鳥衍生",
+   "fr": "Yian Kut-Ku",
+   "it": "Yian Kut-Ku",
+   "de": "Yian Kut-Ku",
+   "es": "Árbol de Yian Kut-Ku",
+   "ru": "Древо йан-кут-ку",
+   "pl": "Drzewo Yian Kut-Ku",
+   "pt_BR": "Yian Kut-Ku",
+   "ar": "شجرة يان كوت-كو",
+   "th": "สายยีอานคุท-คู",
+   "es_419": "Árbol de Yian Kut-Ku"
+  },
+  "1049075776": {
+   "en": "Gypceros Tree",
+   "ja": "毒怪鳥派生",
+   "ko": "독괴조 파생",
+   "zh_CN": "毒怪鸟衍生",
+   "zh_TW": "毒怪鳥衍生",
+   "fr": "Gypceros",
+   "it": "Gypceros",
+   "de": "Gypceros",
+   "es": "Árbol de Gypceros",
+   "ru": "Древо гипцероса",
+   "pl": "Drzewo Gypcerosa",
+   "pt_BR": "Gypceros",
+   "ar": "شجرة جيبسيروس",
+   "th": "สายจิปเซรอส",
+   "es_419": "Árbol de Gypceros"
+  },
+  "-2118986496": {
+   "en": "Rathian Tree",
+   "ja": "雌火竜派生",
+   "ko": "자화룡 파생",
+   "zh_CN": "雌火龙衍生",
+   "zh_TW": "雌火龍衍生",
+   "fr": "Rathian",
+   "it": "Rathian",
+   "de": "Rathian",
+   "es": "Árbol de Rathian",
+   "ru": "Древо ратианы",
+   "pl": "Drzewo Rathiany",
+   "pt_BR": "Rathian",
+   "ar": "شجرة راثيان",
+   "th": "สายราเธียน",
+   "es_419": "Árbol de Rathian"
+  },
+  "-622134208": {
+   "en": "Rathalos Tree",
+   "ja": "火竜派生",
+   "ko": "화룡 파생",
+   "zh_CN": "火龙衍生",
+   "zh_TW": "火龍衍生",
+   "fr": "Rathalos",
+   "it": "Rathalos",
+   "de": "Rathalos",
+   "es": "Árbol de Rathalos",
+   "ru": "Древо раталоса",
+   "pl": "Drzewo Rathalosa",
+   "pt_BR": "Rathalos",
+   "ar": "شجرة راثالوس",
+   "th": "สายราธาลอส",
+   "es_419": "Árbol de Rathalos"
+  },
+  "1002649728": {
+   "en": "G. Fulgur Tree",
+   "ja": "護雷顎竜派生",
+   "ko": "호뢰악룡 파생",
+   "zh_CN": "护雷颚龙衍生",
+   "zh_TW": "護雷顎龍衍生",
+   "fr": "Anja tonnerre Gardien",
+   "it": "Tonante G.",
+   "de": "W.-Fulgur",
+   "es": "Árbol Fulgúreo G.",
+   "ru": "Древо громового стража",
+   "pl": "Drzewo Piorunowego S.",
+   "pt_BR": "Anjanath F. Guardião",
+   "ar": "شجرة رعدي حارس",
+   "th": "สาย ก. ฟูลเกอร์",
+   "es_419": "Árbol Fulgúreo G."
+  },
+  "1094733056": {
+   "en": "Gravios Tree",
+   "ja": "鎧竜派生",
+   "ko": "개룡 파생",
+   "zh_CN": "铠龙衍生",
+   "zh_TW": "鎧龍衍生",
+   "fr": "Gravios",
+   "it": "Gravios",
+   "de": "Gravios",
+   "es": "Árbol de Gravios",
+   "ru": "Древо гравиоса",
+   "pl": "Drzewo Graviosa",
+   "pt_BR": "Gravios",
+   "ar": "شجرة غرافيوس",
+   "th": "สายกราวิออส",
+   "es_419": "Árbol de Gravios"
+  },
+  "1226118784": {
+   "en": "Blangonga Tree",
+   "ja": "雪獅子派生",
+   "ko": "눈사자 파생",
+   "zh_CN": "雪狮子王衍生",
+   "zh_TW": "雪獅子王衍生",
+   "fr": "Blangonga",
+   "it": "Blangonga",
+   "de": "Blangonga",
+   "es": "Árbol de Blangonga",
+   "ru": "Древо блангонги",
+   "pl": "Drzewo Blangongi",
+   "pt_BR": "Blangonga",
+   "ar": "شجرة بلانجونجا",
+   "th": "สายบลังกองกา",
+   "es_419": "Árbol de Blangonga"
+  },
+  "861502784": {
+   "en": "Gore Magala Tree",
+   "ja": "黒蝕竜派生",
+   "ko": "흑식룡 파생",
+   "zh_CN": "黑蚀龙衍生",
+   "zh_TW": "黑蝕龍衍生",
+   "fr": "Gore Magala",
+   "it": "Gore Magala",
+   "de": "Gore Magala",
+   "es": "Árbol de Gore Magala",
+   "ru": "Древо кровавой магалы",
+   "pl": "Drzewo Gore Magali",
+   "pt_BR": "Gore Magala",
+   "ar": "شجرة جور ماجالا",
+   "th": "สายกอร์ มากาลา",
+   "es_419": "Árbol de Gore Magala"
+  },
+  "769195136": {
+   "en": "Arkveld Tree",
+   "ja": "鎖刃竜派生",
+   "ko": "쇄인룡 파생",
+   "zh_CN": "锁刃龙衍生",
+   "zh_TW": "鎖刃龍衍生",
+   "fr": "Arkveld",
+   "it": "Arkveld",
+   "de": "Arkveld",
+   "es": "Árbol de Arkveld",
+   "ru": "Древо арквельда",
+   "pl": "Drzewo Arkvelda",
+   "pt_BR": "Arkveld",
+   "ar": "شجرة آركفيلد",
+   "th": "สายอาร์คเวลด์",
+   "es_419": "Árbol de Arkveld"
+  },
+  "-1032609600": {
+   "en": "Water Element Tree",
+   "ja": "水属性派生",
+   "ko": "물속성 파생",
+   "zh_CN": "水属性衍生",
+   "zh_TW": "水屬性衍生",
+   "fr": "Élément eau",
+   "it": "Acqua",
+   "de": "Wasserelement",
+   "es": "Árbol de agua",
+   "ru": "Древо стихии воды",
+   "pl": "Drzewo żywiołu wody",
+   "pt_BR": "Elemento Água",
+   "ar": "شجرة عنصر المياه",
+   "th": "สายธาตุน้ำ",
+   "es_419": "Árbol de agua"
+  },
+  "-1616428288": {
+   "en": "Paralysis Tree",
+   "ja": "麻痺属性派生",
+   "ko": "마비속성 파생",
+   "zh_CN": "麻痹属性衍生",
+   "zh_TW": "麻痺屬性衍生",
+   "fr": "Paralysie",
+   "it": "Paralisi",
+   "de": "Lähmung",
+   "es": "Árbol de parálisis",
+   "ru": "Древо паралича",
+   "pl": "Drzewo paraliżu",
+   "pt_BR": "Paralisia",
+   "ar": "شجرة الشلل",
+   "th": "สายอัมพาต",
+   "es_419": "Árbol de parálisis"
+  },
+  "-1272948352": {
+   "en": "Speartuna Tree",
+   "ja": "ダイオウカジキ派生",
+   "ko": "대왕청새치 파생",
+   "zh_CN": "大王旗鱼衍生",
+   "zh_TW": "大王旗魚衍生",
+   "fr": "Makaire royal",
+   "it": "Marlin ghiacciato",
+   "de": "Speerthun",
+   "es": "Árbol de pez arpón",
+   "ru": "Древо тунца-меча",
+   "pl": "Drzewo dziduńczyka",
+   "pt_BR": "Lançatum",
+   "ar": "شجرة تونة رمحية",
+   "th": "สายปลาทูน่าหัวหอก",
+   "es_419": "Árbol de pez arpón"
+  },
+  "1496386176": {
+   "en": "Vespoid Tree",
+   "ja": "ランゴスタ派生",
+   "ko": "랑고스타 파생",
+   "zh_CN": "巨蜂衍生",
+   "zh_TW": "巨蜂衍生",
+   "fr": "Vespoid",
+   "it": "Vespoid",
+   "de": "Vespoid",
+   "es": "Árbol de Vespoid",
+   "ru": "Древо осоида",
+   "pl": "Drzewo Vespoida",
+   "pt_BR": "Vespoidea",
+   "ar": "شجرة فيسبويد",
+   "th": "สายเวสปอยด์",
+   "es_419": "Árbol de Vespoide"
+  },
+  "-547584512": {
+   "en": "Workshop Tree",
+   "ja": "工房武器派生",
+   "ko": "공방무기 파생",
+   "zh_CN": "工房武器衍生",
+   "zh_TW": "工房武器衍生",
+   "fr": "Atelier",
+   "it": "Armeria",
+   "de": "Werkstatt",
+   "es": "Árbol de taller",
+   "ru": "Древо мастерской",
+   "pl": "Drzewo warsztatu",
+   "pt_BR": "Oficina",
+   "ar": "شجرة الورشة",
+   "th": "สายห้องช่าง",
+   "es_419": "Árbol de forja"
+  },
+  "146353744": {
+   "en": "Zoh Shia Tree",
+   "ja": "白熾龍派生",
+   "ko": "백열룡 파생",
+   "zh_CN": "白炽龙衍生",
+   "zh_TW": "白熾龍衍生",
+   "fr": "Zoh Shia",
+   "it": "Zoh Shia",
+   "de": "Zoh Shia",
+   "es": "Árbol de Zoh Shia",
+   "ru": "Древо Зо Шиа",
+   "pl": "Drzewo Zoh Shia",
+   "pt_BR": "Zoh Shia",
+   "ar": "شجرة زو شيا",
+   "th": "สายโซห์ ชิอา",
+   "es_419": "Árbol de Zoh Shia"
+  },
+  "-1175600512": {
+   "en": "Mizutsune Tree",
+   "ja": "泡狐竜派生",
+   "ko": "포호룡 파생",
+   "zh_CN": "泡狐龙衍生",
+   "zh_TW": "泡狐龍衍生",
+   "fr": "Mizutsune",
+   "it": "Mizutsune",
+   "de": "Mizutsune",
+   "es": "Árbol de Mizutsune",
+   "ru": "Древо мидзуцунэ",
+   "pl": "Drzewo Mizutsune",
+   "pt_BR": "Mizutsune",
+   "ar": "شجرة ميزوتسوني",
+   "th": "สายมิซึสึเนะ",
+   "es_419": "Árbol de Mizutsune"
+  },
+  "1228067456": {
+   "en": "Seregios Tree",
+   "ja": "千刃竜派生",
+   "ko": "천인룡 파생",
+   "zh_CN": "千刃龙衍生",
+   "zh_TW": "千刃龍衍生",
+   "fr": "Seregios",
+   "it": "Seregios",
+   "de": "Seregios",
+   "es": "Árbol de Seregios",
+   "ru": "Древо серегиоса",
+   "pl": "Drzewo Seregiosa",
+   "pt_BR": "Seregios",
+   "ar": "شجرة سيرجيوس",
+   "th": "สายเซเรกิออส",
+   "es_419": "Árbol de Seregios"
+  },
+  "-1122003456": {
+   "en": "Lagiacrus Tree",
+   "ja": "海竜派生",
+   "ko": "해룡 파생",
+   "zh_CN": "海龙衍生",
+   "zh_TW": "海龍衍生",
+   "fr": "Lagiacrus",
+   "it": "Lagiacrus",
+   "de": "Lagiacrus",
+   "es": "Árbol de Lagiacrus",
+   "ru": "Древо лагиакруса",
+   "pl": "Drzewo Lagiacrusa",
+   "pt_BR": "Lagiacrus",
+   "ar": "شجرة لاغياكروس",
+   "th": "สายลาเกียครุส",
+   "es_419": "Árbol de Lagiacrus"
+  },
+  "145862672": {
+   "en": "Kunafa Tree",
+   "ja": "クナファ派生",
+   "ko": "쿠나파 파생",
+   "zh_CN": "库纳法衍生",
+   "zh_TW": "庫納法衍生",
+   "fr": "Kunafa",
+   "it": "Kunafa",
+   "de": "Kunafa",
+   "es": "Árbol de Kunafa",
+   "ru": "Древо Кунафы",
+   "pl": "Drzewo Kunafy",
+   "pt_BR": "Kunafa",
+   "ar": "شجرة كُنافة",
+   "th": "สายคูนาฟา",
+   "es_419": "Árbol de Kunafa"
+  },
+  "-765803328": {
+   "en": "Omega Tree",
+   "ja": "オメガ派生",
+   "ko": "오메가 파생",
+   "zh_CN": "欧米茄衍生",
+   "zh_TW": "歐米茄衍生",
+   "fr": "Oméga",
+   "it": "Omega",
+   "de": "Omega",
+   "es": "Árbol Omega",
+   "ru": "Древо Омеги",
+   "pl": "Drzewo Omegi",
+   "pt_BR": "Omega",
+   "ar": "شجرة أوميغا",
+   "th": "สายโอเมกา",
+   "es_419": "Árbol Omega"
+  },
+  "569042624": {
+   "en": "Dark Knight Tree",
+   "ja": "暗黒騎士派生",
+   "ko": "암흑기사 파생",
+   "zh_CN": "暗黑骑士衍生",
+   "zh_TW": "暗黑騎士衍生",
+   "fr": "Chevalier noir",
+   "it": "Cavaliere nero",
+   "de": "Dunkelritter",
+   "es": "Árbol caballero oscuro",
+   "ru": "Древо тёмного рыцаря",
+   "pl": "Drzewo mrocznego rycerza",
+   "pt_BR": "Cavaleiro Negro",
+   "ar": "شجرة فارس الظلام",
+   "th": "สายอัศวินดำ",
+   "es_419": "Árbol del caballero oscuro"
+  },
+  "859479296": {
+   "en": "Felyne Tree",
+   "ja": "アイルー派生",
+   "ko": "아이루 파생",
+   "zh_CN": "艾露猫衍生",
+   "zh_TW": "艾路衍生",
+   "fr": "Felyne",
+   "it": "Serie Felyne",
+   "de": "Felynen-Baum",
+   "es": "Árbol de Felyne",
+   "ru": "Древо коттов",
+   "pl": "Drzewo felina",
+   "pt_BR": "Felyno",
+   "ar": "شجرة فيلاين",
+   "th": "สายเฟลีน",
+   "es_419": "Árbol Felyne"
+  },
+  "232774032": {
+   "en": "Azure Star Tree",
+   "ja": "蒼星派生",
+   "ko": "파란별 파생",
+   "zh_CN": "苍星衍生",
+   "zh_TW": "蒼星衍生",
+   "fr": "Astre bleu",
+   "it": "Astro celeste",
+   "de": "Azurstern",
+   "es": "Árbol estrella celeste",
+   "ru": "Древо лазурной звезды",
+   "pl": "Drzewo Lazur. Gwiazdy",
+   "pt_BR": "Estrela Lazúli",
+   "ar": "شجرة النجم اللازوردي",
+   "th": "สายดาวสีคราม",
+   "es_419": "Árbol estrella celeste"
+  },
+  "288608864": {
+   "en": "Azure Era Tree",
+   "ja": "蒼世派生",
+   "ko": "푸른빛 파생",
+   "zh_CN": "苍世衍生",
+   "zh_TW": "蒼世衍生",
+   "fr": "Ère d'azur",
+   "it": "Epoca celeste",
+   "de": "Azurära",
+   "es": "Árbol de Era Celeste",
+   "ru": "Древо лазурной эры",
+   "pl": "Drzewo epoki lazuru",
+   "pt_BR": "Era Lazúli",
+   "ar": "شجرة عصر اللازورد",
+   "th": "สายโลกสีคราม",
+   "es_419": "Árbol de Era Celeste"
+  },
+  "787080512": {
+   "en": "Shatterseal Tree",
+   "ja": "封鏡派生",
+   "ko": "봉인거울 파생",
+   "zh_CN": "封镜衍生",
+   "zh_TW": "封鏡衍生",
+   "fr": "Millereflets",
+   "it": "Specchio infranto",
+   "de": "Scherbenseele",
+   "es": "Árbol de Rompespejo",
+   "ru": "Древо раскола",
+   "pl": "Drzewo Pieczęci Rozbicia",
+   "pt_BR": "Estilhaço Selado",
+   "ar": "ختم التحطم",
+   "th": "สายดาบผนึกร้าว",
+   "es_419": "Árbol de destrozarreflejos"
+  }
+ },
  "models": {
   "it00/00/0000": {
    "en": "Jawblade",
@@ -255,7 +1056,8 @@
    "pt_BR": "Maxilâmina",
    "ar": "نصل الفك 1",
    "th": "ดาบขากรรไกร",
-   "es_419": "Filo mandibular"
+   "es_419": "Filo mandibular",
+   "series": "-547584512"
   },
   "it00/00/0001": {
    "en": "Dosha Fellslayer",
@@ -272,7 +1074,8 @@
    "pt_BR": "Abomilâmina Dosha",
    "ar": "فيلسلاير دوشا 1",
    "th": "ดาบพิฆาตอสูรโดชา",
-   "es_419": "Azotederribo Dosha"
+   "es_419": "Azotederribo Dosha",
+   "series": "-492617504"
   },
   "it00/00/0003": {
    "en": "Fellslayer Dangeom",
@@ -289,7 +1092,8 @@
    "pt_BR": "Abomilâmina Dangeom",
    "ar": "دانجيوم فيلسلاير",
    "th": "แดนเจียมพิฆาตอสูร",
-   "es_419": "Dangeom Azotederribo"
+   "es_419": "Dangeom Azotederribo",
+   "series": "-492617504"
   },
   "it00/00/0004": {
    "en": "Hope Blade",
@@ -306,7 +1110,8 @@
    "pt_BR": "Lâmina da Esperança",
    "ar": "نصل الأمل 1",
    "th": "ดาบใหญ่โฮป",
-   "es_419": "Hoja de esperanza"
+   "es_419": "Hoja de esperanza",
+   "series": "1"
   },
   "it00/00/0005": {
    "en": "Valkyrie Blade",
@@ -323,7 +1128,8 @@
    "pt_BR": "Lâmina Valquiriana",
    "ar": "نصل فالكري 1",
    "th": "ดาบวาลคิรี",
-   "es_419": "Hoja de valquiria"
+   "es_419": "Hoja de valquiria",
+   "series": "-2118986496"
   },
   "it00/00/0006": {
    "en": "Quematrice Espada",
@@ -340,7 +1146,8 @@
    "pt_BR": "Espada Quematrice",
    "ar": "إسبادا كيماتريس 1",
    "th": "เคมาทริซเอสปาดา",
-   "es_419": "Espada de Quematrice"
+   "es_419": "Espada de Quematrice",
+   "series": "-1281946368"
   },
   "it00/00/0007": {
    "en": "Firetrail Blaisdell",
@@ -357,7 +1164,8 @@
    "pt_BR": "Blaisdell Trilhafogo",
    "ar": "بلايسديل الذيل الناري",
    "th": "เบลซเดลล์ธารอัคคี",
-   "es_419": "Blaisdell de fuego"
+   "es_419": "Blaisdell de fuego",
+   "series": "-1281946368"
   },
   "it00/00/0008": {
    "en": "Red Wing",
@@ -374,7 +1182,8 @@
    "pt_BR": "Asa Rubra",
    "ar": "الجناح الأحمر 1",
    "th": "ปีกแดง",
-   "es_419": "Ala roja"
+   "es_419": "Ala roja",
+   "series": "-622134208"
   },
   "it00/00/0009": {
    "en": "Schattenstolz",
@@ -391,7 +1200,8 @@
    "pt_BR": "Schattenstolz",
    "ar": "فخر الظلام 1",
    "th": "ชาตเตนชโตลซ์",
-   "es_419": "Sable sombrío"
+   "es_419": "Sable sombrío",
+   "series": "861502784"
   },
   "it00/00/0010": {
    "en": "Immane Blade",
@@ -408,7 +1218,8 @@
    "pt_BR": "Lâmina Imensa",
    "ar": "النصل الهائل 1",
    "th": "ดาบมหึมาอำมหิต",
-   "es_419": "Espada imponente"
+   "es_419": "Espada imponente",
+   "series": "128739328"
   },
   "it00/00/0011": {
    "en": "Nu Krake",
@@ -425,7 +1236,8 @@
    "pt_BR": "Nu Krake",
    "ar": "كريك نو 1",
    "th": "นูคราเก",
-   "es_419": "Nu Krake"
+   "es_419": "Nu Krake",
+   "series": "401764448"
   },
   "it00/00/0012": {
    "en": "Chicken Decapitator",
@@ -442,7 +1254,8 @@
    "pt_BR": "Decapitador de Galinha",
    "ar": "قاطع رؤوس الدجاج 1",
    "th": "ดาบสะบั้นคอไก่",
-   "es_419": "Decapitagallinas"
+   "es_419": "Decapitagallinas",
+   "series": "1239485824"
   },
   "it00/00/0013": {
    "en": "Slaughter",
@@ -459,7 +1272,8 @@
    "pt_BR": "Morticínio",
    "ar": "الذابح 1",
    "th": "ดาบเพชฌฆาต",
-   "es_419": "Matanza"
+   "es_419": "Matanza",
+   "series": "1049075776"
   },
   "it00/00/0014": {
    "en": "Lagiacrus Blade",
@@ -476,7 +1290,8 @@
    "pt_BR": "Lâmina de Lagiacrus",
    "ar": "نصل لاغياكروس 1",
    "th": "ดาบใหญ่ลาเกียครุส",
-   "es_419": "Hoja de Lagiacrus"
+   "es_419": "Hoja de Lagiacrus",
+   "series": "-1122003456"
   },
   "it00/00/0015": {
    "en": "Cheda Blade",
@@ -493,7 +1308,8 @@
    "pt_BR": "Lâmina Cheda",
    "ar": "نصل تشيدا 1",
    "th": "ดาบใหญ่เชดา",
-   "es_419": "Espada Cheda"
+   "es_419": "Espada Cheda",
+   "series": "1228067456"
   },
   "it00/00/0016": {
    "en": "Ostrak Oblivion",
@@ -527,7 +1343,8 @@
    "pt_BR": "Gládio Veldiano G.",
    "ar": "سيف فيلديان حارس 1",
    "th": "ก. เวลเดียนกลาดิอุส",
-   "es_419": "Gladius veldian G."
+   "es_419": "Gladius veldian G.",
+   "series": "559385600"
   },
   "it00/00/0018": {
    "en": "Hanayako Yohino",
@@ -544,7 +1361,8 @@
    "pt_BR": "Hanayako Yohino",
    "ar": "هاناياكو يوهينو 1",
    "th": "ฮานะยาโกะโยฮิโนะ",
-   "es_419": "Hanayako Yohino"
+   "es_419": "Hanayako Yohino",
+   "series": "-1175600512"
   },
   "it00/00/0019": {
    "en": "Jin Dhavaar",
@@ -561,7 +1379,8 @@
    "pt_BR": "Jin Dhavaar",
    "ar": "دهفار جين 1",
    "th": "จินดาวาร์",
-   "es_419": "Jin Dhavaar"
+   "es_419": "Jin Dhavaar",
+   "series": "-1346940416"
   },
   "it00/00/0020": {
    "en": "Nihil Great Sword",
@@ -578,7 +1397,8 @@
    "pt_BR": "Espadão Nihil",
    "ar": "سيف نيهيل العظيم 1",
    "th": "ดาบใหญ่นิฮิล",
-   "es_419": "Gran espada Nihil"
+   "es_419": "Gran espada Nihil",
+   "series": "-1680519296"
   },
   "it00/00/0021": {
    "en": "Zoh Veiah",
@@ -595,7 +1415,8 @@
    "pt_BR": "Zoh Veiah",
    "ar": "زو فييا 1",
    "th": "โซห์เวอาห์",
-   "es_419": "Zoh Veiah"
+   "es_419": "Zoh Veiah",
+   "series": "146353744"
   },
   "it00/00/0023": {
    "en": "Paretic Blade",
@@ -612,7 +1433,8 @@
    "pt_BR": "Lâmina Parética",
    "ar": "نصل مُشل 1",
    "th": "ดาบอัมพาต",
-   "es_419": "Hoja parética"
+   "es_419": "Hoja parética",
+   "series": "-1616428288"
   },
   "it00/00/0024": {
    "en": "Veldian Gladius",
@@ -629,7 +1451,8 @@
    "pt_BR": "Gládio Veldiano",
    "ar": "سيف فيلديان 1",
    "th": "กลาดิอุสเวลเดียน",
-   "es_419": "Gladius veldian"
+   "es_419": "Gladius veldian",
+   "series": "769195136"
   },
   "it00/00/0027": {
    "en": "Frozen Speartuna",
@@ -646,7 +1469,8 @@
    "pt_BR": "Lançatum Congelado",
    "ar": "تونة رمحية مجمدة 1",
    "th": "ปลาทูน่าหัวหอกแช่แข็ง",
-   "es_419": "Pez arpón helado"
+   "es_419": "Pez arpón helado",
+   "series": "-1272948352"
   },
   "it00/00/0030": {
    "en": "Cosmoloid Blade",
@@ -680,7 +1504,8 @@
    "pt_BR": "Portassombras",
    "ar": "جالب الظلال",
    "th": "ชาโดว์บริงเกอร์",
-   "es_419": "Buscasombras"
+   "es_419": "Buscasombras",
+   "series": "569042624"
   },
   "it00/00/0032": {
    "en": "Shatterseal",
@@ -697,7 +1522,8 @@
    "pt_BR": "Estilhaço Selado",
    "ar": "ختم التحطم",
    "th": "ดาบผนึกร้าว",
-   "es_419": "Destrozarreflejos"
+   "es_419": "Destrozarreflejos",
+   "series": "787080512"
   },
   "it00/01/0002": {
    "en": "Bone Blade",
@@ -714,7 +1540,8 @@
    "pt_BR": "Lâmina Óssea",
    "ar": "النصل العظمي 1",
    "th": "ดาบกระดูก",
-   "es_419": "Espadón óseo"
+   "es_419": "Espadón óseo",
+   "series": "-1365154048"
   },
   "it00/01/0004": {
    "en": "Buster Sword",
@@ -731,7 +1558,8 @@
    "pt_BR": "Espada Destruidora",
    "ar": "السيف العاصف 1",
    "th": "ดาบบัสเตอร์",
-   "es_419": "Espada cazadora"
+   "es_419": "Espada cazadora",
+   "series": "2"
   },
   "it00/01/0006": {
    "en": "Ravager Blade",
@@ -748,7 +1576,8 @@
    "pt_BR": "Lâmina Devastadora",
    "ar": "النصل الفاتك",
    "th": "ดาบล้างผลาญ",
-   "es_419": "Hoja devastadora"
+   "es_419": "Hoja devastadora",
+   "series": "2"
   },
   "it00/10/0000": {
    "en": "Albirath Wing",
@@ -765,7 +1594,8 @@
    "pt_BR": "Asa de Alvirath",
    "ar": "جناح ألبيراث 1",
    "th": "ปีกอัลบิราธ",
-   "es_419": "Ala de Albirath"
+   "es_419": "Ala de Albirath",
+   "series": "520158048"
   },
   "it00/10/0001": {
    "en": "Dosha Grimslayer",
@@ -782,7 +1612,8 @@
    "pt_BR": "Desolavidas Dosha",
    "ar": "دوشا الذابح المتجهم 1",
    "th": "ดาบพิฆาตมารโดชา",
-   "es_419": "Ejecutagrima Dosha"
+   "es_419": "Ejecutagrima Dosha",
+   "series": "555478144"
   },
   "it00/10/0002": {
    "en": "Smiting Fulgur",
@@ -799,7 +1630,8 @@
    "pt_BR": "Fulgor Devastador",
    "ar": "حارق رعدي 1",
    "th": "ฟูลเกอร์ลงทัณฑ์",
-   "es_419": "Fulgur castigador"
+   "es_419": "Fulgur castigador",
+   "series": "1002649728"
   },
   "it00/10/0003": {
    "en": "Artian Blade",
@@ -995,7 +1827,8 @@
    "pt_BR": "Cuchillo Quematrice",
    "ar": "سكين كيماتريس 1",
    "th": "เคมาทริซคูชิลโล",
-   "es_419": "Cuchillo Quematrice"
+   "es_419": "Cuchillo Quematrice",
+   "series": "-1281946368"
   },
   "it01/00/0003": {
    "en": "Firetrail Fornax",
@@ -1012,7 +1845,8 @@
    "pt_BR": "Fornax Trilhafogo",
    "ar": "فورناكس الذيل الناري",
    "th": "ฟอร์แนกซ์ธารอัคคี",
-   "es_419": "Fornax de fuego"
+   "es_419": "Fornax de fuego",
+   "series": "-1281946368"
   },
   "it01/00/0004": {
    "en": "Chata Club",
@@ -1029,7 +1863,8 @@
    "pt_BR": "Porrete Chata",
    "ar": "هِراوة تشاتا 1",
    "th": "กระบองชาตา",
-   "es_419": "Garrote Chata"
+   "es_419": "Garrote Chata",
+   "series": "1028911680"
   },
   "it01/00/0005": {
    "en": "Shrouded Katalo",
@@ -1046,7 +1881,8 @@
    "pt_BR": "Katalo Velado",
    "ar": "كاتالو مُغلف",
    "th": "คาทาโลอำพราง",
-   "es_419": "Katalo cubierto"
+   "es_419": "Katalo cubierto",
+   "series": "1028911680"
   },
   "it01/00/0006": {
    "en": "Naab Sword",
@@ -1063,7 +1899,8 @@
    "pt_BR": "Espada Naab",
    "ar": "سيف الناب 1",
    "th": "ดาบนาบ",
-   "es_419": "Espada Naab"
+   "es_419": "Espada Naab",
+   "series": "1228067456"
   },
   "it01/00/0007": {
    "en": "Hope Sword",
@@ -1080,7 +1917,8 @@
    "pt_BR": "Espada da Esperança",
    "ar": "سيف الأمل 1",
    "th": "ดาบโฮป",
-   "es_419": "Espada esperanza"
+   "es_419": "Espada esperanza",
+   "series": "1"
   },
   "it01/00/0008": {
    "en": "Balahara Blade",
@@ -1097,7 +1935,8 @@
    "pt_BR": "Lâmina de Balahara",
    "ar": "نصل بالاهارا 1",
    "th": "ดาบบาลาฮารา",
-   "es_419": "Filo de Balahara"
+   "es_419": "Filo de Balahara",
+   "series": "-1830241664"
   },
   "it01/00/0009": {
    "en": "Sandsea Katduva",
@@ -1114,7 +1953,8 @@
    "pt_BR": "Katduva Mar d'Areia",
    "ar": "كاتدوفا بحر الرمال",
    "th": "คัตดูวาทะเลทราย",
-   "es_419": "Mararena Katduva"
+   "es_419": "Mararena Katduva",
+   "series": "-1830241664"
   },
   "it01/00/0010": {
    "en": "Rey Kuara",
@@ -1131,7 +1971,8 @@
    "pt_BR": "Rey Kuara",
    "ar": "كوارا راي 1",
    "th": "เรย์คัวรา",
-   "es_419": "Rey Kuara"
+   "es_419": "Rey Kuara",
+   "series": "-621613632"
   },
   "it01/00/0011": {
    "en": "Princess Rapier",
@@ -1148,7 +1989,8 @@
    "pt_BR": "Florete da Princesa",
    "ar": "سيف مبارزة الأميرة 1",
    "th": "เรเปียร์องค์หญิง",
-   "es_419": "Estoque de princesa"
+   "es_419": "Estoque de princesa",
+   "series": "-2118986496"
   },
   "it01/00/0012": {
    "en": "Heat Edge",
@@ -1165,7 +2007,8 @@
    "pt_BR": "Gume Aquecido",
    "ar": "الحد المشتعل 1",
    "th": "ฮีทเอดจ์",
-   "es_419": "Filo cálido"
+   "es_419": "Filo cálido",
+   "series": "-622134208"
   },
   "it01/00/0013": {
    "en": "Sucher-Ankh",
@@ -1182,7 +2025,8 @@
    "pt_BR": "Sucher-Ankh",
    "ar": "عنخ المطارد 1",
    "th": "ซูเคอร์อังค์",
-   "es_419": "Ankh de rastreador"
+   "es_419": "Ankh de rastreador",
+   "series": "861502784"
   },
   "it01/00/0014": {
    "en": "Scaly Sword",
@@ -1199,7 +2043,8 @@
    "pt_BR": "Espada Escamosa",
    "ar": "سيف المخلب 1",
    "th": "ดาบสเกลี",
-   "es_419": "Espada de escamas"
+   "es_419": "Espada de escamas",
+   "series": "128739328"
   },
   "it01/00/0015": {
    "en": "Ajara Saber",
@@ -1216,7 +2061,8 @@
    "pt_BR": "Sabre Ajara",
    "ar": "سَيف أجارا المُنحني 1",
    "th": "เซเบอร์อาจารา",
-   "es_419": "Sable Ajara"
+   "es_419": "Sable Ajara",
+   "series": "948173312"
   },
   "it01/00/0016": {
    "en": "Venom's Pain",
@@ -1233,7 +2079,8 @@
    "pt_BR": "Peçonha Pungente",
    "ar": "ألم السم 1",
    "th": "พิษแสบทรวง",
-   "es_419": "Dolor envenenado"
+   "es_419": "Dolor envenenado",
+   "series": "1049075776"
   },
   "it01/00/0017": {
    "en": "Lagia Sword",
@@ -1250,7 +2097,8 @@
    "pt_BR": "Espada de Lagia",
    "ar": "سيف لاغيا 1",
    "th": "ดาบลาเกีย",
-   "es_419": "Espada de Lagia"
+   "es_419": "Espada de Lagia",
+   "series": "-1122003456"
   },
   "it01/00/0019": {
    "en": "Gravios Syphos",
@@ -1267,7 +2115,8 @@
    "pt_BR": "Xifo de Gravios",
    "ar": "غرافيوس سيفوس 1",
    "th": "กราวิออสไซฟอส",
-   "es_419": "Xifos de Gravios"
+   "es_419": "Xifos de Gravios",
+   "series": "1094733056"
   },
   "it01/00/0020": {
    "en": "Snow-white Jambiya",
@@ -1284,7 +2133,8 @@
    "pt_BR": "Jambiya Branco",
    "ar": "جنبية بيضاء كالثلج",
    "th": "จัมบียะหิมะขาว",
-   "es_419": "Jambiya blancanieves"
+   "es_419": "Jambiya blancanieves",
+   "series": "1226118784"
   },
   "it01/00/0021": {
    "en": "Kyrie Verd",
@@ -1318,7 +2168,8 @@
    "pt_BR": "Mucro Veldiano G.",
    "ar": "موكرو فيلديان حارس 1",
    "th": "ก. เวลเดียนมูโคร",
-   "es_419": "Mucro veldian G."
+   "es_419": "Mucro veldian G.",
+   "series": "559385600"
   },
   "it01/00/0023": {
    "en": "Jin Dhaklab",
@@ -1335,7 +2186,8 @@
    "pt_BR": "Jin Dhaklab",
    "ar": "جين دهكلاب 1",
    "th": "จินดาคลาบ",
-   "es_419": "Jin Dhaklab"
+   "es_419": "Jin Dhaklab",
+   "series": "-1346940416"
   },
   "it01/00/0024": {
    "en": "Nihil Sword",
@@ -1352,7 +2204,8 @@
    "pt_BR": "Espada Nihil",
    "ar": "سيف نيهيل 1",
    "th": "ดาบนิฮิล",
-   "es_419": "Espada Nihil"
+   "es_419": "Espada Nihil",
+   "series": "-1680519296"
   },
   "it01/00/0025": {
    "en": "Zoh Mikal",
@@ -1369,7 +2222,8 @@
    "pt_BR": "Zoh Mikal",
    "ar": "زو ميكال 1",
    "th": "โซห์มิคาล",
-   "es_419": "Zoh Mikal"
+   "es_419": "Zoh Mikal",
+   "series": "146353744"
   },
   "it01/00/0027": {
    "en": "Barina Dague",
@@ -1386,7 +2240,8 @@
    "pt_BR": "Dague Barina",
    "ar": "خنجر بارينا 1",
    "th": "บารินาดากู",
-   "es_419": "Daga Barina"
+   "es_419": "Daga Barina",
+   "series": "-1246963200"
   },
   "it01/00/0028": {
    "en": "Veldian Mucro",
@@ -1403,7 +2258,8 @@
    "pt_BR": "Mucro Veldiano",
    "ar": "موكرو فيلديان 1",
    "th": "เวลเดียนมูโคร",
-   "es_419": "Mucro veldian"
+   "es_419": "Mucro veldian",
+   "series": "769195136"
   },
   "it01/00/0029": {
    "en": "Mining Pickaxe",
@@ -1420,7 +2276,8 @@
    "pt_BR": "Picareta de Mineração",
    "ar": "معول التنقيب",
    "th": "อีเต้อขุดแร่",
-   "es_419": "Pico de minería"
+   "es_419": "Pico de minería",
+   "series": "-547584512"
   },
   "it01/00/0030": {
    "en": "Hana no Nagoriwo",
@@ -1437,7 +2294,8 @@
    "pt_BR": "Hana no Nagoriwo",
    "ar": "هانا نو ناجوريو 1",
    "th": "ฮานะโนะนาโกริโอะ",
-   "es_419": "Hana no Nagoriwo"
+   "es_419": "Hana no Nagoriwo",
+   "series": "-1175600512"
   },
   "it01/00/0033": {
    "en": "Lala Acanthopelm",
@@ -1454,7 +2312,8 @@
    "pt_BR": "Lala Acanthopelma",
    "ar": "أكانثوبيلم لالا",
    "th": "ลาลาอะแคนโทเพลม",
-   "es_419": "Acanthopelma Lala"
+   "es_419": "Acanthopelma Lala",
+   "series": "-1246963200"
   },
   "it01/00/0034": {
    "en": "Cosmoloid Saber",
@@ -1488,7 +2347,8 @@
    "pt_BR": "Lâmina Omega",
    "ar": "نصل أوميغا",
    "th": "ดาบของโอเมกา",
-   "es_419": "Espada de Omega"
+   "es_419": "Espada de Omega",
+   "series": "-765803328"
   },
   "it01/00/0036": {
    "en": "Catspaw",
@@ -1505,7 +2365,8 @@
    "pt_BR": "Pata de Gato",
    "ar": "مخلب القط",
    "th": "อุ้งเท้าแมว",
-   "es_419": "Garra gatuna"
+   "es_419": "Garra gatuna",
+   "series": "859479296"
   },
   "it01/01/0001": {
    "en": "Bone Kukri",
@@ -1522,7 +2383,8 @@
    "pt_BR": "Kukri Ósseo",
    "ar": "الكوكري العظمي 1",
    "th": "คูครีกระดูก",
-   "es_419": "Kukri óseo"
+   "es_419": "Kukri óseo",
+   "series": "-1365154048"
   },
   "it01/01/0002": {
    "en": "Iron Beater",
@@ -1539,7 +2401,8 @@
    "pt_BR": "Batedor de Ferro",
    "ar": "المضرب الحديدي 1",
    "th": "ดาบหัวตัดเหล็ก",
-   "es_419": "Machacadora férrea"
+   "es_419": "Machacadora férrea",
+   "series": "2"
   },
   "it01/10/0000": {
    "en": "Albirath Edge",
@@ -1556,7 +2419,8 @@
    "pt_BR": "Gume Alvirath",
    "ar": "شفرة ألبيراث 1",
    "th": "อัลบิราธเอดจ์",
-   "es_419": "Filo de Albirath"
+   "es_419": "Filo de Albirath",
+   "series": "520158048"
   },
   "it01/10/0002": {
    "en": "Rending Fulgur",
@@ -1573,7 +2437,8 @@
    "pt_BR": "Fulgor Dilacerante",
    "ar": "رعدي ممزِق 1",
    "th": "ฟูลเกอร์ฉีกกระชาก",
-   "es_419": "Fulgur desgarrador"
+   "es_419": "Fulgur desgarrador",
+   "series": "1002649728"
   },
   "it01/10/0003": {
    "en": "Artian Sword",
@@ -1769,7 +2634,8 @@
    "pt_BR": "Gêmeas Zakun",
    "ar": "توأم زاكون 1",
    "th": "ดาบแฝดซากุน",
-   "es_419": "Gemelas de Zakun"
+   "es_419": "Gemelas de Zakun",
+   "series": "1228067456"
   },
   "it02/00/0002": {
    "en": "Guild Knight Sabers",
@@ -1786,7 +2652,8 @@
    "pt_BR": "Sabres de Cav. da Guilda",
    "ar": "سيوف فرسان الرابطة 1",
    "th": "เซเบอร์คู่อัศวินกิลด์",
-   "es_419": "Sables cab. gremio"
+   "es_419": "Sables cab. gremio",
+   "series": "-1032609600"
   },
   "it02/00/0003": {
    "en": "Quematrice Silexes",
@@ -1803,7 +2670,8 @@
    "pt_BR": "Silexes Quematrice",
    "ar": "سيليكس كيماتريس 1",
    "th": "เคมาทริซไซเล็กซ์",
-   "es_419": "Sílex Quematrice"
+   "es_419": "Sílex Quematrice",
+   "series": "-1281946368"
   },
   "it02/00/0004": {
    "en": "Firetrail Magnesiae",
@@ -1820,7 +2688,8 @@
    "pt_BR": "Magnesiae Trilhafogo",
    "ar": "مغنيسيا الذيل الناري",
    "th": "แมกนีซิเอธารอัคคี",
-   "es_419": "Magnesiae de fuego"
+   "es_419": "Magnesiae de fuego",
+   "series": "-1281946368"
   },
   "it02/00/0005": {
    "en": "Barina Faucilles",
@@ -1837,7 +2706,8 @@
    "pt_BR": "Faucilles Barina",
    "ar": "منجل بارينا 1",
    "th": "บารินาฟาว์ซิเลส",
-   "es_419": "Falces Barina"
+   "es_419": "Falces Barina",
+   "series": "-1246963200"
   },
   "it02/00/0006": {
    "en": "Lala Harpactirs",
@@ -1854,7 +2724,8 @@
    "pt_BR": "Lala Harpactirs",
    "ar": "هارباكتيرز لالا",
    "th": "ลาลาฮาร์พัคเทียร์ส",
-   "es_419": "Lala Harpactirs"
+   "es_419": "Lala Harpactirs",
+   "series": "-1246963200"
   },
   "it02/00/0007": {
    "en": "Pink Maracas",
@@ -1871,7 +2742,8 @@
    "pt_BR": "Maracas Rosas",
    "ar": "ماركاس الوردي 1",
    "th": "พิงค์มาราคาส",
-   "es_419": "Maracas rosas"
+   "es_419": "Maracas rosas",
+   "series": "-772890752"
   },
   "it02/00/0008": {
    "en": "Dosha Fastflayers",
@@ -1888,7 +2760,8 @@
    "pt_BR": "Dilacerrápidas Dosha",
    "ar": "دوشا الممزق السريع 1",
    "th": "ดาบคู่เฉือนไร้เงาโดชา",
-   "es_419": "Azotarraudos Dosha"
+   "es_419": "Azotarraudos Dosha",
+   "series": "-492617504"
   },
   "it02/00/0009": {
    "en": "Fastflayers Jambastra",
@@ -1905,7 +2778,8 @@
    "pt_BR": "Dilacerrápidas Jambastra",
    "ar": "ممزق جامباسترا السريع",
    "th": "แจมบาสตราเฉือนไร้เงา",
-   "es_419": "Jambastra azotarraudos"
+   "es_419": "Jambastra azotarraudos",
+   "series": "-492617504"
   },
   "it02/00/0010": {
    "en": "Uth Ngarpatu",
@@ -1922,7 +2796,8 @@
    "pt_BR": "Uth Ngarpatu",
    "ar": "نغارباتو أوث 1",
    "th": "อุธนาร์ปาทู",
-   "es_419": "Uth Ngarpatu"
+   "es_419": "Uth Ngarpatu",
+   "series": "501778656"
   },
   "it02/00/0011": {
    "en": "Twin Flames",
@@ -1939,7 +2814,8 @@
    "pt_BR": "Chamas Gêmeas",
    "ar": "النيران المزدوجة 1",
    "th": "ทวินเฟลมส์",
-   "es_419": "Llamas fraternas"
+   "es_419": "Llamas fraternas",
+   "series": "-622134208"
   },
   "it02/00/0012": {
    "en": "Fledderklauen",
@@ -1956,7 +2832,8 @@
    "pt_BR": "Fledderklauen",
    "ar": "المخلب الخارق",
    "th": "เฟรดเดอร์คลาวเอน",
-   "es_419": "Garras afiladas"
+   "es_419": "Garras afiladas",
+   "series": "861502784"
   },
   "it02/00/0013": {
    "en": "Ajara Twin Edges",
@@ -1973,7 +2850,8 @@
    "pt_BR": "Lâminas Gêmeas Ajara",
    "ar": "شفرتا أجارا المزدوجتان 1",
    "th": "ดาบคู่อาจารา",
-   "es_419": "Filos gemelos Ajara"
+   "es_419": "Filos gemelos Ajara",
+   "series": "948173312"
   },
   "it02/00/0015": {
    "en": "Kut-Ku Pair",
@@ -1990,7 +2868,8 @@
    "pt_BR": "Par de Kut-Ku",
    "ar": "ثنائي كوت-كو 1",
    "th": "ดาบคู่คุท-คู",
-   "es_419": "Kut-Ku gemelas"
+   "es_419": "Kut-Ku gemelas",
+   "series": "1239485824"
   },
   "it02/00/0016": {
    "en": "Dual Battleaxes",
@@ -2007,7 +2886,8 @@
    "pt_BR": "Machados de Batalha",
    "ar": "فؤوس معارك مزدوجة 1",
    "th": "ขวานคู่ศึก",
-   "es_419": "Hachas de guerra dobles"
+   "es_419": "Hachas de guerra dobles",
+   "series": "1049075776"
   },
   "it02/00/0017": {
    "en": "Twin Acrus",
@@ -2024,7 +2904,8 @@
    "pt_BR": "Acrus Gêmeas",
    "ar": "توأم أكروس 1",
    "th": "ทวินอาครุส",
-   "es_419": "Acrus gemelas"
+   "es_419": "Acrus gemelas",
+   "series": "-1122003456"
   },
   "it02/00/0018": {
    "en": "Gravios Warmakers",
@@ -2041,7 +2922,8 @@
    "pt_BR": "Guerreiras de Gravios",
    "ar": "غرافيوس صناع الحروب 1",
    "th": "ดาบคู่ทำศึกกราวิออส",
-   "es_419": "Belicistas Gravios"
+   "es_419": "Belicistas Gravios",
+   "series": "1094733056"
   },
   "it02/00/0019": {
    "en": "Blango Sai",
@@ -2058,7 +2940,8 @@
    "pt_BR": "Sai Blango",
    "ar": "ساي بلانغو 1",
    "th": "ไซบลังโก",
-   "es_419": "Sai Blango"
+   "es_419": "Sai Blango",
+   "series": "1226118784"
   },
   "it02/00/0020": {
    "en": "Eternal Cusp",
@@ -2092,7 +2975,8 @@
    "pt_BR": "Harpes Veldiana G.",
    "ar": "هاربيس فيلديان حارس 1",
    "th": "ก. เวลเดียนฮาร์เปส",
-   "es_419": "Harpes veldian G."
+   "es_419": "Harpes veldian G.",
+   "series": "559385600"
   },
   "it02/00/0022": {
    "en": "Tasty Blades",
@@ -2109,7 +2993,8 @@
    "pt_BR": "Lâminas Saborosas",
    "ar": "نصال شهية",
    "th": "ดาบคู่อร่อยเหาะ",
-   "es_419": "Espadas gustosas"
+   "es_419": "Espadas gustosas",
+   "series": "-547584512"
   },
   "it02/00/0023": {
    "en": "Jin Dhakoo",
@@ -2126,7 +3011,8 @@
    "pt_BR": "Jin Dhakoo",
    "ar": "جين داكو 1",
    "th": "จินดาคู",
-   "es_419": "Jin Dhakoo"
+   "es_419": "Jin Dhakoo",
+   "series": "-1346940416"
   },
   "it02/00/0024": {
    "en": "Zoh Liel",
@@ -2143,7 +3029,8 @@
    "pt_BR": "Zoh Liel",
    "ar": "زو لييل 1",
    "th": "โซห์ไลเอล",
-   "es_419": "Zoh Liel"
+   "es_419": "Zoh Liel",
+   "series": "146353744"
   },
   "it02/00/0026": {
    "en": "Veldian Harpes",
@@ -2160,7 +3047,8 @@
    "pt_BR": "Harpes Veldiana",
    "ar": "هاربيس فيلديان 1",
    "th": "เวลเดียนฮาร์เปส",
-   "es_419": "Harpes veldian"
+   "es_419": "Harpes veldian",
+   "series": "769195136"
   },
   "it02/00/0028": {
    "en": "Hope Daggers",
@@ -2177,7 +3065,8 @@
    "pt_BR": "Adagas da Esperança",
    "ar": "خناجر الأمل 1",
    "th": "มีดคู่โฮป",
-   "es_419": "Dagas esperanza"
+   "es_419": "Dagas esperanza",
+   "series": "1"
   },
   "it02/00/0029": {
    "en": "Morning Dawn",
@@ -2194,7 +3083,8 @@
    "pt_BR": "Alvorecer",
    "ar": "فجر الصباح 1",
    "th": "รุ่งอรุณ",
-   "es_419": "Hojas amanecer"
+   "es_419": "Hojas amanecer",
+   "series": "-1175600512"
   },
   "it02/00/0031": {
    "en": "Cosmoloid Wings",
@@ -2228,7 +3118,8 @@
    "pt_BR": "Duplas-machadinhas",
    "ar": "المعاول المزدوجة 1",
    "th": "ขวานคู่",
-   "es_419": "Hachuelas dobles"
+   "es_419": "Hachuelas dobles",
+   "series": "2"
   },
   "it02/01/0004": {
    "en": "Bone Hatchets",
@@ -2245,7 +3136,8 @@
    "pt_BR": "Machadinhas Ósseas",
    "ar": "المعاول العظمية 1",
    "th": "ขวานคู่กระดูก",
-   "es_419": "Hachuelas óseas"
+   "es_419": "Hachuelas óseas",
+   "series": "-1365154048"
   },
   "it02/10/0000": {
    "en": "Twin Albiraths",
@@ -2262,7 +3154,8 @@
    "pt_BR": "Alviraths Gêmeas",
    "ar": "البيراث مزدوج 1",
    "th": "อัลบิราธคู่",
-   "es_419": "Albiraths gemelos"
+   "es_419": "Albiraths gemelos",
+   "series": "520158048"
   },
   "it02/10/0001": {
    "en": "Chthonian Kusarigamas",
@@ -2279,7 +3172,8 @@
    "pt_BR": "Kusarigamas Ctonianas",
    "ar": "كوساريجاماس كاثوني 1",
    "th": "เคียวติดโซ่คู่ใต้พิภพ",
-   "es_419": "Kusarigamas chthonianas"
+   "es_419": "Kusarigamas chthonianas",
+   "series": "756004224"
   },
   "it02/10/0002": {
    "en": "Dosha Guardflayers",
@@ -2296,7 +3190,8 @@
    "pt_BR": "Dilaceguardas Dosha",
    "ar": "دوشا الحارس الساحق 1",
    "th": "ดาบเฉือนพิทักษ์โดชา",
-   "es_419": "Azotaguardias Dosha"
+   "es_419": "Azotaguardias Dosha",
+   "series": "555478144"
   },
   "it02/10/0003": {
    "en": "Whirling Fulgur",
@@ -2313,7 +3208,8 @@
    "pt_BR": "Fulgor Rodopiante",
    "ar": "دوّار رعدي 1",
    "th": "ฟูลเกอร์ฟันหมุน",
-   "es_419": "Fulgur vertiginoso"
+   "es_419": "Fulgur vertiginoso",
+   "series": "1002649728"
   },
   "it02/10/0004": {
    "en": "Artian Edges",
@@ -2509,7 +3405,8 @@
    "pt_BR": "Fendesina Dosha",
    "ar": "دوشا ساطور الأقدار 1",
    "th": "ดาบพิฆาตชะตาโดชา",
-   "es_419": "Rompedestinos Dosha"
+   "es_419": "Rompedestinos Dosha",
+   "series": "-492617504"
   },
   "it03/00/0001": {
    "en": "Fatecleaver Kimkemush",
@@ -2526,7 +3423,8 @@
    "pt_BR": "Fendesina Kimkemush",
    "ar": "كيمكموش ساطور الأقدار",
    "th": "คิมคิมุชพิฆาตชะตา",
-   "es_419": "Kimkemush rompedestinos"
+   "es_419": "Kimkemush rompedestinos",
+   "series": "-492617504"
   },
   "it03/00/0002": {
    "en": "Khanga Edge",
@@ -2543,7 +3441,8 @@
    "pt_BR": "Gume Khanga",
    "ar": "شفرة خانجا 1",
    "th": "คานกาเอดจ์",
-   "es_419": "Hoja Khanga"
+   "es_419": "Hoja Khanga",
+   "series": "1228067456"
   },
   "it03/00/0003": {
    "en": "Hope Edge",
@@ -2560,7 +3459,8 @@
    "pt_BR": "Gume da Esperança",
    "ar": "شفرة الأمل 1",
    "th": "โฮปเอดจ์",
-   "es_419": "Filo esperanza"
+   "es_419": "Filo esperanza",
+   "series": "1"
   },
   "it03/00/0004": {
    "en": "Quematrice Lima",
@@ -2577,7 +3477,8 @@
    "pt_BR": "Lima Quematrice",
    "ar": "ليما كيماتريس 1",
    "th": "เคมาทริซลิมา",
-   "es_419": "Lima Quematrice"
+   "es_419": "Lima Quematrice",
+   "series": "-1281946368"
   },
   "it03/00/0005": {
    "en": "Firetrail Ferrocere",
@@ -2594,7 +3495,8 @@
    "pt_BR": "Ferrocere Trilhafogo",
    "ar": "فيروسير الذيل الناري",
    "th": "เฟโรเชธารอัคคี",
-   "es_419": "Ferrocere de fuego"
+   "es_419": "Ferrocere de fuego",
+   "series": "-1281946368"
   },
   "it03/00/0006": {
    "en": "Barina Flamberge",
@@ -2611,7 +3513,8 @@
    "pt_BR": "Flamberge Barina",
    "ar": "سيف بارينا المموج 1",
    "th": "บารินาเฟลมเบิร์ก",
-   "es_419": "Flamígera Barina"
+   "es_419": "Flamígera Barina",
+   "series": "-1246963200"
   },
   "it03/00/0007": {
    "en": "Lala Ornithocton",
@@ -2628,7 +3531,8 @@
    "pt_BR": "Lala Ornithocton",
    "ar": "أورنيثوكتون لالا",
    "th": "ลาลาออร์นิทฮอคทอน",
-   "es_419": "Ornithoctonus Lala"
+   "es_419": "Ornithoctonus Lala",
+   "series": "-1246963200"
   },
   "it03/00/0008": {
    "en": "Uth Khlunda",
@@ -2645,7 +3549,8 @@
    "pt_BR": "Uth Khlunda",
    "ar": "خلوندا أوث 1",
    "th": "อุธคลุนดา",
-   "es_419": "Uth Khlunda"
+   "es_419": "Uth Khlunda",
+   "series": "501778656"
   },
   "it03/00/0009": {
    "en": "Rompo Hacker",
@@ -2662,7 +3567,8 @@
    "pt_BR": "Dissecador Rompo",
    "ar": "معول رومبو المخترق 1",
    "th": "ดาบเลื่อยรอมโป",
-   "es_419": "Cortador Rompo"
+   "es_419": "Cortador Rompo",
+   "series": "-89415872"
   },
   "it03/00/0010": {
    "en": "Rey Tonitrus",
@@ -2679,7 +3585,8 @@
    "pt_BR": "Rey Tonitrus",
    "ar": "تونتروس راي 1",
    "th": "เรย์โทนิทรุส",
-   "es_419": "Rey Tonitrus"
+   "es_419": "Rey Tonitrus",
+   "series": "-621613632"
   },
   "it03/00/0011": {
    "en": "Wyvern Blade \"Verde\"",
@@ -2696,7 +3603,8 @@
    "pt_BR": "Serpe-lâmina \"Verde\"",
    "ar": "نصل الوايفرن الأخضر 1",
    "th": "ดาบไวเวิร์น \"เขียวขจี\"",
-   "es_419": "Hoja wyvern \"Verde\""
+   "es_419": "Hoja wyvern \"Verde\"",
+   "series": "-2118986496"
   },
   "it03/00/0012": {
    "en": "Wyvern Blade \"Blood\"",
@@ -2713,7 +3621,8 @@
    "pt_BR": "Serpe-lâmina \"Sangue\"",
    "ar": "نصل الوايفرن الأحمر 1",
    "th": "ดาบไวเวิร์น \"โลหิต\"",
-   "es_419": "Hoja wyvern \"Sangre\""
+   "es_419": "Hoja wyvern \"Sangre\"",
+   "series": "-622134208"
   },
   "it03/00/0013": {
    "en": "Stahlfakt",
@@ -2730,7 +3639,8 @@
    "pt_BR": "Stahlfakt",
    "ar": "حقيقة الفولاذ",
    "th": "สตาห์ลฟากท์",
-   "es_419": "Stahlfakt"
+   "es_419": "Stahlfakt",
+   "series": "861502784"
   },
   "it03/00/0014": {
    "en": "Blood Cry",
@@ -2747,7 +3657,8 @@
    "pt_BR": "Grito Sangrento",
    "ar": "صيحة الدم 1",
    "th": "โลหิตร่ำไห้",
-   "es_419": "Grito sangriento"
+   "es_419": "Grito sangriento",
+   "series": "128739328"
   },
   "it03/00/0015": {
    "en": "Windclaw Blade",
@@ -2764,7 +3675,8 @@
    "pt_BR": "Lâmina Arranhavento",
    "ar": "نصل مخلب الرياح 1",
    "th": "ดาบกรงเล็บสายลม",
-   "es_419": "Hoja garraviento"
+   "es_419": "Hoja garraviento",
+   "series": "-6931531"
   },
   "it03/00/0016": {
    "en": "Scavenger Pickaxe",
@@ -2781,7 +3693,8 @@
    "pt_BR": "Picareta Catador",
    "ar": "بلطة النبّاش",
    "th": "อีเต้อนักขุดแร่",
-   "es_419": "Pico carroñero"
+   "es_419": "Pico carroñero",
+   "series": "-547584512"
   },
   "it03/00/0018": {
    "en": "Thunderclap",
@@ -2798,7 +3711,8 @@
    "pt_BR": "Trovoada",
    "ar": "قصف الرعد 1",
    "th": "สายฟ้าคำราม",
-   "es_419": "Tronido"
+   "es_419": "Tronido",
+   "series": "-1122003456"
   },
   "it03/00/0019": {
    "en": "Blanberge",
@@ -2815,7 +3729,8 @@
    "pt_BR": "Blanbérgia",
    "ar": "بلانبيرج 1",
    "th": "บลันเบิร์ก",
-   "es_419": "Espada blamígera"
+   "es_419": "Espada blamígera",
+   "series": "1226118784"
   },
   "it03/00/0020": {
    "en": "Headsman's Hamus",
@@ -2849,7 +3764,8 @@
    "pt_BR": "Ensis Veldiana G.",
    "ar": "إنسيس فيلديان حارس 1",
    "th": "ก. เวลเดียนเอนซิส",
-   "es_419": "Ensis veldian G."
+   "es_419": "Ensis veldian G.",
+   "series": "559385600"
   },
   "it03/00/0022": {
    "en": "Zoh Rafel",
@@ -2866,7 +3782,8 @@
    "pt_BR": "Zoh Rafel",
    "ar": "زو رافيل 1",
    "th": "โซห์ราเฟล",
-   "es_419": "Zoh Rafel"
+   "es_419": "Zoh Rafel",
+   "series": "146353744"
   },
   "it03/00/0024": {
    "en": "Veldian Ensis",
@@ -2883,7 +3800,8 @@
    "pt_BR": "Ensis Veldiana",
    "ar": "إنسيس فيلديان 1",
    "th": "เวลเดียนเอนซิส",
-   "es_419": "Ensis veldian"
+   "es_419": "Ensis veldian",
+   "series": "769195136"
   },
   "it03/00/0025": {
    "en": "Kakaru Kumo Naki",
@@ -2900,7 +3818,8 @@
    "pt_BR": "Kakaru Kumo Naki",
    "ar": "كاكارو كومو ناكي 1",
    "th": "คาคารุคูโมนากิ",
-   "es_419": "Kakaru Kumo Naki"
+   "es_419": "Kakaru Kumo Naki",
+   "series": "-1175600512"
   },
   "it03/00/0028": {
    "en": "Cosmoloid Edge",
@@ -2934,7 +3853,8 @@
    "pt_BR": "Lâmina Estrela Lazúli",
    "ar": "نصل نجمي لازوردي",
    "th": "ดาบดาวสีคราม",
-   "es_419": "Hoja estrella azur"
+   "es_419": "Hoja estrella azur",
+   "series": "232774032"
   },
   "it03/01/0000": {
    "en": "Iron Katana",
@@ -2951,7 +3871,8 @@
    "pt_BR": "Katana de Ferro",
    "ar": "كاتانا الحديدي",
    "th": "คาตานะเหล็ก",
-   "es_419": "Katana de hierro"
+   "es_419": "Katana de hierro",
+   "series": "2"
   },
   "it03/01/0002": {
    "en": "Keen Edge",
@@ -2968,7 +3889,8 @@
    "pt_BR": "Gume Aguçado",
    "ar": "الحدّ الثاقب",
    "th": "คมดาบปลิดชีพ",
-   "es_419": "Hoja afilada"
+   "es_419": "Hoja afilada",
+   "series": "2"
   },
   "it03/01/0004": {
    "en": "Bone Shotel",
@@ -2985,7 +3907,8 @@
    "pt_BR": "Shotel Óssea",
    "ar": "شوتل عظمي 1",
    "th": "ดาบโค้งกระดูก",
-   "es_419": "Shotel óseo"
+   "es_419": "Shotel óseo",
+   "series": "-1365154048"
   },
   "it03/10/0000": {
    "en": "Wyvern Blade \"Ash\"",
@@ -3002,7 +3925,8 @@
    "pt_BR": "Serpe-lâmina \"Cinzas\"",
    "ar": "نصل الوايفرن \"رماد\" 1",
    "th": "ดาบไวเวิร์น \"เถ้าธุลี\"",
-   "es_419": "Hoja wyvern \"Ceniza\""
+   "es_419": "Hoja wyvern \"Ceniza\"",
+   "series": "520158048"
   },
   "it03/10/0001": {
    "en": "Dosha Gravecleaver",
@@ -3019,7 +3943,8 @@
    "pt_BR": "Fendecovas Dosha",
    "ar": "دوشا ساطور القبور 1",
    "th": "ดาบสาปส่งโดชา",
-   "es_419": "Rompetumbas Dosha"
+   "es_419": "Rompetumbas Dosha",
+   "series": "555478144"
   },
   "it03/10/0002": {
    "en": "Gnashing Fulgur",
@@ -3036,7 +3961,8 @@
    "pt_BR": "Fulgor Rangedor",
    "ar": "الصرير الرعدي 1",
    "th": "ฟูลเกอร์ฝังเขี้ยว",
-   "es_419": "Fulgur triturador"
+   "es_419": "Fulgur triturador",
+   "series": "1002649728"
   },
   "it03/10/0003": {
    "en": "Artian Saber",
@@ -3232,7 +4158,8 @@
    "pt_BR": "A-chata-dor",
    "ar": "مضرب تشاتا 1",
    "th": "ค้อนหนามชาตา",
-   "es_419": "Chatamaza"
+   "es_419": "Chatamaza",
+   "series": "1028911680"
   },
   "it04/00/0001": {
    "en": "Shrouded Aghaturi",
@@ -3249,7 +4176,8 @@
    "pt_BR": "Aghaturi Velado",
    "ar": "أغاتورى مُغلف",
    "th": "อากาทูรีอำพราง",
-   "es_419": "Aghaturi amortajado"
+   "es_419": "Aghaturi amortajado",
+   "series": "1028911680"
   },
   "it04/00/0002": {
    "en": "Hope Hammer",
@@ -3266,7 +4194,8 @@
    "pt_BR": "Martelo da Esperança",
    "ar": "مطرقة الأمل 1",
    "th": "ค้อนโฮป",
-   "es_419": "Martillo esperanza"
+   "es_419": "Martillo esperanza",
+   "series": "1"
   },
   "it04/00/0004": {
    "en": "Jail Hammer",
@@ -3283,7 +4212,8 @@
    "pt_BR": "Martelo Aprisionador",
    "ar": "مطرقة السجن 1",
    "th": "ค้อนจองจำ",
-   "es_419": "Martillo carcelario"
+   "es_419": "Martillo carcelario",
+   "series": "-1616428288"
   },
   "it04/00/0005": {
    "en": "Balahara Hammer",
@@ -3300,7 +4230,8 @@
    "pt_BR": "Martelo de Balahara",
    "ar": "مطرقة بالاهارا 1",
    "th": "ค้อนบาลาฮารา",
-   "es_419": "Martillo de Balahara"
+   "es_419": "Martillo de Balahara",
+   "series": "-1830241664"
   },
   "it04/00/0006": {
    "en": "Sandsea Siamitiya",
@@ -3317,7 +4248,8 @@
    "pt_BR": "Siamitiya Mar d'Areia",
    "ar": "سيامتيا بحر الرمال",
    "th": "สยามิติยาทะเลทราย",
-   "es_419": "Mararena Siamitiya"
+   "es_419": "Mararena Siamitiya",
+   "series": "-1830241664"
   },
   "it04/00/0007": {
    "en": "Rompo Wrecker",
@@ -3334,7 +4266,8 @@
    "pt_BR": "Esmagador Rompo",
    "ar": "معول رومبو الهدّام 1",
    "th": "ค้อนหงอนรอมโป",
-   "es_419": "Rompodestructor"
+   "es_419": "Rompodestructor",
+   "series": "-89415872"
   },
   "it04/00/0008": {
    "en": "Red Bludgeon",
@@ -3351,7 +4284,8 @@
    "pt_BR": "Tacape Rubro",
    "ar": "دبّوس أحمر 1",
    "th": "ค้อนแดงหัวมน",
-   "es_419": "Cachiporra roja"
+   "es_419": "Cachiporra roja",
+   "series": "-622134208"
   },
   "it04/00/0009": {
    "en": "Wuchtblick",
@@ -3368,7 +4302,8 @@
    "pt_BR": "Wuchtblick",
    "ar": "وهج الطاقة 1",
    "th": "วุคท์บลิค",
-   "es_419": "Ojo poderoso"
+   "es_419": "Ojo poderoso",
+   "series": "861502784"
   },
   "it04/00/0010": {
    "en": "Cluster Hammer",
@@ -3385,7 +4320,8 @@
    "pt_BR": "Martelo Fragmentador",
    "ar": "المطرقة العنقودية 1",
    "th": "ค้อนคลัสเตอร์",
-   "es_419": "Martillo de racimo"
+   "es_419": "Martillo de racimo",
+   "series": "128739328"
   },
   "it04/00/0011": {
    "en": "Nu Pulpo",
@@ -3402,7 +4338,8 @@
    "pt_BR": "Nu Pulpo",
    "ar": "بولبو نو 1",
    "th": "นูปูลโป",
-   "es_419": "Nu Pulpo"
+   "es_419": "Nu Pulpo",
+   "series": "401764448"
   },
   "it04/00/0013": {
    "en": "Kut-Ku Pick",
@@ -3419,7 +4356,8 @@
    "pt_BR": "Picareta de Kut-Ku",
    "ar": "أداة انتزاع كوت-كو 1",
    "th": "ค้อนหงอนคุท-คู",
-   "es_419": "Pico de Kut-Ku"
+   "es_419": "Pico de Kut-Ku",
+   "series": "1239485824"
   },
   "it04/00/0014": {
    "en": "Venom Monster",
@@ -3436,7 +4374,8 @@
    "pt_BR": "Monstro Venenoso",
    "ar": "الوحش السام 1",
    "th": "อสูรกายพิษ",
-   "es_419": "Monstruo venenoso"
+   "es_419": "Monstruo venenoso",
+   "series": "1049075776"
   },
   "it04/00/0015": {
    "en": "Vortex Hammer",
@@ -3453,7 +4392,8 @@
    "pt_BR": "Martelo Vórtice",
    "ar": "مطرقة الدوامة 1",
    "th": "ค้อนวังวน",
-   "es_419": "Martillo vórtice"
+   "es_419": "Martillo vórtice",
+   "series": "-1122003456"
   },
   "it04/00/0016": {
    "en": "Shell Hammer",
@@ -3470,7 +4410,8 @@
    "pt_BR": "Martelo de Casco",
    "ar": "مطرقة الصَدفة 1",
    "th": "ค้อนกระสุน",
-   "es_419": "Martillo acorazado"
+   "es_419": "Martillo acorazado",
+   "series": "1094733056"
   },
   "it04/00/0017": {
    "en": "Blan Gada",
@@ -3487,7 +4428,8 @@
    "pt_BR": "Blan Gada",
    "ar": "غادا بلان 1",
    "th": "บลันกาดา",
-   "es_419": "Blan Gada"
+   "es_419": "Blan Gada",
+   "series": "1226118784"
   },
   "it04/00/0018": {
    "en": "Bound Admonition",
@@ -3521,7 +4463,8 @@
    "pt_BR": "Malleus Veldiano G.",
    "ar": "مطرقة فيلديان حارس 1",
    "th": "ก. เวลเดียนมัลเลอุส",
-   "es_419": "Malleus veldian G."
+   "es_419": "Malleus veldian G.",
+   "series": "559385600"
   },
   "it04/00/0020": {
    "en": "Purity Hammer",
@@ -3538,7 +4481,8 @@
    "pt_BR": "Martelo da Pureza",
    "ar": "مطرقة النقاء 1",
    "th": "ค้อนพิสุทธิ์",
-   "es_419": "Martillo de pureza"
+   "es_419": "Martillo de pureza",
+   "series": "-1175600512"
   },
   "it04/00/0021": {
    "en": "Jin Dhauda",
@@ -3555,7 +4499,8 @@
    "pt_BR": "Jin Dhauda",
    "ar": "داودا جين 1",
    "th": "จินดาวดา",
-   "es_419": "Jin Dhauda"
+   "es_419": "Jin Dhauda",
+   "series": "-1346940416"
   },
   "it04/00/0022": {
    "en": "Nihil Hammer",
@@ -3572,7 +4517,8 @@
    "pt_BR": "Martelo Nihil",
    "ar": "مطرقة نيهيل 1",
    "th": "ค้อนนิฮิล",
-   "es_419": "Martillo Nihil"
+   "es_419": "Martillo Nihil",
+   "series": "-1680519296"
   },
   "it04/00/0023": {
    "en": "Zoh Uria",
@@ -3589,7 +4535,8 @@
    "pt_BR": "Zoh Uria",
    "ar": "زو أوريا 1",
    "th": "โซห์ยูไรอา",
-   "es_419": "Zoh Uria"
+   "es_419": "Zoh Uria",
+   "series": "146353744"
   },
   "it04/00/0025": {
    "en": "Veldian Malleus",
@@ -3606,7 +4553,8 @@
    "pt_BR": "Malleus Veldiano",
    "ar": "مطرقة فيلديان 1",
    "th": "เวลเดียนมัลเลอุส",
-   "es_419": "Malleus veldian"
+   "es_419": "Malleus veldian",
+   "series": "769195136"
   },
   "it04/00/0026": {
    "en": "Graviton Hammer",
@@ -3623,7 +4571,8 @@
    "pt_BR": "Martelo Gráviton",
    "ar": "مطرقة جرافيتون",
    "th": "ค้อนกราวิตอน",
-   "es_419": "Martillo gravitón"
+   "es_419": "Martillo gravitón",
+   "series": "1094733056"
   },
   "it04/00/0029": {
    "en": "Matraca Hammer",
@@ -3640,7 +4589,8 @@
    "pt_BR": "Martelo Matraca",
    "ar": "مطرقة ماتراكا 1",
    "th": "ค้อนมาทรากา",
-   "es_419": "Martillo Matraca"
+   "es_419": "Martillo Matraca",
+   "series": "1228067456"
   },
   "it04/00/0033": {
    "en": "Cosmoloid Collapse",
@@ -3674,7 +4624,8 @@
    "pt_BR": "Martelo de Ferro",
    "ar": "المطرقة الحديدية 1",
    "th": "ค้อนเหล็ก",
-   "es_419": "Martillo de hierro"
+   "es_419": "Martillo de hierro",
+   "series": "2"
   },
   "it04/01/0003": {
    "en": "Bone Bludgeon",
@@ -3691,7 +4642,8 @@
    "pt_BR": "Espancador Ósseo",
    "ar": "دبّوس العظام 1",
    "th": "ค้อนหัวมนกระดูก",
-   "es_419": "Cachiporra ósea"
+   "es_419": "Cachiporra ósea",
+   "series": "-1365154048"
   },
   "it04/10/0000": {
    "en": "Albirath Bludgeon",
@@ -3708,7 +4660,8 @@
    "pt_BR": "Espancador Alvirath",
    "ar": "دبّوس ألبيراث 1",
    "th": "ค้อนหัวมนอัลบิราธ",
-   "es_419": "Mazo de Albirath"
+   "es_419": "Mazo de Albirath",
+   "series": "520158048"
   },
   "it04/10/0001": {
    "en": "Crashing Fulgur",
@@ -3725,7 +4678,8 @@
    "pt_BR": "Fulgor Estrondoso",
    "ar": "ساحقة رعدية 1",
    "th": "ฟูลเกอร์บดขยี้",
-   "es_419": "Fulgur aplastante"
+   "es_419": "Fulgur aplastante",
+   "series": "1002649728"
   },
   "it04/10/0002": {
    "en": "Artian Hammer",
@@ -3921,7 +4875,8 @@
    "pt_BR": "Berrante de Balahara",
    "ar": "قرن بالاهارا 1",
    "th": "ขลุ่ยค้อนบาลาฮารา",
-   "es_419": "Cuerno de Balahara"
+   "es_419": "Cuerno de Balahara",
+   "series": "-1830241664"
   },
   "it05/00/0001": {
    "en": "Sandsea Ghantisil",
@@ -3938,7 +4893,8 @@
    "pt_BR": "Ghantisil Mar d'Areia",
    "ar": "غانتيسيل بحر الرمال",
    "th": "กาห์นทิซิลทะเลทราย",
-   "es_419": "Ghantisil del Mararena"
+   "es_419": "Ghantisil del Mararena",
+   "series": "-1830241664"
   },
   "it05/00/0002": {
    "en": "Dosha Farsounder",
@@ -3955,7 +4911,8 @@
    "pt_BR": "Rugidistante Dosha",
    "ar": "دوشا السونار الأمامي 1",
    "th": "ขลุ่ยกังวานไกลโดชา",
-   "es_419": "Lejosonora Dosha"
+   "es_419": "Lejosonora Dosha",
+   "series": "-492617504"
   },
   "it05/00/0003": {
    "en": "Farsounder Honga",
@@ -3972,7 +4929,8 @@
    "pt_BR": "Rugidistante Honga",
    "ar": "هونغا السونار الأمامي",
    "th": "ฮองกากังวานไกล",
-   "es_419": "Honga lejosonora"
+   "es_419": "Honga lejosonora",
+   "series": "-492617504"
   },
   "it05/00/0004": {
    "en": "Hope Horn",
@@ -3989,7 +4947,8 @@
    "pt_BR": "Berrante da Esperança",
    "ar": "قرن الأمل 1",
    "th": "ขลุ่ยค้อนโฮป",
-   "es_419": "Cuerno esperanza"
+   "es_419": "Cuerno esperanza",
+   "series": "1"
   },
   "it05/00/0005": {
    "en": "War Bongo",
@@ -4006,7 +4965,8 @@
    "pt_BR": "Bongo de Guerra",
    "ar": "طبول الحرب 1",
    "th": "วอร์บองโก",
-   "es_419": "Bongo de guerra"
+   "es_419": "Bongo de guerra",
+   "series": "-772890752"
   },
   "it05/00/0006": {
    "en": "Poisoned Capri",
@@ -4023,7 +4983,8 @@
    "pt_BR": "Capri Envenenada",
    "ar": "كابري المُسمم 1",
    "th": "คาปรีอาบพิษ",
-   "es_419": "Capri venenoso"
+   "es_419": "Capri venenoso",
+   "series": "1049075776"
   },
   "it05/00/0007": {
    "en": "Lagia Horn",
@@ -4040,7 +5001,8 @@
    "pt_BR": "Berrante de Lagia",
    "ar": "قرن لاغيا 1",
    "th": "ขลุ่ยค้อนลาเกีย",
-   "es_419": "Cuerno de Lagia"
+   "es_419": "Cuerno de Lagia",
+   "series": "-1122003456"
   },
   "it05/00/0008": {
    "en": "Rey Perun",
@@ -4057,7 +5019,8 @@
    "pt_BR": "Rey Perun",
    "ar": "بيرون راي 1",
    "th": "เรย์เปรุน",
-   "es_419": "Rey Perun"
+   "es_419": "Rey Perun",
+   "series": "-621613632"
   },
   "it05/00/0009": {
    "en": "Valkyrie Chordmaker",
@@ -4074,7 +5037,8 @@
    "pt_BR": "Acordeão Valquiriano",
    "ar": "جرس فالكري 1",
    "th": "ขลุ่ยค้อนบรรเลงวาลคิรี",
-   "es_419": "Armonía valquírica"
+   "es_419": "Armonía valquírica",
+   "series": "-2118986496"
   },
   "it05/00/0010": {
    "en": "Flame Feroce",
@@ -4091,7 +5055,8 @@
    "pt_BR": "Feroce Ígnea",
    "ar": "النيران الشرسة 1",
    "th": "เฟลมเฟโรเช",
-   "es_419": "Llama feroz"
+   "es_419": "Llama feroz",
+   "series": "-622134208"
   },
   "it05/00/0011": {
    "en": "Kummerklang",
@@ -4108,7 +5073,8 @@
    "pt_BR": "Kummerklang",
    "ar": "الصرخة المدوية 1",
    "th": "คุมเมอร์คลังก์",
-   "es_419": "Kummerklang"
+   "es_419": "Kummerklang",
+   "series": "861502784"
   },
   "it05/00/0012": {
    "en": "Ajara Reverberator",
@@ -4125,7 +5091,8 @@
    "pt_BR": "Reverberador Ajara",
    "ar": "مردد أصداء أجارا 1",
    "th": "ขลุ่ยกึกก้องอาจารา",
-   "es_419": "Reverberador Ajara"
+   "es_419": "Reverberador Ajara",
+   "series": "948173312"
   },
   "it05/00/0013": {
    "en": "Poetic Bell",
@@ -4142,7 +5109,8 @@
    "pt_BR": "Sino Poético",
    "ar": "جرس شعري 1",
    "th": "ระฆังลำนำ",
-   "es_419": "Campana poética"
+   "es_419": "Campana poética",
+   "series": "-1175600512"
   },
   "it05/00/0015": {
    "en": "Kut-Ku's Song",
@@ -4159,7 +5127,8 @@
    "pt_BR": "Canção de Kut-Ku",
    "ar": "أغنية كوت-كو 1",
    "th": "คุท-คูขับขาน",
-   "es_419": "Canción de Kut-Ku"
+   "es_419": "Canción de Kut-Ku",
+   "series": "1239485824"
   },
   "it05/00/0016": {
    "en": "Vadya Muse",
@@ -4176,7 +5145,8 @@
    "pt_BR": "Musa de Vadya",
    "ar": "فاديا ميوز 1",
    "th": "วาทยาบันดาลใจ",
-   "es_419": "Musa Vadya"
+   "es_419": "Musa Vadya",
+   "series": "1228067456"
   },
   "it05/00/0017": {
    "en": "Onyx Choros",
@@ -4210,7 +5180,8 @@
    "pt_BR": "Sibilus Veldiano G.",
    "ar": "سيبيلوس فيلديان حارس 1",
    "th": "ก. เวลเดียนซิบิลุส",
-   "es_419": "Sibilus veldian G."
+   "es_419": "Sibilus veldian G.",
+   "series": "559385600"
   },
   "it05/00/0019": {
    "en": "Jin Dhaang",
@@ -4227,7 +5198,8 @@
    "pt_BR": "Jin Dhaang",
    "ar": "جين داهانغ 1",
    "th": "จินดาอัง",
-   "es_419": "Jin Dhaang"
+   "es_419": "Jin Dhaang",
+   "series": "-1346940416"
   },
   "it05/00/0020": {
    "en": "Nihil Chord",
@@ -4244,7 +5216,8 @@
    "pt_BR": "Acorde Nihil",
    "ar": "وتر نيهيل 1",
    "th": "เครื่องสายนิฮิล",
-   "es_419": "Acorde Nihil"
+   "es_419": "Acorde Nihil",
+   "series": "-1680519296"
   },
   "it05/00/0021": {
    "en": "Zoh Gariel",
@@ -4261,7 +5234,8 @@
    "pt_BR": "Zoh Gariel",
    "ar": "زو غاريل 1",
    "th": "โซห์การิเอล",
-   "es_419": "Zoh Gariel"
+   "es_419": "Zoh Gariel",
+   "series": "146353744"
   },
   "it05/00/0024": {
    "en": "Veldian Sibilus",
@@ -4278,7 +5252,8 @@
    "pt_BR": "Sibilus Veldiano",
    "ar": "سيبيلوس فيلديان 1",
    "th": "เวลเดียนซิบิลุส",
-   "es_419": "Sibilus veldian"
+   "es_419": "Sibilus veldian",
+   "series": "769195136"
   },
   "it05/00/0025": {
    "en": "Cosmoloid Gjallar",
@@ -4312,7 +5287,8 @@
    "pt_BR": "Vítreo Real",
    "ar": "الزجاج الملكي",
    "th": "กลาสรอแยล",
-   "es_419": "Cristal real"
+   "es_419": "Cristal real",
+   "series": "1496386176"
   },
   "it05/01/0001": {
    "en": "Bone Horn",
@@ -4329,7 +5305,8 @@
    "pt_BR": "Berrante Ósseo",
    "ar": "قرن العظام 1",
    "th": "ขลุ่ยค้อนกระดูก",
-   "es_419": "Cuerno óseo"
+   "es_419": "Cuerno óseo",
+   "series": "-1365154048"
   },
   "it05/01/0002": {
    "en": "Metal Bagpipe",
@@ -4346,7 +5323,8 @@
    "pt_BR": "Gaita de Fole Metálica",
    "ar": "مزمار القربة المعدني 1",
    "th": "ปี่สก็อตโลหะ",
-   "es_419": "Gaita metálica"
+   "es_419": "Gaita metálica",
+   "series": "2"
   },
   "it05/01/0004": {
    "en": "Sonic Horn",
@@ -4363,7 +5341,8 @@
    "pt_BR": "Berrante Sônico",
    "ar": "قرن سونيك 1",
    "th": "ขลุ่ยค้อนคลื่นเสียง",
-   "es_419": "Cuerno sónico"
+   "es_419": "Cuerno sónico",
+   "series": "1496386176"
   },
   "it05/10/0000": {
    "en": "Albirath Feroce",
@@ -4380,7 +5359,8 @@
    "pt_BR": "Feroce Alvirath",
    "ar": "فوريس ألبيراث 1",
    "th": "อัลบิราธเฟโรเช",
-   "es_419": "Albirath feroz"
+   "es_419": "Albirath feroz",
+   "series": "520158048"
   },
   "it05/10/0001": {
    "en": "Dosha Grudgesounder",
@@ -4397,7 +5377,8 @@
    "pt_BR": "Roncoroso Dosha",
    "ar": "دوشا سابر الحقد 1",
    "th": "ขลุ่ยเสียงอาฆาตโดชา",
-   "es_419": "Agraviosonora Dosha"
+   "es_419": "Agraviosonora Dosha",
+   "series": "555478144"
   },
   "it05/10/0002": {
    "en": "Deafening Fulgur",
@@ -4414,7 +5395,8 @@
    "pt_BR": "Fulgor Ensurdecedor",
    "ar": "رعدي مُهلِك للأذنين 1",
    "th": "ฟูลเกอร์กัมปนาท",
-   "es_419": "Fulgur ensordecedor"
+   "es_419": "Fulgur ensordecedor",
+   "series": "1002649728"
   },
   "it05/10/0003": {
    "en": "Artian Sounder",
@@ -4610,7 +5592,8 @@
    "pt_BR": "Perfúria Dosha",
    "ar": "حفّار دوشا الشرس 1",
    "th": "หอกทะลวงดุดันโดชา",
-   "es_419": "Perforafuria Dosha"
+   "es_419": "Perforafuria Dosha",
+   "series": "-492617504"
   },
   "it06/00/0001": {
    "en": "Fierceborer Dubhanith",
@@ -4627,7 +5610,8 @@
    "pt_BR": "Perfúria Dubhanith",
    "ar": "حفّار دوبانيث الشرس",
    "th": "ดูบานิธทะลวงดุดัน",
-   "es_419": "Peforafuria Dubhanith"
+   "es_419": "Peforafuria Dubhanith",
+   "series": "-492617504"
   },
   "it06/00/0002": {
    "en": "Balahara Lance",
@@ -4644,7 +5628,8 @@
    "pt_BR": "Lança de Balahara",
    "ar": "رمح بالاهارا 1",
    "th": "หอกบาลาฮารา",
-   "es_419": "Lanza de Balahara"
+   "es_419": "Lanza de Balahara",
+   "series": "-1830241664"
   },
   "it06/00/0003": {
    "en": "Sandsea Prallaya",
@@ -4661,7 +5646,8 @@
    "pt_BR": "Prallaya Mar d'Areia",
    "ar": "برالايا بحر الرمال",
    "th": "พรัลลายาทะเลทราย",
-   "es_419": "Mararena Prallaya"
+   "es_419": "Mararena Prallaya",
+   "series": "-1830241664"
   },
   "it06/00/0004": {
    "en": "Hope Lance",
@@ -4678,7 +5664,8 @@
    "pt_BR": "Lança da Esperança",
    "ar": "رمح الأمل 1",
    "th": "หอกโฮป",
-   "es_419": "Lanza esperanza"
+   "es_419": "Lanza esperanza",
+   "series": "1"
   },
   "it06/00/0005": {
    "en": "Quematrice Lanza",
@@ -4695,7 +5682,8 @@
    "pt_BR": "Lanza Quematrice",
    "ar": "لانزا كيماتريس 1",
    "th": "เคมาทริซแลนซา",
-   "es_419": "Lanza de Quematrice"
+   "es_419": "Lanza de Quematrice",
+   "series": "-1281946368"
   },
   "it06/00/0006": {
    "en": "Firetrail Kaminet",
@@ -4712,7 +5700,8 @@
    "pt_BR": "Kaminet Trilhafogo",
    "ar": "كامينت الذيل الناري",
    "th": "คามิเน็ตธารอัคคี",
-   "es_419": "Kaminet de fuego"
+   "es_419": "Kaminet de fuego",
+   "series": "-1281946368"
   },
   "it06/00/0007": {
    "en": "Barina Sarissa",
@@ -4729,7 +5718,8 @@
    "pt_BR": "Sarissa Barina",
    "ar": "ساريسا بارينا 1",
    "th": "บารินาซาริสซา",
-   "es_419": "Barina Sarissa"
+   "es_419": "Barina Sarissa",
+   "series": "-1246963200"
   },
   "it06/00/0008": {
    "en": "Lala Aviculari",
@@ -4746,7 +5736,8 @@
    "pt_BR": "Lala Aviculari",
    "ar": "أفيكولاري لالا",
    "th": "ลาลาอาวิคิวลารี",
-   "es_419": "Lala Aviculari"
+   "es_419": "Lala Aviculari",
+   "series": "-1246963200"
   },
   "it06/00/0009": {
    "en": "Rompo Piercer",
@@ -4763,7 +5754,8 @@
    "pt_BR": "Perfurador Rompo",
    "ar": "ثاقب رومبو 1",
    "th": "หอกทะลวงรอมโป",
-   "es_419": "Rompoperforador"
+   "es_419": "Rompoperforador",
+   "series": "-89415872"
   },
   "it06/00/0010": {
    "en": "Rey Indra",
@@ -4780,7 +5772,8 @@
    "pt_BR": "Rey Indra",
    "ar": "إندرا راي 1",
    "th": "เรย์อินดรา",
-   "es_419": "Rey Indra"
+   "es_419": "Rey Indra",
+   "series": "-621613632"
   },
   "it06/00/0011": {
    "en": "Red Tail",
@@ -4797,7 +5790,8 @@
    "pt_BR": "Cauda Rubra",
    "ar": "الذيل الأحمر 1",
    "th": "หางแดง",
-   "es_419": "Cola roja"
+   "es_419": "Cola roja",
+   "series": "-622134208"
   },
   "it06/00/0012": {
    "en": "Eiferschild",
@@ -4814,7 +5808,8 @@
    "pt_BR": "Eiferschild",
    "ar": "آسر الأرواح 1",
    "th": "ไอเฟอร์ชิลด์",
-   "es_419": "Escudo digno"
+   "es_419": "Escudo digno",
+   "series": "861502784"
   },
   "it06/00/0013": {
    "en": "Windpierce Lance",
@@ -4831,7 +5826,8 @@
    "pt_BR": "Lança Furavento",
    "ar": "رمح مخترق الرياح 1",
    "th": "หอกทะลวงลม",
-   "es_419": "Lanza perforaviento"
+   "es_419": "Lanza perforaviento",
+   "series": "-6931531"
   },
   "it06/00/0014": {
    "en": "Nu Osminog",
@@ -4848,7 +5844,8 @@
    "pt_BR": "Nu Osminog",
    "ar": "أوسمينوج نو 1",
    "th": "นูออสมิน็อก",
-   "es_419": "Nu Osminog"
+   "es_419": "Nu Osminog",
+   "series": "401764448"
   },
   "it06/00/0015": {
    "en": "Hana Mo Hana Nare",
@@ -4865,7 +5862,8 @@
    "pt_BR": "Hana Mo Hana Nare",
    "ar": "هانا مو هانا ناري 1",
    "th": "ฮานะโมะฮานะนาเระ",
-   "es_419": "Hana Mo Hana Nare"
+   "es_419": "Hana Mo Hana Nare",
+   "series": "-1175600512"
   },
   "it06/00/0017": {
    "en": "Acrus Lance",
@@ -4882,7 +5880,8 @@
    "pt_BR": "Lança de Acrus",
    "ar": "رمح أكروس 1",
    "th": "หอกอาครุส",
-   "es_419": "Lanza Acrus"
+   "es_419": "Lanza Acrus",
+   "series": "-1122003456"
   },
   "it06/00/0018": {
    "en": "Harbah Lance",
@@ -4899,7 +5898,8 @@
    "pt_BR": "Lança Harbah",
    "ar": "رمح حربة 1",
    "th": "หอกฮาร์บาห์",
-   "es_419": "Lanza Harbah"
+   "es_419": "Lanza Harbah",
+   "series": "1228067456"
   },
   "it06/00/0019": {
    "en": "Gravios Spear",
@@ -4916,7 +5916,8 @@
    "pt_BR": "Lança de Gravios",
    "ar": "رمح غرافيوس 1",
    "th": "หอกกราวิออส",
-   "es_419": "Venablo de Gravios"
+   "es_419": "Venablo de Gravios",
+   "series": "1094733056"
   },
   "it06/00/0020": {
    "en": "Aether Pike",
@@ -4950,7 +5951,8 @@
    "pt_BR": "Lancea Veldiana G.",
    "ar": "حربة فيلديان حارس 1",
    "th": "ก. เวลเดียนแลนเซีย",
-   "es_419": "Lancea veldian G."
+   "es_419": "Lancea veldian G.",
+   "series": "559385600"
   },
   "it06/00/0022": {
    "en": "Zoh Sital",
@@ -4967,7 +5969,8 @@
    "pt_BR": "Zoh Sital",
    "ar": "زو سيتال 1",
    "th": "โซห์สิทาล",
-   "es_419": "Zoh Sital"
+   "es_419": "Zoh Sital",
+   "series": "146353744"
   },
   "it06/00/0024": {
    "en": "Veldian Lancea",
@@ -4984,7 +5987,8 @@
    "pt_BR": "Lancea Veldiana",
    "ar": "حربة فيلديان 1",
    "th": "เวลเดียนแลนเซีย",
-   "es_419": "Lancea veldian"
+   "es_419": "Lancea veldian",
+   "series": "769195136"
   },
   "it06/00/0025": {
    "en": "Babel Spear",
@@ -5001,7 +6005,8 @@
    "pt_BR": "Lança de Babel",
    "ar": "رمح بابل",
    "th": "หอกบาเบล",
-   "es_419": "Espina de Babel"
+   "es_419": "Espina de Babel",
+   "series": "-547584512"
   },
   "it06/00/0028": {
    "en": "Cosmoloid Piercer",
@@ -5035,7 +6040,8 @@
    "pt_BR": "Lança de Paladino",
    "ar": "رمح بالادين 1",
    "th": "หอกพาลาดิน",
-   "es_419": "Lanza de paladín"
+   "es_419": "Lanza de paladín",
+   "series": "-547584512"
   },
   "it06/01/0002": {
    "en": "Chrome Drill",
@@ -5052,7 +6058,8 @@
    "pt_BR": "Broca Cromada",
    "ar": "مثقاب الكروم 1",
    "th": "สว่านโครเมียม",
-   "es_419": "Cromotaladro"
+   "es_419": "Cromotaladro",
+   "series": "2"
   },
   "it06/01/0004": {
    "en": "Bone Lance",
@@ -5069,7 +6076,8 @@
    "pt_BR": "Lança Óssea",
    "ar": "الرمح العظمي 1",
    "th": "หอกกระดูก",
-   "es_419": "Lanza ósea"
+   "es_419": "Lanza ósea",
+   "series": "-1365154048"
   },
   "it06/10/0000": {
    "en": "Albirath Tail",
@@ -5086,7 +6094,8 @@
    "pt_BR": "Cauda Alvirath",
    "ar": "ذيل ألبيراث 1",
    "th": "หางอัลบิราธ",
-   "es_419": "Cola de Albirath"
+   "es_419": "Cola de Albirath",
+   "series": "520158048"
   },
   "it06/10/0001": {
    "en": "Chthonian Firewheel",
@@ -5103,7 +6112,8 @@
    "pt_BR": "Roda de Fogo Ctoniana",
    "ar": "عجلة النار الكاثونية 1",
    "th": "กงล้อเพลิงใต้พิภพ",
-   "es_419": "Ignísfera chtoniana"
+   "es_419": "Ignísfera chtoniana",
+   "series": "756004224"
   },
   "it06/10/0002": {
    "en": "Dosha Gloomborer",
@@ -5120,7 +6130,8 @@
    "pt_BR": "Trevadora Dosha",
    "ar": "دوشا مثقاب العتمة 1",
    "th": "หอกทะลวงเงามืดโดชา",
-   "es_419": "Perforatinieblas Dosha"
+   "es_419": "Perforatinieblas Dosha",
+   "series": "555478144"
   },
   "it06/10/0003": {
    "en": "Artian Lance",
@@ -5316,7 +6327,8 @@
    "pt_BR": "Lançarma da Esperança",
    "ar": "بندقية رماح الأمل 1",
    "th": "กันแลนซ์โฮป",
-   "es_419": "Lanza pist. esperanza"
+   "es_419": "Lanza pist. esperanza",
+   "series": "1"
   },
   "it07/00/0001": {
    "en": "Quematrice Culebrina",
@@ -5333,7 +6345,8 @@
    "pt_BR": "Colubrina de Quematrice",
    "ar": "نيزك كيماتريس 1",
    "th": "เคมาทริซคูเลบรินา",
-   "es_419": "Culebrina Quematrice"
+   "es_419": "Culebrina Quematrice",
+   "series": "-1281946368"
   },
   "it07/00/0002": {
    "en": "Firetrail Quemador",
@@ -5350,7 +6363,8 @@
    "pt_BR": "Quemador Trilhafogo",
    "ar": "كيمادور الذيل الناري",
    "th": "เคมาดอร์ธารอัคคี",
-   "es_419": "Quemador de fuego"
+   "es_419": "Quemador de fuego",
+   "series": "-1281946368"
   },
   "it07/00/0003": {
    "en": "Balahara Exploder",
@@ -5367,7 +6381,8 @@
    "pt_BR": "Demolidora de Balahara",
    "ar": "مُفجر بالاهارا 1",
    "th": "หอกระเบิดบาลาฮารา",
-   "es_419": "Máuser de Balahara"
+   "es_419": "Máuser de Balahara",
+   "series": "-1830241664"
   },
   "it07/00/0004": {
    "en": "Sandsea Visponan",
@@ -5384,7 +6399,8 @@
    "pt_BR": "Visponan Mar d'Areia",
    "ar": "فيسبونان بحر الرمال",
    "th": "วิสโพนันทะเลทราย",
-   "es_419": "Visponan Mararena"
+   "es_419": "Visponan Mararena",
+   "series": "-1830241664"
   },
   "it07/00/0005": {
    "en": "Uth Falarmata",
@@ -5401,7 +6417,8 @@
    "pt_BR": "Uth Falarmata",
    "ar": "فالارماتا أوث 1",
    "th": "อุธฟาลาร์มาตา",
-   "es_419": "Uth Falarmata"
+   "es_419": "Uth Falarmata",
+   "series": "501778656"
   },
   "it07/00/0006": {
    "en": "Princess Panoply",
@@ -5418,7 +6435,8 @@
    "pt_BR": "Panóplia da Princesa",
    "ar": "الأميرة بانوبولي 1",
    "th": "อาภรณ์องค์หญิง",
-   "es_419": "Panoplia de princesa"
+   "es_419": "Panoplia de princesa",
+   "series": "-2118986496"
   },
   "it07/00/0007": {
    "en": "Red Rook",
@@ -5435,7 +6453,8 @@
    "pt_BR": "Bastilhão Vermelho",
    "ar": "الرخ الأحمر 1",
    "th": "เรดรุค",
-   "es_419": "Roque rojo"
+   "es_419": "Roque rojo",
+   "series": "-622134208"
   },
   "it07/00/0008": {
    "en": "Tyrannenarm",
@@ -5452,7 +6471,8 @@
    "pt_BR": "Tyrannenarm",
    "ar": "تيرانورم 1",
    "th": "ศาสตราทรราช",
-   "es_419": "Arma tiránica"
+   "es_419": "Arma tiránica",
+   "series": "861502784"
   },
   "it07/00/0009": {
    "en": "Shell Gunberd",
@@ -5469,7 +6489,8 @@
    "pt_BR": "Armabarda Morteira",
    "ar": "بندقية رمح صدفية 1",
    "th": "ง้าวปืนระเบิด",
-   "es_419": "Pistolabarda acorazada"
+   "es_419": "Pistolabarda acorazada",
+   "series": "128739328"
   },
   "it07/00/0010": {
    "en": "Ajara Gunpike",
@@ -5486,7 +6507,8 @@
    "pt_BR": "Espinharma Ajara",
    "ar": "بندقية أشواك أجارا 1",
    "th": "หลาวปืนอาจารา",
-   "es_419": "Pica pistola Ajara"
+   "es_419": "Pica pistola Ajara",
+   "series": "948173312"
   },
   "it07/00/0011": {
    "en": "Ukiyo no Yamiwo",
@@ -5503,7 +6525,8 @@
    "pt_BR": "Ukiyo no Yamiwo",
    "ar": "أوكيو نو ياميو 1",
    "th": "อุคิโยะโนะยามิโอะ",
-   "es_419": "Ukiyo no Yamiwo"
+   "es_419": "Ukiyo no Yamiwo",
+   "series": "-1175600512"
   },
   "it07/00/0013": {
    "en": "Hard Hitter",
@@ -5520,7 +6543,8 @@
    "pt_BR": "Batedor Maciço",
    "ar": "الضاربة الشديدة 1",
    "th": "หอกปืนหนักสะเทือน",
-   "es_419": "Golpe duro"
+   "es_419": "Golpe duro",
+   "series": "1049075776"
   },
   "it07/00/0014": {
    "en": "Lagia Burst",
@@ -5537,7 +6561,8 @@
    "pt_BR": "Estouro de Lagia",
    "ar": "انفجار لاغيا 1",
    "th": "ลาเกียเบิร์สต์",
-   "es_419": "Estallido de Lagia"
+   "es_419": "Estallido de Lagia",
+   "series": "-1122003456"
   },
   "it07/00/0015": {
    "en": "Jaya Gunlance",
@@ -5554,7 +6579,8 @@
    "pt_BR": "Lançarma Jaya",
    "ar": "بندقية رماح جايا 1",
    "th": "กันแลนซ์จายา",
-   "es_419": "Lanza pistola de Jaya"
+   "es_419": "Lanza pistola de Jaya",
+   "series": "1228067456"
   },
   "it07/00/0016": {
    "en": "White Gunlance",
@@ -5571,7 +6597,8 @@
    "pt_BR": "Lançarma Branca",
    "ar": "بندقية رماح بيضاء 1",
    "th": "กันแลนซ์ขาว",
-   "es_419": "Lanza pistola blanca"
+   "es_419": "Lanza pistola blanca",
+   "series": "1094733056"
   },
   "it07/00/0017": {
    "en": "Auguring Omen",
@@ -5605,7 +6632,8 @@
    "pt_BR": "Hasta Veldiana G.",
    "ar": "آستا فيلديان حارس 1",
    "th": "ก. เวลเดียนเฮสตา",
-   "es_419": "Asta veldian G."
+   "es_419": "Asta veldian G.",
+   "series": "559385600"
   },
   "it07/00/0020": {
    "en": "Jin Dhatop",
@@ -5622,7 +6650,8 @@
    "pt_BR": "Jin Dhatop",
    "ar": "جين داهاتوب 1",
    "th": "จินดาทอป",
-   "es_419": "Jin Dhatop"
+   "es_419": "Jin Dhatop",
+   "series": "-1346940416"
   },
   "it07/00/0021": {
    "en": "Zoh Lael",
@@ -5639,7 +6668,8 @@
    "pt_BR": "Zoh Lael",
    "ar": "زو لايل 1",
    "th": "หอกปืนโซห์ลาเอล",
-   "es_419": "Lael Zoh"
+   "es_419": "Lael Zoh",
+   "series": "146353744"
   },
   "it07/00/0023": {
    "en": "Paretic Gunlance",
@@ -5656,7 +6686,8 @@
    "pt_BR": "Lançarma Parética",
    "ar": "بندقية رماح مُشلة 1",
    "th": "กันแลนซ์อัมพาต",
-   "es_419": "Lanza pistola parética"
+   "es_419": "Lanza pistola parética",
+   "series": "-1616428288"
   },
   "it07/00/0024": {
    "en": "Veldian Hasta",
@@ -5673,7 +6704,8 @@
    "pt_BR": "Hasta Veldiana",
    "ar": "آستا فيلديان 1",
    "th": "เวลเดียนเฮสตา",
-   "es_419": "Asta veldian"
+   "es_419": "Asta veldian",
+   "series": "769195136"
   },
   "it07/00/0025": {
    "en": "Cornpopper",
@@ -5690,7 +6722,8 @@
    "pt_BR": "Estouramilho",
    "ar": "كورنبوبر",
    "th": "คอร์นป๊อปเปอร์",
-   "es_419": "Maicera"
+   "es_419": "Maicera",
+   "series": "-547584512"
   },
   "it07/00/0027": {
    "en": "Cosmoloid Burst",
@@ -5724,7 +6757,8 @@
    "pt_BR": "Baioneta Tripla",
    "ar": "الحربة الثلاثية 1",
    "th": "หอกปืนสามคม",
-   "es_419": "Bayoneta triple"
+   "es_419": "Bayoneta triple",
+   "series": "2"
   },
   "it07/01/0004": {
    "en": "Bone Gunlance",
@@ -5741,7 +6775,8 @@
    "pt_BR": "Lançarma Óssea",
    "ar": "بندقية رماح عظمية 1",
    "th": "กันแลนซ์กระดูก",
-   "es_419": "Lanza pistola ósea"
+   "es_419": "Lanza pistola ósea",
+   "series": "-1365154048"
   },
   "it07/10/0000": {
    "en": "Albirath Rook",
@@ -5758,7 +6793,8 @@
    "pt_BR": "Bastilhão Alvirath",
    "ar": "رخ ألبيراث 1",
    "th": "อัลบิราธรุค",
-   "es_419": "Roque de Albirath"
+   "es_419": "Roque de Albirath",
+   "series": "520158048"
   },
   "it07/10/0001": {
    "en": "Artian Cannon",
@@ -5792,7 +6828,8 @@
    "pt_BR": "Fulgor Guerreiro",
    "ar": "رعدي محارب 1",
    "th": "ฟูลเกอร์ออกศึก",
-   "es_419": "Fulgur guerrero"
+   "es_419": "Fulgur guerrero",
+   "series": "1002649728"
   },
   "it07/10/0007": {
    "en": "Auguring Omen Color 1",
@@ -5971,7 +7008,8 @@
    "pt_BR": "Machado da Esperança",
    "ar": "فأس الأمل 1",
    "th": "ขวานโฮป",
-   "es_419": "Hacha esperanza"
+   "es_419": "Hacha esperanza",
+   "series": "1"
   },
   "it08/00/0001": {
    "en": "Barina Hache",
@@ -5988,7 +7026,8 @@
    "pt_BR": "Hache Barina",
    "ar": "فأس بارينا 1",
    "th": "บารินาอาช",
-   "es_419": "Hacha Barina"
+   "es_419": "Hacha Barina",
+   "series": "-1246963200"
   },
   "it08/00/0002": {
    "en": "Lala Selenocosmi",
@@ -6005,7 +7044,8 @@
    "pt_BR": "Lala Selenocosmi",
    "ar": "سيلينوكوسمي لالا",
    "th": "ลาลาเซเลโนคอสมิ",
-   "es_419": "Lala Selenocosmi"
+   "es_419": "Lala Selenocosmi",
+   "series": "-1246963200"
   },
   "it08/00/0003": {
    "en": "Golba Vandal",
@@ -6022,7 +7062,8 @@
    "pt_BR": "Vândalo Golba",
    "ar": "فأس غولبا 1",
    "th": "โกลบาแวนดัล",
-   "es_419": "Golba vandálica"
+   "es_419": "Golba vandálica",
+   "series": "-772890752"
   },
   "it08/00/0004": {
    "en": "Dosha Fleshhacker",
@@ -6039,7 +7080,8 @@
    "pt_BR": "Rasgacarne Dosha",
    "ar": "دوشا مهشم الأجساد 1",
    "th": "ขวานสะบั้นมังสาโดชา",
-   "es_419": "Cortapieles Dosha"
+   "es_419": "Cortapieles Dosha",
+   "series": "-492617504"
   },
   "it08/00/0005": {
    "en": "Fleshhacker Yaogahaac",
@@ -6056,7 +7098,8 @@
    "pt_BR": "Rasgacarne Yaogahaac",
    "ar": "ياوجاهاك مهشم الأجساد",
    "th": "เยากาฮาคสะบั้นมังสา",
-   "es_419": "Yaogahaac cortapieles"
+   "es_419": "Yaogahaac cortapieles",
+   "series": "-492617504"
   },
   "it08/00/0006": {
    "en": "Uth Olacha",
@@ -6073,7 +7116,8 @@
    "pt_BR": "Uth Olacha",
    "ar": "أولاشا أوث 1",
    "th": "อุธโอลาชา",
-   "es_419": "Uth Olacha"
+   "es_419": "Uth Olacha",
+   "series": "501778656"
   },
   "it08/00/0007": {
    "en": "Dragonmaiden Axe",
@@ -6090,7 +7134,8 @@
    "pt_BR": "Machado Draguerreira",
    "ar": "فأس عذراء التنين 1",
    "th": "ขวานธิดามังกร",
-   "es_419": "Hacha dracodoncella"
+   "es_419": "Hacha dracodoncella",
+   "series": "-2118986496"
   },
   "it08/00/0008": {
    "en": "Rath Flamesplitter",
@@ -6107,7 +7152,8 @@
    "pt_BR": "Rompe-chamas de Rath",
    "ar": "راث مُفرق اللهب 1",
    "th": "ขวานผ่าอัคคีราธ",
-   "es_419": "Partellamas Rath"
+   "es_419": "Partellamas Rath",
+   "series": "-622134208"
   },
   "it08/00/0009": {
    "en": "Eisenleib",
@@ -6124,7 +7170,8 @@
    "pt_BR": "Eisenleib",
    "ar": "الفولاذ الأسود 1",
    "th": "แอกซ์ไอเซนไลบ์",
-   "es_419": "Voluntad del cuerpo"
+   "es_419": "Voluntad del cuerpo",
+   "series": "861502784"
   },
   "it08/00/0010": {
    "en": "Windsunder Axe",
@@ -6141,7 +7188,8 @@
    "pt_BR": "Machado Rompeventos",
    "ar": "الفأس الممزقة للريح 1",
    "th": "ขวานสะบั้นสายลม",
-   "es_419": "Hacha rompevientos"
+   "es_419": "Hacha rompevientos",
+   "series": "-6931531"
   },
   "it08/00/0011": {
    "en": "Nu Zhangyu",
@@ -6158,7 +7206,8 @@
    "pt_BR": "Nu Zhangyu",
    "ar": "تشانغو نو 1",
    "th": "นูจางหยู่",
-   "es_419": "Nu Zhangyu"
+   "es_419": "Nu Zhangyu",
+   "series": "401764448"
   },
   "it08/00/0013": {
    "en": "Beak Axe",
@@ -6175,7 +7224,8 @@
    "pt_BR": "Machado de Bico",
    "ar": "فأس المنقار 1",
    "th": "ขวานจะงอย",
-   "es_419": "Hacha pico"
+   "es_419": "Hacha pico",
+   "series": "1239485824"
   },
   "it08/00/0014": {
    "en": "Bolt Axe",
@@ -6192,7 +7242,8 @@
    "pt_BR": "Machado Fulmíneo",
    "ar": "فأس الصاعقة 1",
    "th": "ขวานสายฟ้า",
-   "es_419": "Hacha relámpago"
+   "es_419": "Hacha relámpago",
+   "series": "-1122003456"
   },
   "it08/00/0015": {
    "en": "Aksa Switch",
@@ -6209,7 +7260,8 @@
    "pt_BR": "Trans-Aksa",
    "ar": "فأس سيف أكسا 1",
    "th": "อักซาสวิตช์",
-   "es_419": "Hacha de Aksa"
+   "es_419": "Hacha de Aksa",
+   "series": "1228067456"
   },
   "it08/00/0016": {
    "en": "Wicked Regnum",
@@ -6243,7 +7295,8 @@
    "pt_BR": "Securis Veldiano G.",
    "ar": "سيكيوريس فيلديان حارس 1",
    "th": "ก. เวลเดียนเซคูริส",
-   "es_419": "Securis veldian G."
+   "es_419": "Securis veldian G.",
+   "series": "559385600"
   },
   "it08/00/0018": {
    "en": "Fond Farewell",
@@ -6260,7 +7313,8 @@
    "pt_BR": "Adeus Carinhoso",
    "ar": "وداع حار 1",
    "th": "อำลาอาลัย",
-   "es_419": "Cálida despedida"
+   "es_419": "Cálida despedida",
+   "series": "-1175600512"
   },
   "it08/00/0019": {
    "en": "Nihil Switch Axe",
@@ -6277,7 +7331,8 @@
    "pt_BR": "Transmachado Nihil",
    "ar": "فأس سيف نيهيل 1",
    "th": "สวิตช์แอกซ์นิฮิล",
-   "es_419": "Hacha espada Nihil"
+   "es_419": "Hacha espada Nihil",
+   "series": "-1680519296"
   },
   "it08/00/0020": {
    "en": "Zoh Mahaiah",
@@ -6294,7 +7349,8 @@
    "pt_BR": "Zoh Mahaiah",
    "ar": "زو ماهايا 1",
    "th": "โซห์มาไฮอาห์",
-   "es_419": "Zoh Mahaiah"
+   "es_419": "Zoh Mahaiah",
+   "series": "146353744"
   },
   "it08/00/0022": {
    "en": "Veldian Securis",
@@ -6311,7 +7367,8 @@
    "pt_BR": "Securis Veldiano",
    "ar": "سيكيوريس فيلديان 1",
    "th": "เวลเดียนเซคูริส",
-   "es_419": "Securis veldian"
+   "es_419": "Securis veldian",
+   "series": "769195136"
   },
   "it08/00/0023": {
    "en": "Cosmoloid Axe",
@@ -6345,7 +7402,8 @@
    "pt_BR": "Acelerador de Ferro",
    "ar": "المُسرِّع الحديدي 1",
    "th": "ขวานเหล็กเร่งพลัง",
-   "es_419": "Acelerador férreo"
+   "es_419": "Acelerador férreo",
+   "series": "2"
   },
   "it08/01/0003": {
    "en": "Bone Axe",
@@ -6362,7 +7420,8 @@
    "pt_BR": "Machado Ósseo",
    "ar": "فأس عظمي 1",
    "th": "ขวานกระดูก",
-   "es_419": "Hacha ósea"
+   "es_419": "Hacha ósea",
+   "series": "-1365154048"
   },
   "it08/10/0000": {
    "en": "Albirath Flamesplitter",
@@ -6379,7 +7438,8 @@
    "pt_BR": "Cindechama Alvirath",
    "ar": "ألبيراث مُفرق اللهب 1",
    "th": "ขวานผ่าอัคคีอัลบิราธ",
-   "es_419": "Partellamas Albirath"
+   "es_419": "Partellamas Albirath",
+   "series": "520158048"
   },
   "it08/10/0001": {
    "en": "Dosha Gorehacker",
@@ -6396,7 +7456,8 @@
    "pt_BR": "Hemorrasgo Dosha",
    "ar": "دوشا قاطع اللحم 1",
    "th": "ขวานสะบั้นโลหิตโดชา",
-   "es_419": "Cortagore Dosha"
+   "es_419": "Cortagore Dosha",
+   "series": "555478144"
   },
   "it08/10/0002": {
    "en": "Morphing Fulgur",
@@ -6413,7 +7474,8 @@
    "pt_BR": "Fulgor Mutante",
    "ar": "رعدي متحول 1",
    "th": "ฟูลเกอร์แปรสภาพ",
-   "es_419": "Fulgur transformador"
+   "es_419": "Fulgur transformador",
+   "series": "1002649728"
   },
   "it08/10/0003": {
    "en": "Artian Saw",
@@ -6609,7 +7671,8 @@
    "pt_BR": "Braço Chata",
    "ar": "نصل تشاتا القوي 1",
    "th": "ศาสตราชาตา",
-   "es_419": "Aspa de Chata"
+   "es_419": "Aspa de Chata",
+   "series": "1028911680"
   },
   "it09/00/0001": {
    "en": "Shrouded Kutharja",
@@ -6626,7 +7689,8 @@
    "pt_BR": "Kutharja Velado",
    "ar": "كوثارجا مُغلف",
    "th": "คูธาร์จาอำพราง",
-   "es_419": "Kutharja amortajada"
+   "es_419": "Kutharja amortajada",
+   "series": "1028911680"
   },
   "it09/00/0002": {
    "en": "Hope Strongarm",
@@ -6643,7 +7707,8 @@
    "pt_BR": "Braço da Esperança",
    "ar": "نصل الأمل القوي 1",
    "th": "ศาสตราโฮป",
-   "es_419": "Aspa esperanza"
+   "es_419": "Aspa esperanza",
+   "series": "1"
   },
   "it09/00/0003": {
    "en": "Barina Bouclier",
@@ -6660,7 +7725,8 @@
    "pt_BR": "Bouclier Barina",
    "ar": "بوكليير بارينا 1",
    "th": "บารินาบูคลิเอร์",
-   "es_419": "Bouclier de Barina"
+   "es_419": "Bouclier de Barina",
+   "series": "-1246963200"
   },
   "it09/00/0004": {
    "en": "Lala Eumenophor",
@@ -6677,7 +7743,8 @@
    "pt_BR": "Lala Eumenophor",
    "ar": "يومينوفور لالا",
    "th": "ลาลายูเมโนฟอร์",
-   "es_419": "Eumenofor de Lala"
+   "es_419": "Eumenofor de Lala",
+   "series": "-1246963200"
   },
   "it09/00/0005": {
    "en": "Uth Valeroje",
@@ -6694,7 +7761,8 @@
    "pt_BR": "Uth Valeroje",
    "ar": "فاليروخي أوث 1",
    "th": "อุธวาเลโรเฮ",
-   "es_419": "Valeroje de Uth"
+   "es_419": "Valeroje de Uth",
+   "series": "501778656"
   },
   "it09/00/0006": {
    "en": "Rompo Shielder",
@@ -6711,7 +7779,8 @@
    "pt_BR": "Escudeiro Rompo",
    "ar": "حامل ترس رومبو 1",
    "th": "ดาบพิทักษ์รอมโป",
-   "es_419": "Rompoescudo"
+   "es_419": "Rompoescudo",
+   "series": "-89415872"
   },
   "it09/00/0007": {
    "en": "Rey Astrapi",
@@ -6728,7 +7797,8 @@
    "pt_BR": "Rey Astrapi",
    "ar": "راي أسترابي 1",
    "th": "เรย์แอสทราพี",
-   "es_419": "Ástrape de Rey"
+   "es_419": "Ástrape de Rey",
+   "series": "-621613632"
   },
   "it09/00/0008": {
    "en": "Dear Lutemis",
@@ -6745,7 +7815,8 @@
    "pt_BR": "Querida Lutemis",
    "ar": "دير لوتيميس 1",
    "th": "ลูเทมิสที่รัก",
-   "es_419": "Querido Lutermis"
+   "es_419": "Querido Lutermis",
+   "series": "-2118986496"
   },
   "it09/00/0009": {
    "en": "Axelion Blade",
@@ -6762,7 +7833,8 @@
    "pt_BR": "Lâmina de Axelion",
    "ar": "نصل أكزيليون 1",
    "th": "ดาบแอกเซเลียน",
-   "es_419": "Filo Hachelion"
+   "es_419": "Filo Hachelion",
+   "series": "-622134208"
   },
   "it09/00/0010": {
    "en": "Elendskraft",
@@ -6779,7 +7851,8 @@
    "pt_BR": "Elendskraft",
    "ar": "فأس إليندسكرافت",
    "th": "เอเล็นท์สครัฟท์",
-   "es_419": "Pena"
+   "es_419": "Pena",
+   "series": "861502784"
   },
   "it09/00/0011": {
    "en": "Arachnoscale",
@@ -6796,7 +7869,8 @@
    "pt_BR": "Aracnoescama",
    "ar": "نصل العنكبوت 1",
    "th": "อาแรคโนสเกล",
-   "es_419": "Aracnoscala"
+   "es_419": "Aracnoscala",
+   "series": "128739328"
   },
   "it09/00/0012": {
    "en": "Windthrash Charger",
@@ -6813,7 +7887,8 @@
    "pt_BR": "Dínamo Rasgavento",
    "ar": "شاحن الرياح العاتية 1",
    "th": "ชาร์จเบลดผ่าลม",
-   "es_419": "Cargador azotavento"
+   "es_419": "Cargador azotavento",
+   "series": "-6931531"
   },
   "it09/00/0013": {
    "en": "Nu Pweza",
@@ -6830,7 +7905,8 @@
    "pt_BR": "Nu Pweza",
    "ar": "بويزا نو 1",
    "th": "นูพเวซา",
-   "es_419": "Pweza de Nu"
+   "es_419": "Pweza de Nu",
+   "series": "401764448"
   },
   "it09/00/0014": {
    "en": "Mizuniya Drill",
@@ -6847,7 +7923,8 @@
    "pt_BR": "Broca de Mizuniya",
    "ar": "مثقاب ميزونيا",
    "th": "สว่านมิสึนิยะ",
-   "es_419": "Taladro de Mizuniya"
+   "es_419": "Taladro de Mizuniya",
+   "series": "-1175600512"
   },
   "it09/00/0016": {
    "en": "Poison Blade",
@@ -6864,7 +7941,8 @@
    "pt_BR": "Lâmina Venenosa",
    "ar": "نصل السم 1",
    "th": "ดาบพิษ",
-   "es_419": "Hoja venenosa"
+   "es_419": "Hoja venenosa",
+   "series": "1049075776"
   },
   "it09/00/0017": {
    "en": "Lagia Storm",
@@ -6881,7 +7959,8 @@
    "pt_BR": "Tormenta de Lagia",
    "ar": "عاصفة لاغيا",
    "th": "ลาเกียสตอร์ม",
-   "es_419": "Tormenta de Lagia"
+   "es_419": "Tormenta de Lagia",
+   "series": "-1122003456"
   },
   "it09/00/0018": {
    "en": "Aslat Charger",
@@ -6898,7 +7977,8 @@
    "pt_BR": "Energizadora Aslat",
    "ar": "شاحن أسلات 1",
    "th": "ชาร์จเบลดแอสแลท",
-   "es_419": "Carga oblicua"
+   "es_419": "Carga oblicua",
+   "series": "1228067456"
   },
   "it09/00/0019": {
    "en": "Promised Abyss",
@@ -6932,7 +8012,8 @@
    "pt_BR": "Lábris Veldiano G.",
    "ar": "لابريس فيلديان حارس 1",
    "th": "ก. เวลเดียนลาบริส",
-   "es_419": "Labrys veldian G."
+   "es_419": "Labrys veldian G.",
+   "series": "559385600"
   },
   "it09/00/0021": {
    "en": "Zoh Yirmiya",
@@ -6949,7 +8030,8 @@
    "pt_BR": "Zoh Yirmiya",
    "ar": "زو يرمييا",
    "th": "โซห์เยอร์มิยา",
-   "es_419": "Zoh Yirmiya"
+   "es_419": "Zoh Yirmiya",
+   "series": "146353744"
   },
   "it09/00/0023": {
    "en": "Veldian Labrys",
@@ -6966,7 +8048,8 @@
    "pt_BR": "Lábris Veldiano",
    "ar": "لابريس فيلديان 1",
    "th": "เวลเดียนลาบริส",
-   "es_419": "Labrys veldian"
+   "es_419": "Labrys veldian",
+   "series": "769195136"
   },
   "it09/00/0025": {
    "en": "Cosmoloid Arms",
@@ -7000,7 +8083,8 @@
    "pt_BR": "Hiperguarda",
    "ar": "الواقي الفائق 1",
    "th": "ไฮเปอร์การ์ด",
-   "es_419": "Hiperguardia"
+   "es_419": "Hiperguardia",
+   "series": "2"
   },
   "it09/01/0003": {
    "en": "Bone Strongarm",
@@ -7017,7 +8101,8 @@
    "pt_BR": "Braço Ósseo",
    "ar": "نصل العظام القوي 1",
    "th": "ศาสตรากระดูก",
-   "es_419": "Aspa ósea"
+   "es_419": "Aspa ósea",
+   "series": "-1365154048"
   },
   "it09/10/0000": {
    "en": "Albirath Blade",
@@ -7034,7 +8119,8 @@
    "pt_BR": "Lâmina Alvirath",
    "ar": "نصل ألبيراث 1",
    "th": "ดาบอัลบิราธ",
-   "es_419": "Hoja de Albirath"
+   "es_419": "Hoja de Albirath",
+   "series": "520158048"
   },
   "it09/10/0001": {
    "en": "Chthonian Flame",
@@ -7051,7 +8137,8 @@
    "pt_BR": "Chama Ctoniana",
    "ar": "اللهب الكاثوني 1",
    "th": "เพลิงใต้พิภพ",
-   "es_419": "Llama chthoniana"
+   "es_419": "Llama chthoniana",
+   "series": "756004224"
   },
   "it09/10/0002": {
    "en": "Artian Defender",
@@ -7247,7 +8334,8 @@
    "pt_BR": "Glaive Chata",
    "ar": "سيف تشاتا عريض النصل 1",
    "th": "พลองชาตา",
-   "es_419": "Glaive de Chata"
+   "es_419": "Glaive de Chata",
+   "series": "1028911680"
   },
   "it10/00/0001": {
    "en": "Shrouded Laphoka",
@@ -7264,7 +8352,8 @@
    "pt_BR": "Laphoka Velada",
    "ar": "لافوكا مُغلف",
    "th": "ลาโฟก้าอำพราง",
-   "es_419": "Laphoka amortajado"
+   "es_419": "Laphoka amortajado",
+   "series": "1028911680"
   },
   "it10/00/0002": {
    "en": "Hope Glaive",
@@ -7281,7 +8370,8 @@
    "pt_BR": "Glaive da Esperança",
    "ar": "سيف أمل عريض النصل 1",
    "th": "พลองโฮป",
-   "es_419": "Glaive esperanza"
+   "es_419": "Glaive esperanza",
+   "series": "1"
   },
   "it10/00/0003": {
    "en": "Barina Perche",
@@ -7298,7 +8388,8 @@
    "pt_BR": "Perche Barina",
    "ar": "عصا بارينا الطويلة 1",
    "th": "บารินาแปร์เช่",
-   "es_419": "Percha Barina"
+   "es_419": "Percha Barina",
+   "series": "-1246963200"
   },
   "it10/00/0004": {
    "en": "Lala Stromatopelm",
@@ -7315,7 +8406,8 @@
    "pt_BR": "Lala Stromatopelma",
    "ar": "ستروماتوبيلم لالا",
    "th": "ลาลาสโตรมาโทเพลม",
-   "es_419": "Stromatopelma Lala"
+   "es_419": "Stromatopelma Lala",
+   "series": "-1246963200"
   },
   "it10/00/0005": {
    "en": "Balahara Glaive",
@@ -7332,7 +8424,8 @@
    "pt_BR": "Glaive de Balahara",
    "ar": "سيف بالاهارا عريض النصل 1",
    "th": "พลองบาลาฮารา",
-   "es_419": "Glaive de Balahara"
+   "es_419": "Glaive de Balahara",
+   "series": "-1830241664"
   },
   "it10/00/0006": {
    "en": "Sandsea Uchaltiya",
@@ -7349,7 +8442,8 @@
    "pt_BR": "Uchaltiya Mar d'Areia",
    "ar": "أوشالتيّا بحر الرمال",
    "th": "อุชาลติยาทะเลทราย",
-   "es_419": "Mararena Uchaltiya"
+   "es_419": "Mararena Uchaltiya",
+   "series": "-1830241664"
   },
   "it10/00/0007": {
    "en": "Rey Halilintar",
@@ -7366,7 +8460,8 @@
    "pt_BR": "Rey Halilintar",
    "ar": "موجه صواعق راي 1",
    "th": "เรย์ฮาลิลินทาร์",
-   "es_419": "Rey Halilintar"
+   "es_419": "Rey Halilintar",
+   "series": "-621613632"
   },
   "it10/00/0008": {
    "en": "Princess Regalia",
@@ -7383,7 +8478,8 @@
    "pt_BR": "Regalia da Princesa",
    "ar": "الأميرة ريغاليا 1",
    "th": "เครื่องยศองค์หญิง",
-   "es_419": "Gala de princesa"
+   "es_419": "Gala de princesa",
+   "series": "-2118986496"
   },
   "it10/00/0009": {
    "en": "Rathmaul",
@@ -7400,7 +8496,8 @@
    "pt_BR": "Rathagressor",
    "ar": "راثمول 1",
    "th": "ราธมอล",
-   "es_419": "Rathmaul"
+   "es_419": "Rathmaul",
+   "series": "-622134208"
   },
   "it10/00/0010": {
    "en": "Leumundslist",
@@ -7417,7 +8514,8 @@
    "pt_BR": "Leumundslist",
    "ar": "قبضة السراب",
    "th": "เลอมุนส์ลิสต์",
-   "es_419": "Truco maestro"
+   "es_419": "Truco maestro",
+   "series": "861502784"
   },
   "it10/00/0011": {
    "en": "Stealth Glaive",
@@ -7434,7 +8532,8 @@
    "pt_BR": "Glaive Furtiva",
    "ar": "الشبح 1",
    "th": "พลองลอบเร้น",
-   "es_419": "Glaive furtivo"
+   "es_419": "Glaive furtivo",
+   "series": "128739328"
   },
   "it10/00/0012": {
    "en": "Ajara Trident",
@@ -7451,7 +8550,8 @@
    "pt_BR": "Tridente Ajara",
    "ar": "رمح أجارا الثلاثي 1",
    "th": "ตรีศูลอาจารา",
-   "es_419": "Tridente Ajara"
+   "es_419": "Tridente Ajara",
+   "series": "948173312"
   },
   "it10/00/0014": {
    "en": "Kut-Ku Pike",
@@ -7468,7 +8568,8 @@
    "pt_BR": "Pique de Kut-Ku",
    "ar": "رمح كوت-كو حاد 1",
    "th": "หลาวคุท-คู",
-   "es_419": "Pica de Kut-Ku"
+   "es_419": "Pica de Kut-Ku",
+   "series": "1239485824"
   },
   "it10/00/0015": {
    "en": "Altair",
@@ -7485,7 +8586,8 @@
    "pt_BR": "Altair",
    "ar": "النسر الطائر 1",
    "th": "อัลแทร์",
-   "es_419": "Altair"
+   "es_419": "Altair",
+   "series": "1228067456"
   },
   "it10/00/0016": {
    "en": "Graviafaren",
@@ -7502,7 +8604,8 @@
    "pt_BR": "Graviafaren",
    "ar": "جرافيافارين 1",
    "th": "กราเวียฟาเรน",
-   "es_419": "Graviafaren"
+   "es_419": "Graviafaren",
+   "series": "1094733056"
   },
   "it10/00/0017": {
    "en": "Blizzard Glaive",
@@ -7519,7 +8622,8 @@
    "pt_BR": "Glaive da Nevasca",
    "ar": "سيف عاصفة ثلجية عريض النصل 1",
    "th": "พลองพายุหิมะ",
-   "es_419": "Glaive de ventisca"
+   "es_419": "Glaive de ventisca",
+   "series": "1226118784"
   },
   "it10/00/0018": {
    "en": "Limbo Llor",
@@ -7553,7 +8657,8 @@
    "pt_BR": "Trudis Veldiana G.",
    "ar": "تروديس فيلديان حارس 1",
    "th": "ก. เวลเดียนทรูดิส",
-   "es_419": "Trudis veldian G."
+   "es_419": "Trudis veldian G.",
+   "series": "559385600"
   },
   "it10/00/0020": {
    "en": "Jin Dhachhad",
@@ -7570,7 +8675,8 @@
    "pt_BR": "Jin Dhachhad",
    "ar": "جين داتشهاد",
    "th": "จินดาชฮัด",
-   "es_419": "Jin Dhachhad"
+   "es_419": "Jin Dhachhad",
+   "series": "-1346940416"
   },
   "it10/00/0021": {
    "en": "Zoh Katir",
@@ -7587,7 +8693,8 @@
    "pt_BR": "Zoh Katir",
    "ar": "زو كاتير 1",
    "th": "โซห์คาเทียร์",
-   "es_419": "Zoh Katir"
+   "es_419": "Zoh Katir",
+   "series": "146353744"
   },
   "it10/00/0023": {
    "en": "Veldian Trudis",
@@ -7604,7 +8711,8 @@
    "pt_BR": "Trudis Veldiana",
    "ar": "تروديس فيلديان 1",
    "th": "เวลเดียนทรูดิส",
-   "es_419": "Trudis veldian"
+   "es_419": "Trudis veldian",
+   "series": "769195136"
   },
   "it10/00/0024": {
    "en": "Vanguard's Glaive",
@@ -7621,7 +8729,8 @@
    "pt_BR": "Glaive da Vanguarda",
    "ar": "سيف الطليعة عريض النصل",
    "th": "พลองแนวหน้า",
-   "es_419": "Glaive vanguardista"
+   "es_419": "Glaive vanguardista",
+   "series": "145862672"
   },
   "it10/00/0026": {
    "en": "Fox Halberd",
@@ -7638,7 +8747,8 @@
    "pt_BR": "Alabarda de Raposa",
    "ar": "مِطرَد الثعلب",
    "th": "ง้าวจิ้งจอก",
-   "es_419": "Alabarda de zorro"
+   "es_419": "Alabarda de zorro",
+   "series": "-1175600512"
   },
   "it10/00/0028": {
    "en": "Thunder Glaive Triacrus",
@@ -7655,7 +8765,8 @@
    "pt_BR": "Glaive Trovão Triacrus",
    "ar": "سيف حشرة ترياكروس الرعدي 1",
    "th": "พลองสายฟ้าไทรอาครุส",
-   "es_419": "Glaive triacrus trueno"
+   "es_419": "Glaive triacrus trueno",
+   "series": "-1122003456"
   },
   "it10/00/0030": {
    "en": "Cosmoloid Glaive",
@@ -7689,7 +8800,8 @@
    "pt_BR": "Cajado Omega",
    "ar": "عصا أوميغا",
    "th": "คทาของโอเมกา",
-   "es_419": "Glaive de Omega"
+   "es_419": "Glaive de Omega",
+   "series": "-765803328"
   },
   "it10/01/0001": {
    "en": "Iron Gale",
@@ -7706,7 +8818,8 @@
    "pt_BR": "Ventania Férrea",
    "ar": "الإعصار الحديدي 1",
    "th": "พลองพายุเหล็ก",
-   "es_419": "Vendaval férreo"
+   "es_419": "Vendaval férreo",
+   "series": "2"
   },
   "it10/01/0003": {
    "en": "Bone Staff",
@@ -7723,7 +8836,8 @@
    "pt_BR": "Cajado Ósseo",
    "ar": "عصا عظمية 1",
    "th": "พลองกระดูก",
-   "es_419": "Vara ósea"
+   "es_419": "Vara ósea",
+   "series": "-1365154048"
   },
   "it10/10/0000": {
    "en": "Guardian Rathmaul",
@@ -7740,7 +8854,8 @@
    "pt_BR": "Rathagressor Guardião",
    "ar": "راثمول حارس 1",
    "th": "การ์เดียนราธมอล",
-   "es_419": "Rathmaul Guardián"
+   "es_419": "Rathmaul Guardián",
+   "series": "520158048"
   },
   "it10/10/0001": {
    "en": "Chthonian Vajra",
@@ -7757,7 +8872,8 @@
    "pt_BR": "Vajra Ctoniana",
    "ar": "فاجرا كاثوني 1",
    "th": "วัชระใต้พิภพ",
-   "es_419": "Vajra chthoniana"
+   "es_419": "Vajra chthoniana",
+   "series": "756004224"
   },
   "it10/10/0002": {
    "en": "Rising Fulgur",
@@ -7774,7 +8890,8 @@
    "pt_BR": "Fulgor Ascendente",
    "ar": "رعدي ناهض 1",
    "th": "ฟูลเกอร์ทะยานฟ้า",
-   "es_419": "Fulgur ascendente"
+   "es_419": "Fulgur ascendente",
+   "series": "1002649728"
   },
   "it10/10/0003": {
    "en": "Artian Glaive",
@@ -7970,7 +9087,8 @@
    "pt_BR": "Arco da Esperança",
    "ar": "قوس الأمل 1",
    "th": "ธนูโฮป",
-   "es_419": "Arco esperanza"
+   "es_419": "Arco esperanza",
+   "series": "1"
   },
   "it11/00/0001": {
    "en": "Quematrice Arco",
@@ -7987,7 +9105,8 @@
    "pt_BR": "Arco Quematrice",
    "ar": "قوس كيماتريس 1",
    "th": "เคมาทริซอาร์โค",
-   "es_419": "Arco de Quematrice"
+   "es_419": "Arco de Quematrice",
+   "series": "-1281946368"
   },
   "it11/00/0002": {
    "en": "Firetrail Leviora",
@@ -8004,7 +9123,8 @@
    "pt_BR": "Leviora Trilhafogo",
    "ar": "ليفيورا الذيل الناري",
    "th": "เลวิโอราธารอัคคี",
-   "es_419": "Leviora de fuego"
+   "es_419": "Leviora de fuego",
+   "series": "-1281946368"
   },
   "it11/00/0003": {
    "en": "Wild Power Bow",
@@ -8021,7 +9141,8 @@
    "pt_BR": "Arco Poder Selvagem",
    "ar": "قوس القوة الجامحة 1",
    "th": "ธนูพลังพงไพร",
-   "es_419": "Arco de poder salvaje"
+   "es_419": "Arco de poder salvaje",
+   "series": "-772890752"
   },
   "it11/00/0004": {
    "en": "Dosha Fearbringer",
@@ -8038,7 +9159,8 @@
    "pt_BR": "Terrificante Dosha",
    "ar": "دوشا جالب الرعب 1",
    "th": "ธนูปลุกความกลัวโดชา",
-   "es_419": "Terror Dosha"
+   "es_419": "Terror Dosha",
+   "series": "-492617504"
   },
   "it11/00/0005": {
    "en": "Fearbringer Callistox",
@@ -8055,7 +9177,8 @@
    "pt_BR": "Terrificante Callistox",
    "ar": "كاليستوكس جالب الرعب",
    "th": "คาลิสทอกซ์ปลุกความกลัว",
-   "es_419": "Terror insaciable"
+   "es_419": "Terror insaciable",
+   "series": "-492617504"
   },
   "it11/00/0006": {
    "en": "Uth Khviluk",
@@ -8072,7 +9195,8 @@
    "pt_BR": "Uth Khviluk",
    "ar": "خفيلوك أوث 1",
    "th": "อุธควิลุก",
-   "es_419": "Khviluk de Uth"
+   "es_419": "Khviluk de Uth",
+   "series": "501778656"
   },
   "it11/00/0007": {
    "en": "Rey Perkonis",
@@ -8089,7 +9213,8 @@
    "pt_BR": "Rey Perkonis",
    "ar": "بيركونيس راي 1",
    "th": "เรย์เพอร์โคนิส",
-   "es_419": "Rey Perkonis"
+   "es_419": "Rey Perkonis",
+   "series": "-621613632"
   },
   "it11/00/0008": {
    "en": "Queen Blaster",
@@ -8106,7 +9231,8 @@
    "pt_BR": "Detonador da Rainha",
    "ar": "مفجّر الملكة 1",
    "th": "บลาสเตอร์ราชินี",
-   "es_419": "Ira de la reina"
+   "es_419": "Ira de la reina",
+   "series": "-2118986496"
   },
   "it11/00/0009": {
    "en": "Prominence Bow",
@@ -8123,7 +9249,8 @@
    "pt_BR": "Arco Proeminente",
    "ar": "القوس الشامخ 1",
    "th": "ธนูโพรมิแนนซ์",
-   "es_419": "Arco de prominencia"
+   "es_419": "Arco de prominencia",
+   "series": "-622134208"
   },
   "it11/00/0010": {
    "en": "Entbehrung",
@@ -8140,7 +9267,8 @@
    "pt_BR": "Entbehrung",
    "ar": "قوس الهلاك 1",
    "th": "เอนท์แบร์รุง",
-   "es_419": "Visión de desaliento"
+   "es_419": "Visión de desaliento",
+   "series": "861502784"
   },
   "it11/00/0011": {
    "en": "Scylla Fist",
@@ -8157,7 +9285,8 @@
    "pt_BR": "Punho de Scylla",
    "ar": "قبضة سكيلا 1",
    "th": "กรงเล็บซิลลา",
-   "es_419": "Puño de Scylla"
+   "es_419": "Puño de Scylla",
+   "series": "128739328"
   },
   "it11/00/0012": {
    "en": "Windbrace Bow",
@@ -8174,7 +9303,8 @@
    "pt_BR": "Arco Içavento",
    "ar": "قوس مقاوم للرياح 1",
    "th": "ธนูพลังลม",
-   "es_419": "Arco ventoso"
+   "es_419": "Arco ventoso",
+   "series": "-6931531"
   },
   "it11/00/0013": {
    "en": "Cosmoloid Arrow",
@@ -8208,7 +9338,8 @@
    "pt_BR": "Arco Kut-Ku",
    "ar": "عصا كوت-كو 1",
    "th": "ธนูคุท-คู",
-   "es_419": "Arco de Kut-Ku"
+   "es_419": "Arco de Kut-Ku",
+   "series": "1239485824"
   },
   "it11/00/0016": {
    "en": "Boltsender",
@@ -8225,7 +9356,8 @@
    "pt_BR": "Voltarco",
    "ar": "قاذف الصواعق 1",
    "th": "ธนูยิงสายฟ้า",
-   "es_419": "Lanzarrayos"
+   "es_419": "Lanzarrayos",
+   "series": "-1122003456"
   },
   "it11/00/0017": {
    "en": "Shalya Bow",
@@ -8242,7 +9374,8 @@
    "pt_BR": "Arco Shalya",
    "ar": "قوس شاليا 1",
    "th": "ธนูชัลยา",
-   "es_419": "Arco de Shalya"
+   "es_419": "Arco de Shalya",
+   "series": "1228067456"
   },
   "it11/00/0018": {
    "en": "Blan Sharanga",
@@ -8259,7 +9392,8 @@
    "pt_BR": "Blan Sharanga",
    "ar": "بلان شارانغا 1",
    "th": "บลันชารังกา",
-   "es_419": "Blan Sharanga"
+   "es_419": "Blan Sharanga",
+   "series": "1226118784"
   },
   "it11/00/0019": {
    "en": "Calamitous Angel",
@@ -8293,7 +9427,8 @@
    "pt_BR": "Arcum Veldiano G.",
    "ar": "آركوم فيلديان حارس 1",
    "th": "ก. เวลเดียนอาร์คัม",
-   "es_419": "Arcum veldian G."
+   "es_419": "Arcum veldian G.",
+   "series": "559385600"
   },
   "it11/00/0021": {
    "en": "Blessed Rain",
@@ -8310,7 +9445,8 @@
    "pt_BR": "Chuva Abençoada",
    "ar": "مطر مبارك",
    "th": "ฝนศักดิ์สิทธิ์",
-   "es_419": "Lluvia bendita"
+   "es_419": "Lluvia bendita",
+   "series": "-1175600512"
   },
   "it11/00/0022": {
    "en": "Nihil Bow",
@@ -8327,7 +9463,8 @@
    "pt_BR": "Arco Nihil",
    "ar": "قوس نيهيل 1",
    "th": "ธนูนิฮิล",
-   "es_419": "Arco de Nihil"
+   "es_419": "Arco de Nihil",
+   "series": "-1680519296"
   },
   "it11/00/0023": {
    "en": "Zoh Samira",
@@ -8344,7 +9481,8 @@
    "pt_BR": "Zoh Samira",
    "ar": "زو سميرة",
    "th": "โซห์ซามิรา",
-   "es_419": "Zoh Samira"
+   "es_419": "Zoh Samira",
+   "series": "146353744"
   },
   "it11/00/0025": {
    "en": "Veldian Arcum",
@@ -8361,7 +9499,8 @@
    "pt_BR": "Arcum Veldiano",
    "ar": "آركوم فيلديان 1",
    "th": "เวลเดียนอาร์คัม",
-   "es_419": "Arcum veldian"
+   "es_419": "Arcum veldian",
+   "series": "769195136"
   },
   "it11/00/0029": {
    "en": "Azure Era Wyrmbow",
@@ -8378,7 +9517,8 @@
    "pt_BR": "Arcosserpe Era Lazúli",
    "ar": "ويرمبو العصر اللازوردي",
    "th": "ธนูมังกรยุคสีคราม",
-   "es_419": "Dracoarco Era Azur"
+   "es_419": "Dracoarco Era Azur",
+   "series": "288608864"
   },
   "it11/01/0001": {
    "en": "Dragon Perforator",
@@ -8395,7 +9535,8 @@
    "pt_BR": "Furador de Dragão",
    "ar": "مثقاب التنين 1",
    "th": "ธนูทะลวงมังกร",
-   "es_419": "Perforadragones"
+   "es_419": "Perforadragones",
+   "series": "2"
   },
   "it11/01/0003": {
    "en": "Hunter's Bow",
@@ -8412,7 +9553,8 @@
    "pt_BR": "Arco do Caçador",
    "ar": "قوس الصيّاد 1",
    "th": "ธนูฮันเตอร์",
-   "es_419": "Arco de cazador"
+   "es_419": "Arco de cazador",
+   "series": "-1365154048"
   },
   "it11/10/0000": {
    "en": "Albirath Bow",
@@ -8429,7 +9571,8 @@
    "pt_BR": "Arco Alvirath",
    "ar": "قوس ألبيراث 1",
    "th": "ธนูอัลบิราธ",
-   "es_419": "Arco de Albirath"
+   "es_419": "Arco de Albirath",
+   "series": "520158048"
   },
   "it11/10/0001": {
    "en": "Dosha Griefbringer",
@@ -8446,7 +9589,8 @@
    "pt_BR": "Angustífero Dosha",
    "ar": "دوشا جالب الأسى 1",
    "th": "ธนูปลุกความเศร้าโดชา",
-   "es_419": "Dolor Dosha"
+   "es_419": "Dolor Dosha",
+   "series": "555478144"
   },
   "it11/10/0002": {
    "en": "Blinding Fulgur",
@@ -8463,7 +9607,8 @@
    "pt_BR": "Fulgor Ofuscante",
    "ar": "رعدي مسبب للعمى 1",
    "th": "ฟูลเกอร์แสงจ้า",
-   "es_419": "Fulgur cegador"
+   "es_419": "Fulgur cegador",
+   "series": "1002649728"
   },
   "it11/10/0003": {
    "en": "Artian Sight",
@@ -8659,7 +9804,8 @@
    "pt_BR": "Lançador Chata",
    "ar": "قاذفة تشاتا 1",
    "th": "ปืนหนักชาตา",
-   "es_419": "Coraza de Chata"
+   "es_419": "Coraza de Chata",
+   "series": "1028911680"
   },
   "it12/00/0001": {
    "en": "Shrouded Muktana",
@@ -8676,7 +9822,8 @@
    "pt_BR": "Muktana Velado",
    "ar": "موكتانا مُغلف",
    "th": "มุกตานาอำพราง",
-   "es_419": "Muktana amortajada"
+   "es_419": "Muktana amortajada",
+   "series": "1028911680"
   },
   "it12/00/0003": {
    "en": "Hope Cannon",
@@ -8693,7 +9840,8 @@
    "pt_BR": "Canhão da Esperança",
    "ar": "مدفع الأمل 1",
    "th": "ปืนใหญ่โฮป",
-   "es_419": "Cañón esperanza"
+   "es_419": "Cañón esperanza",
+   "series": "1"
   },
   "it12/00/0004": {
    "en": "Power Stinger",
@@ -8710,7 +9858,8 @@
    "pt_BR": "Ferrão Poderoso",
    "ar": "إبرة القوة",
    "th": "ปืนสติงเกอร์ทรงพลัง",
-   "es_419": "Punzadora potente"
+   "es_419": "Punzadora potente",
+   "series": "-772890752"
   },
   "it12/00/0005": {
    "en": "Uth Dalgap",
@@ -8727,7 +9876,8 @@
    "pt_BR": "Uth Dalgap",
    "ar": "دالغاب أوث 1",
    "th": "อุธดัลกาพ",
-   "es_419": "Uth Dalgap"
+   "es_419": "Uth Dalgap",
+   "series": "501778656"
   },
   "it12/00/0006": {
    "en": "Rompo Sniper",
@@ -8744,7 +9894,8 @@
    "pt_BR": "Atirador Rompo",
    "ar": "قناص رومبو 1",
    "th": "ปืนสไนเปอร์รอมโป",
-   "es_419": "Rompotirador"
+   "es_419": "Rompotirador",
+   "series": "-89415872"
   },
   "it12/00/0007": {
    "en": "Queen's Longfire",
@@ -8761,7 +9912,8 @@
    "pt_BR": "Labareda da Rainha",
    "ar": "نيران الملكة الممتدة 1",
    "th": "ปืนยิงไกลของราชินี",
-   "es_419": "Fuego de la reina"
+   "es_419": "Fuego de la reina",
+   "series": "-2118986496"
   },
   "it12/00/0008": {
    "en": "Tödlicher Abzug",
@@ -8778,7 +9930,8 @@
    "pt_BR": "Tödlicher Abzug",
    "ar": "الزناد القاتل 1",
    "th": "เทิทลิชเชอร์อับซุก",
-   "es_419": "Tödlicher Abzug"
+   "es_419": "Tödlicher Abzug",
+   "series": "861502784"
   },
   "it12/00/0009": {
    "en": "Ner Bustergun",
@@ -8795,7 +9948,8 @@
    "pt_BR": "Estourarco Ner",
    "ar": "بندقية الدمار نير 1",
    "th": "ปืนเนอร์บัสเตอร์",
-   "es_419": "Destructocañón Ner"
+   "es_419": "Destructocañón Ner",
+   "series": "128739328"
   },
   "it12/00/0010": {
    "en": "Nu Muneo",
@@ -8812,7 +9966,8 @@
    "pt_BR": "Nu Muneo",
    "ar": "مونيو نو 1",
    "th": "นูมูเนโอ",
-   "es_419": "Nu Muneo"
+   "es_419": "Nu Muneo",
+   "series": "401764448"
   },
   "it12/00/0012": {
    "en": "Yian Kut-Ku Cannon",
@@ -8829,7 +9984,8 @@
    "pt_BR": "Canhão Yian Kut-Ku",
    "ar": "مدفع يان كوت-كو 1",
    "th": "ปืนใหญ่ยีอานคุท-คู",
-   "es_419": "Cañón Yian Kut-Ku"
+   "es_419": "Cañón Yian Kut-Ku",
+   "series": "1239485824"
   },
   "it12/00/0013": {
    "en": "Tankmage",
@@ -8846,7 +10002,8 @@
    "pt_BR": "Tanque Mago",
    "ar": "الخزنة الساحرة 1",
    "th": "จอมเวทสายถึก",
-   "es_419": "Mago tanque"
+   "es_419": "Mago tanque",
+   "series": "1049075776"
   },
   "it12/00/0014": {
    "en": "Lagia Blitz",
@@ -8863,7 +10020,8 @@
    "pt_BR": "Bombardeio de Lagia",
    "ar": "غارة لاغيا 1",
    "th": "ลาเกียบลิทซ์",
-   "es_419": "Flecha de Lagia"
+   "es_419": "Flecha de Lagia",
+   "series": "-1122003456"
   },
   "it12/00/0015": {
    "en": "Sayyad Cannon",
@@ -8880,7 +10038,8 @@
    "pt_BR": "Canhão Sayyad",
    "ar": "مدفع الصيد 1",
    "th": "ปืนใหญ่ไซยาด",
-   "es_419": "Cañón de Sayyad"
+   "es_419": "Cañón de Sayyad",
+   "series": "1228067456"
   },
   "it12/00/0016": {
    "en": "Gravios Howl",
@@ -8897,7 +10056,8 @@
    "pt_BR": "Uivo de Gravios",
    "ar": "صياح غرافيوس 1",
    "th": "กราวิออสคำราม",
-   "es_419": "Aullido de Gravios"
+   "es_419": "Aullido de Gravios",
+   "series": "1094733056"
   },
   "it12/00/0017": {
    "en": "Trembling Hels",
@@ -8931,7 +10091,8 @@
    "pt_BR": "Tormentum Veldiano G.",
    "ar": "معذبة فيلديان حارس 1",
    "th": "ก. เวลเดียนทอร์เมนตัม",
-   "es_419": "Tormentum veldian G."
+   "es_419": "Tormentum veldian G.",
+   "series": "559385600"
   },
   "it12/00/0019": {
    "en": "Cirrus Blaster",
@@ -8948,7 +10109,8 @@
    "pt_BR": "Detonador Cirrus",
    "ar": "مفجر سيروس 1",
    "th": "บลาสเตอร์เซอร์รัส",
-   "es_419": "Ráfaga de cirrus"
+   "es_419": "Ráfaga de cirrus",
+   "series": "-1175600512"
   },
   "it12/00/0020": {
    "en": "Jin Dhaphal",
@@ -8965,7 +10127,8 @@
    "pt_BR": "Jin Dhaphal",
    "ar": "دافال جين 1",
    "th": "จินดาฟาล",
-   "es_419": "Jin Dhaphal"
+   "es_419": "Jin Dhaphal",
+   "series": "-1346940416"
   },
   "it12/00/0021": {
    "en": "Zoh Mitran",
@@ -8982,7 +10145,8 @@
    "pt_BR": "Zoh Mitran",
    "ar": "زو ميتران 1",
    "th": "โซห์มิทราน",
-   "es_419": "Zoh Mitran"
+   "es_419": "Zoh Mitran",
+   "series": "146353744"
   },
   "it12/00/0023": {
    "en": "Veldian Tormentum",
@@ -8999,7 +10163,8 @@
    "pt_BR": "Tormentum Veldiano",
    "ar": "معذبة فيلديان 1",
    "th": "เวลเดียนทอร์เมนตัม",
-   "es_419": "Tormentum veldian"
+   "es_419": "Tormentum veldian",
+   "series": "769195136"
   },
   "it12/00/0024": {
    "en": "Cosmoloid Buster",
@@ -9033,7 +10198,8 @@
    "pt_BR": "Assalto Férreo",
    "ar": "البطش الحديدي 1",
    "th": "ปืนจู่โจมเหล็ก",
-   "es_419": "Asalto férreo"
+   "es_419": "Asalto férreo",
+   "series": "2"
   },
   "it12/01/0001": {
    "en": "Bone Shooter",
@@ -9050,7 +10216,8 @@
    "pt_BR": "Atirador Ósseo",
    "ar": "رشّاش العظام 1",
    "th": "ปืนหน้าไม้กระดูก",
-   "es_419": "Disparahuesos"
+   "es_419": "Disparahuesos",
+   "series": "-1365154048"
   },
   "it12/10/0000": {
    "en": "Grounding Fulgur",
@@ -9067,7 +10234,8 @@
    "pt_BR": "Fulgor Condutor",
    "ar": "رعدي تأريضي 1",
    "th": "ฟูลเกอร์ปักฐาน",
-   "es_419": "Fulgur pararrayos"
+   "es_419": "Fulgur pararrayos",
+   "series": "1002649728"
   },
   "it12/10/0001": {
    "en": "Artian Sheller",
@@ -9263,7 +10431,8 @@
    "pt_BR": "Rifle da Esperança",
    "ar": "بندقية الأمل 1",
    "th": "ปืนไรเฟิลโฮป",
-   "es_419": "Rifle esperanza"
+   "es_419": "Rifle esperanza",
+   "series": "1"
   },
   "it13/00/0002": {
    "en": "Assault Conga",
@@ -9280,7 +10449,8 @@
    "pt_BR": "Congassalto",
    "ar": "كونغا المهاجم 1",
    "th": "ปืนคองกาจู่โจม",
-   "es_419": "Conga de asalto"
+   "es_419": "Conga de asalto",
+   "series": "-772890752"
   },
   "it13/00/0003": {
    "en": "Dosha Faithbreaker",
@@ -9297,7 +10467,8 @@
    "pt_BR": "Quebra-fé Dosha",
    "ar": "دوشا محطم القَناعات 1",
    "th": "ปืนทำลายศรัทธาโดชา",
-   "es_419": "Rompefe Dosha"
+   "es_419": "Rompefe Dosha",
+   "series": "-492617504"
   },
   "it13/00/0004": {
    "en": "Faithbreaker Leibolkule",
@@ -9314,7 +10485,8 @@
    "pt_BR": "Quebra-fé Leibolkule",
    "ar": "ليبولكول محطم القَناعات",
    "th": "ไลบอลคูเลอทำลายศรัทธา",
-   "es_419": "Leibolkule Rompefe"
+   "es_419": "Leibolkule Rompefe",
+   "series": "-492617504"
   },
   "it13/00/0005": {
    "en": "Rey Szelatya",
@@ -9331,7 +10503,8 @@
    "pt_BR": "Rey Szelatya",
    "ar": "سيلاتيا راي 1",
    "th": "เรย์เซลาเทีย",
-   "es_419": "Rey Szelatya"
+   "es_419": "Rey Szelatya",
+   "series": "-621613632"
   },
   "it13/00/0006": {
    "en": "Valkyrie Fire",
@@ -9348,7 +10521,8 @@
    "pt_BR": "Fogo Valquiriano",
    "ar": "نيران فالكري 1",
    "th": "ไฟวาลคิรี",
-   "es_419": "Fuego valquírico"
+   "es_419": "Fuego valquírico",
+   "series": "-2118986496"
   },
   "it13/00/0007": {
    "en": "Rathling Gun",
@@ -9365,7 +10539,8 @@
    "pt_BR": "Arma Rathalhadora",
    "ar": "التنين الناري 1",
    "th": "ปืนราธลิง",
-   "es_419": "Amerrathalladora"
+   "es_419": "Amerrathalladora",
+   "series": "-622134208"
   },
   "it13/00/0008": {
    "en": "Fäulnisschleuder",
@@ -9382,7 +10557,8 @@
    "pt_BR": "Fäulnisschleuder",
    "ar": "مقلاع الغضب 1",
    "th": "ฟอยล์นิสชลอยเดอร์",
-   "es_419": "Rayo de corrupción"
+   "es_419": "Rayo de corrupción",
+   "series": "861502784"
   },
   "it13/00/0009": {
    "en": "Windshear Light",
@@ -9399,7 +10575,8 @@
    "pt_BR": "Partevento Leve",
    "ar": "خفيفة بسرعة الرياح 1",
    "th": "ปืนเบาเฉือนลม",
-   "es_419": "Cortavientos ligera"
+   "es_419": "Cortavientos ligera",
+   "series": "-6931531"
   },
   "it13/00/0010": {
    "en": "Nu Chobotnice",
@@ -9416,7 +10593,8 @@
    "pt_BR": "Nu Chobotnice",
    "ar": "تشوبوتنيس نو 1",
    "th": "นูโชบอตนีเซ่",
-   "es_419": "Nu Chobotnice"
+   "es_419": "Nu Chobotnice",
+   "series": "401764448"
   },
   "it13/00/0011": {
    "en": "Ajara Shellgun",
@@ -9433,7 +10611,8 @@
    "pt_BR": "Armacasco Ajara",
    "ar": "بندقية قذائف أجاراا 1",
    "th": "ปืนยิงกระสุนอาจารา",
-   "es_419": "Cortante Ajara"
+   "es_419": "Cortante Ajara",
+   "series": "948173312"
   },
   "it13/00/0013": {
    "en": "Kut-Ku Anger",
@@ -9450,7 +10629,8 @@
    "pt_BR": "Fúria de Kut-Ku",
    "ar": "غضب كوت-كو 1",
    "th": "คุท-คูคะนอง",
-   "es_419": "Ira de Kut-Ku"
+   "es_419": "Ira de Kut-Ku",
+   "series": "1239485824"
   },
   "it13/00/0014": {
    "en": "Thundacrus",
@@ -9467,7 +10647,8 @@
    "pt_BR": "Relâmpacrus",
    "ar": "ثونداكروس 1",
    "th": "ปืนธันดาครุส",
-   "es_419": "Truenacrus"
+   "es_419": "Truenacrus",
+   "series": "-1122003456"
   },
   "it13/00/0015": {
    "en": "Rasasa Bowgun",
@@ -9484,7 +10665,8 @@
    "pt_BR": "Fuzilarco Rasasa",
    "ar": "بندقية قوس راساسا 1",
    "th": "ปืนหน้าไม้ราสาสา",
-   "es_419": "Ballesta Rasasa"
+   "es_419": "Ballesta Rasasa",
+   "series": "1228067456"
   },
   "it13/00/0016": {
    "en": "Titan Launcher",
@@ -9501,7 +10683,8 @@
    "pt_BR": "Lançador Titã",
    "ar": "القاذفة العملاقة 1",
    "th": "ปืนไททันลอนเชอร์",
-   "es_419": "Lanzatitanes"
+   "es_419": "Lanzatitanes",
+   "series": "1094733056"
   },
   "it13/00/0017": {
    "en": "Tail String",
@@ -9518,7 +10701,8 @@
    "pt_BR": "Corda de Cauda",
    "ar": "سلسلة ذيل 1",
    "th": "ปืนสายหาง",
-   "es_419": "Cordel de cola"
+   "es_419": "Cordel de cola",
+   "series": "1226118784"
   },
   "it13/00/0018": {
    "en": "Bethorned Agony",
@@ -9552,7 +10736,8 @@
    "pt_BR": "Impetum Veldiano G.",
    "ar": "دافعة فيلديان حارس 1",
    "th": "ก. เวลเดียนอิมเพตัม",
-   "es_419": "Impetum veldian G."
+   "es_419": "Impetum veldian G.",
+   "series": "559385600"
   },
   "it13/00/0020": {
    "en": "Zoh Kaiah",
@@ -9569,7 +10754,8 @@
    "pt_BR": "Zoh Kaiah",
    "ar": "زو كاياه 1",
    "th": "โซห์ไคอาห์",
-   "es_419": "Zoh Kaiah"
+   "es_419": "Zoh Kaiah",
+   "series": "146353744"
   },
   "it13/00/0022": {
    "en": "Veldian Impetum",
@@ -9586,7 +10772,8 @@
    "pt_BR": "Impetum Veldiano",
    "ar": "دافعة فيلديان 1",
    "th": "เวลเดียนอิมเพตัม",
-   "es_419": "Impetum veldian"
+   "es_419": "Impetum veldian",
+   "series": "769195136"
   },
   "it13/00/0024": {
    "en": "Desolate Mist",
@@ -9603,7 +10790,8 @@
    "pt_BR": "Névoa Desoladora",
    "ar": "الضباب المدمّر 1",
    "th": "ไอหมอกเวิ้งว้าง",
-   "es_419": "Niebla desolada"
+   "es_419": "Niebla desolada",
+   "series": "-1175600512"
   },
   "it13/00/0026": {
    "en": "Cosmoloid Shooter",
@@ -9637,7 +10825,8 @@
    "pt_BR": "Bombardeador",
    "ar": "الغارة المسلسلة 1",
    "th": "ปืนเชนบลิทซ์",
-   "es_419": "Flecha cadena"
+   "es_419": "Flecha cadena",
+   "series": "2"
   },
   "it13/01/0001": {
    "en": "Hunter's Rifle",
@@ -9654,7 +10843,8 @@
    "pt_BR": "Rifle do Caçador",
    "ar": "بندقية الصياد 1",
    "th": "ปืนไรเฟิลฮันเตอร์",
-   "es_419": "Rifle de cazador"
+   "es_419": "Rifle de cazador",
+   "series": "-1365154048"
   },
   "it13/10/0000": {
    "en": "G. Rathling Gun",
@@ -9671,7 +10861,8 @@
    "pt_BR": "Arma Rathalhadora G.",
    "ar": "بندقية راثلينج حارس 1",
    "th": "ปืน ก. ราธลิง",
-   "es_419": "Amerrathalladora G."
+   "es_419": "Amerrathalladora G.",
+   "series": "520158048"
   },
   "it13/10/0001": {
    "en": "Chthonian Gunfire",
@@ -9688,7 +10879,8 @@
    "pt_BR": "Disparo Ctoniano",
    "ar": "مطلق النار الكاثوني 1",
    "th": "ปืนไฟใต้พิภพ",
-   "es_419": "Fuego chthoniano"
+   "es_419": "Fuego chthoniano",
+   "series": "756004224"
   },
   "it13/10/0002": {
    "en": "Dosha Gigasbreaker",
@@ -9705,7 +10897,8 @@
    "pt_BR": "Gigaruptor Dosha",
    "ar": "دوشا المحطم الهائل 1",
    "th": "ปืนพิฆาตยักษ์โดชา",
-   "es_419": "Rompegigas Dosha"
+   "es_419": "Rompegigas Dosha",
+   "series": "555478144"
   },
   "it13/10/0003": {
    "en": "Felling Fulgur",
@@ -9722,7 +10915,8 @@
    "pt_BR": "Fulgor Mortífero",
    "ar": "الإسقاط الرعدي 1",
    "th": "ฟูลเกอร์โค่นล้ม",
-   "es_419": "Fulgur mortal"
+   "es_419": "Fulgur mortal",
+   "series": "1002649728"
   },
   "it13/10/0004": {
    "en": "Artian Blaster",

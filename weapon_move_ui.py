@@ -35,11 +35,15 @@ def row_label(line, names, before=()):
 
 
 def short_label(model, names):
-    """"Zoh Rafel": the weapon's name without its type, for the list (every weapon of it is of the row's type)."""
+    """"Zoh Rafel (Zoh Shia Tree)": the weapon's name without its type, for the list (every weapon of it is of the
+    row's type); "Cosmoloid Edge" of a weapon in no tree."""
     name = weapon_label(model, names)
     kind = names.get(model[:4])
     if kind and name.endswith(" (%s)" % kind):
         name = name[:-len(" (%s)" % kind)]
+    elif kind and name.endswith(")") and " (%s, " % kind in name:
+        head, tree = name.rsplit(" (%s, " % kind, 1)
+        name = "%s (%s" % (head, tree)
     return name
 
 
@@ -49,24 +53,30 @@ def part_text(kind):
             weapon_move.QUIVER: tr("quiver")}.get(weapon_move.second_part(kind), "")
 
 
-def target_text(model, names, info):
-    """A line of the "New weapon" list: "Zoh Rafel · no physics · in use: Yamato"."""
-    parts = [short_label(model, names)]
+def target_parts(model, names, info):
+    """[(text, colour)] of a line of the "New weapon" list: the name (ui.PART_NAME), what may break (PART_WARN),
+    what is only to know (PART_INFO: the game's own sheath shows, the mods in use)."""
+    parts = [(short_label(model, names), ui.PART_NAME)]
     if info.get("colors"):
-        parts.append(tr("colors may break"))
+        parts.append((tr("colors may break"), ui.PART_WARN))
     if info.get("no_second"):
-        parts.append(tr("no %s") % part_text(model[2:4]))
+        parts.append((tr("no %s") % part_text(model[2:4]), ui.PART_WARN))
     if info.get("second_stays"):
-        parts.append(tr("game's %s stays") % part_text(model[2:4]))
+        parts.append((tr("game's %s stays") % part_text(model[2:4]), ui.PART_INFO))
     if info.get("no_physics"):
-        parts.append(tr("no physics"))
+        parts.append((tr("no physics"), ui.PART_WARN))
     if info.get("transforming"):
-        parts.append(tr("transforming weapon"))
+        parts.append((tr("transforming weapon"), ui.PART_WARN))
     if info.get("motion"):
-        parts.append(tr("different motion"))
+        parts.append((tr("different motion"), ui.PART_WARN))
     if info.get("used"):
-        parts.append(tr("in use: %s") % ", ".join(info["used"]))
-    return " \u00b7 ".join(parts)
+        parts.append((tr("in use: %s") % ", ".join(info["used"]), ui.PART_INFO))
+    return parts
+
+
+def target_text(model, names, info):
+    """A line of the "New weapon" list: "Zoh Rafel (Zoh Shia Tree) · no physics · in use: Yamato"."""
+    return ui.parts_text(target_parts(model, names, info))
 
 
 def picked_warnings(name, model, names, info):
@@ -133,6 +143,7 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         self._scan = None
         self._combos = {}               # (model, "") -> its "New weapon" list
         self._target_cache = {}
+        self._html = {}                 # a list line's text -> its coloured parts as rich text (ui.PartsCombo)
         self._search_text = ""
         self._undo_rows = {}
         self._before = {}
@@ -198,7 +209,9 @@ class WeaponMoveDialog(QtWidgets.QDialog):
                 if model == line.model:
                     continue
                 info = weapon_move.target_info(self._scan, line, model, self._others)
-                out.append((model, target_text(model, self._names, info), info))
+                parts = target_parts(model, self._names, info)
+                self._html[ui.parts_text(parts)] = ui.parts_html(parts)
+                out.append((model, ui.parts_text(parts), info))
             self._target_cache[line.key] = out
         return self._target_cache[line.key]
 
@@ -250,13 +263,15 @@ class WeaponMoveDialog(QtWidgets.QDialog):
                 if line.off:
                     item.setForeground(QtGui.QBrush(self.palette().color(QtGui.QPalette.ColorGroup.Disabled,
                                                                          QtGui.QPalette.ColorRole.Text)))
+                elif col == 1:
+                    item.setForeground(ui.name_brush())
                 self.table.setItem(row, col, item)
             if not line.movable:
                 item = QtWidgets.QTableWidgetItem(tr("Files inside a pak cannot be moved"))
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 self.table.setItem(row, 2, item)
                 continue
-            combo = QtWidgets.QComboBox()
+            combo = ui.PartsCombo(self._html)
             combo.setMaxVisibleItems(25)
             self._fill_combo(combo, line)
             combo.currentIndexChanged.connect(self._update_buttons)

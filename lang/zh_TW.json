@@ -281,5 +281,7 @@
   "%s → %s: the shape may look off (transforming weapon).": "%s → %s：外形可能錯位（變形武器）。",
   "The weapon picked folds or opens with a motion of its own. A model not made for it may look off.": "所選武器使用摺疊或展開的專用動作。不是為其製作的模型外形可能錯位。",
   "%s → %s: moving parts may not work.": "%s → %s：專用動作可能不生效。",
-  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "原武器使用專用動作，而所選武器不使用。拔刀時變化的外形或光效可能消失或一直亮著。"
+  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "原武器使用專用動作，而所選武器不使用。拔刀時變化的外形或光效可能消失或一直亮著。",
+  "%s shared effects": "%s通用特效",
+  "%s shared sound": "%s通用音效"
 }

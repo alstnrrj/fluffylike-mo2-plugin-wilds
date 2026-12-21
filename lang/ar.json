@@ -281,5 +281,7 @@
   "%s → %s: the shape may look off (transforming weapon).": "%s → %s: قد يبدو الشكل غير متطابق (سلاح متحوّل).",
   "The weapon picked folds or opens with a motion of its own. A model not made for it may look off.": "السلاح المختار ينطوي أو ينفتح بحركة خاصة به. النموذج غير المصنوع له قد يبدو غير متطابق.",
   "%s → %s: moving parts may not work.": "%s → %s: قد لا تعمل الأجزاء المتحركة.",
-  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "للسلاح الأصلي حركة خاصة لا يستخدمها السلاح المختار. الأشكال أو الأضواء التي تتغير عند السحب قد تختفي أو تبقى مضاءة."
+  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "للسلاح الأصلي حركة خاصة لا يستخدمها السلاح المختار. الأشكال أو الأضواء التي تتغير عند السحب قد تختفي أو تبقى مضاءة.",
+  "%s shared effects": "مؤثرات مشتركة: %s",
+  "%s shared sound": "صوت مشترك: %s"
 }

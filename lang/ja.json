@@ -281,5 +281,7 @@
   "%s → %s: the shape may look off (transforming weapon).": "%s → %s: 形が崩れる可能性があります(変形武器)。",
   "The weapon picked folds or opens with a motion of its own. A model not made for it may look off.": "選んだ武器は折りたたみ・展開の専用モーションを使います。それに合わせて作られていないモデルは形が崩れることがあります。",
   "%s → %s: moving parts may not work.": "%s → %s: 専用モーションが適用されない可能性があります。",
-  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "元の武器は専用モーションを使いますが、選んだ武器は使いません。抜刀時に変わる形や光が消えたり、点いたままになることがあります。"
+  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "元の武器は専用モーションを使いますが、選んだ武器は使いません。抜刀時に変わる形や光が消えたり、点いたままになることがあります。",
+  "%s shared effects": "%s共通エフェクト",
+  "%s shared sound": "%s共通サウンド"
 }

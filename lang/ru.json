@@ -281,5 +281,7 @@
   "%s → %s: the shape may look off (transforming weapon).": "%s → %s: форма может выглядеть смещённой (трансформируемое оружие).",
   "The weapon picked folds or opens with a motion of its own. A model not made for it may look off.": "Выбранное оружие складывается или раскрывается собственной анимацией. Модель, не рассчитанная на неё, может выглядеть смещённой.",
   "%s → %s: moving parts may not work.": "%s → %s: подвижные части могут не работать.",
-  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "У исходного оружия собственная анимация, а выбранное её не использует. Формы или свечение, меняющиеся при обнажении, могут пропасть или остаться включёнными."
+  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "У исходного оружия собственная анимация, а выбранное её не использует. Формы или свечение, меняющиеся при обнажении, могут пропасть или остаться включёнными.",
+  "%s shared effects": "Общие эффекты: %s",
+  "%s shared sound": "Общий звук: %s"
 }

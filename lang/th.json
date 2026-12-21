@@ -281,5 +281,7 @@
   "%s → %s: the shape may look off (transforming weapon).": "%s → %s: รูปร่างอาจคลาดเคลื่อน (อาวุธแปลงร่าง)",
   "The weapon picked folds or opens with a motion of its own. A model not made for it may look off.": "อาวุธที่เลือกพับหรือกางด้วยการเคลื่อนไหวเฉพาะ โมเดลที่ไม่ได้ทำมาสำหรับมันอาจดูคลาดเคลื่อน",
   "%s → %s: moving parts may not work.": "%s → %s: ส่วนที่ขยับได้อาจไม่ทำงาน",
-  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "อาวุธเดิมมีการเคลื่อนไหวเฉพาะ แต่อาวุธที่เลือกไม่ใช้ รูปร่างหรือแสงที่เปลี่ยนตอนชักอาวุธอาจหายไปหรือค้างอยู่"
+  "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "อาวุธเดิมมีการเคลื่อนไหวเฉพาะ แต่อาวุธที่เลือกไม่ใช้ รูปร่างหรือแสงที่เปลี่ยนตอนชักอาวุธอาจหายไปหรือค้างอยู่",
+  "%s shared effects": "เอฟเฟกต์ร่วม: %s",
+  "%s shared sound": "เสียงร่วม: %s"
 }

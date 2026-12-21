@@ -373,6 +373,113 @@ ARMOR_COLOR = "#5aa9e6"     # light blue: the armor names (information, not a wa
 ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how many more
 
 
+# the colours of the parts of a line of a "move" window's list: the name, what is only to know, what may break
+PART_NAME, PART_INFO, PART_WARN = ARMOR_COLOR, ARMOR_GREY, NOTE_WARN
+
+
+def parts_text(parts):
+    """"Zoh Rafel · no physics · in use: Yamato" of [(text, colour)]."""
+    return " \u00b7 ".join(text for text, _color in parts)
+
+
+def parts_html(parts):
+    """parts_text as rich text, each part in its colour (the dot before it too)."""
+    return "".join('<span style="color:%s">%s%s</span>' % (color, " \u00b7 " if n else "", html_escape(text))
+                   for n, (text, color) in enumerate(parts))
+
+
+def draw_html(painter, rect, html, font, color):
+    """Draw a line of rich text in rect, vertically centred, clipped; color: of the text without a colour."""
+    doc = QtGui.QTextDocument()
+    doc.setDefaultFont(font)
+    doc.setDocumentMargin(0)
+    doc.setHtml('<p style="margin:0;white-space:pre;color:%s">%s</p>' % (color.name(), html))
+    painter.save()
+    painter.setClipRect(rect)
+    painter.translate(rect.left(), rect.top() + max(0.0, (rect.height() - doc.size().height()) / 2))
+    doc.drawContents(painter)
+    painter.restore()
+
+
+class _PartsDelegate(QtWidgets.QStyledItemDelegate):
+    """Draws the lines of a PartsCombo's list that have colours; the line under the mouse stays plain (its
+    background is the highlight colour)."""
+
+    def __init__(self, combo):
+        super().__init__(combo)
+        self._combo = combo
+
+    def paint(self, painter, option, index):
+        try:
+            html = self._combo.html_of(index.data(Qt.ItemDataRole.DisplayRole))
+            if html and not (option.state & QtWidgets.QStyle.StateFlag.State_Selected):
+                opt = QtWidgets.QStyleOptionViewItem(option)
+                self.initStyleOption(opt, index)
+                opt.text = ""
+                style = opt.widget.style() if opt.widget is not None else QtWidgets.QApplication.style()
+                style.drawControl(QtWidgets.QStyle.ControlElement.CE_ItemViewItem, opt, painter, opt.widget)
+                rect = style.subElementRect(QtWidgets.QStyle.SubElement.SE_ItemViewItemText, opt, opt.widget)
+                margin = style.pixelMetric(QtWidgets.QStyle.PixelMetric.PM_FocusFrameHMargin, None, opt.widget) + 1
+                draw_html(painter, rect.adjusted(margin, 0, -margin, 0), html, opt.font,
+                          opt.palette.color(QtGui.QPalette.ColorRole.Text))
+                return
+        except Exception:       # an error in a paint call would close MO2
+            log_exc("parts list: paint")
+            self._combo.no_colors()
+        super().paint(painter, option, index)
+
+
+class PartsCombo(QtWidgets.QComboBox):
+    """A list whose lines can have coloured parts: the name blue, the notes after it grey or amber, in the open
+    list and in the closed box. html: {a line's text: its rich text (parts_html)}, shared by the lists of a window;
+    a line not in it is drawn as any other."""
+
+    def __init__(self, html, parent=None):
+        super().__init__(parent)
+        self._html = html
+        self.setItemDelegate(_PartsDelegate(self))
+
+    def html_of(self, text):
+        return self._html.get(text) if isinstance(text, str) else None
+
+    def no_colors(self):
+        self._html = {}
+
+    def paintEvent(self, event):
+        try:
+            html = self.html_of(self.currentText())
+            if html and self.isEnabled():
+                painter = QtWidgets.QStylePainter(self)
+                try:
+                    opt = QtWidgets.QStyleOptionComboBox()
+                    self.initStyleOption(opt)
+                    opt.currentText = ""
+                    painter.drawComplexControl(QtWidgets.QStyle.ComplexControl.CC_ComboBox, opt)
+                    rect = self.style().subControlRect(QtWidgets.QStyle.ComplexControl.CC_ComboBox, opt,
+                                                       QtWidgets.QStyle.SubControl.SC_ComboBoxEditField, self)
+                    draw_html(painter, rect.adjusted(1, 0, -1, 0), html, self.font(),
+                              self.palette().color(QtGui.QPalette.ColorRole.Text))
+                finally:
+                    painter.end()       # before the plain drawing below, should this one fail
+                return
+        except Exception:       # an error in a paint call would close MO2
+            log_exc("parts list: paint box")
+            self.no_colors()
+        super().paintEvent(event)
+
+
+def name_brush():
+    """The colour of the names in a "move" window's rows: the armor line's blue."""
+    return QtGui.QBrush(QtGui.QColor(PART_NAME))
+
+
+def shared_labels(shared, names):
+    """["Dual Blades shared sound", "Long Sword shared effects"] of core.weapon_shared, sorted; names from
+    core.weapon_display_names (the types)."""
+    texts = {core.EFFECTS: tr("%s shared effects"), core.SOUND: tr("%s shared sound")}
+    return sorted(texts[what] % names.get("it" + kind, "it" + kind) for kind, what in shared)
+
+
 def original_text(names):
     """"[original: Chata (F-F)]": the armors a mod's files were for before they were moved (core.original_names)."""
     return tr("[original: %s]") % ", ".join(names)
@@ -409,15 +516,18 @@ def armor_tip(items):
                      for label, others, *was in items)
 
 
-def show_armors(label, spots, names, others, weapons=False, before=None, hairs=False):
+def show_armors(label, spots, names, others, weapons=False, before=None, hairs=False, shared=()):
     """Fill an armor line label (rich text) for these (armor, body); hidden when there are none. weapons: the weapon
-    line (spots of weapons), hairs: the hairstyle line. before (core.armor_originals): the armors that were moved name what they were."""
-    if not spots:
+    line (spots of weapons), hairs: the hairstyle line. before (core.armor_originals): the armors that were moved name what they were.
+    shared (core.weapon_shared): the weapon types whose effects or sound are changed, named after the weapons."""
+    if not spots and not shared:
         label.setVisible(False)
         return
+    more = [(text, []) for text in shared_labels(shared, names)]
     items, rest = core.armor_line(spots, names, others, color_text=tr("%d colors"), before=before)
-    label.setText(armor_html(items, rest, weapons, hairs))
-    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False, before=before)[0]))
+    label.setText(armor_html(items + more if not rest else items, rest + (len(more) if rest else 0), weapons, hairs))
+    label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False, before=before)[0]
+                               + more))
     label.setVisible(True)
 
 
@@ -1067,7 +1177,8 @@ class OptionsDialog(QtWidgets.QDialog):
                      else set())
             info = self._armors or ({}, {})
             show_armors(self.armor, {s for s in spots if core.is_armor(s)}, *info)
-            show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True)
+            show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True,
+                        shared=core.weapon_shared(o.loose) if o.kind == "option" and self._armors else ())
             show_armors(self.hair, {s for s in spots if core.is_hair(s)}, *info, hairs=True)
         except Exception:
             log_exc("armor line")

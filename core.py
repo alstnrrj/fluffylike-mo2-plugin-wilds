@@ -852,6 +852,35 @@ def is_weapon(spot):
     return spot[1] == WEAPON
 
 
+# The files of a weapon type, not of one weapon: its effects (Art/VFX/EffectEditor/Weapon/it03) and its sound
+# (Sound/Wwise/Wp03_Cmn_m.sbnk). A mod with them changes every weapon of the type, and moving a weapon moves none.
+EFFECTS, SOUND = "effects", "sound"
+WEAPON_SHARED = ((re.compile(r"/art/vfx/effecteditor/weapon/it(\d{2})/", re.I), EFFECTS),
+                 (re.compile(r"/sound/wwise/wp(\d{2})_cmn[^/]*$", re.I), SOUND))
+
+
+def weapon_shared(files):
+    """{("03", EFFECTS), ("02", SOUND)}: the weapon types whose shared effects or sound these files change (paths
+    from the mod or the option folder). The player's own effects (Player/pl_cm: sword trails) name no type."""
+    out = set()
+    for f in files:
+        f = "/" + f.replace("\\", "/")
+        for pattern, what in WEAPON_SHARED:
+            m = pattern.search(f)
+            if m and int(m.group(1)) < WEAPON_TYPES:
+                out.add((m.group(1), what))
+    return out
+
+
+def weapon_shared_of_mod(mod_path):
+    """weapon_shared of the loose files at the top of a mod (of an option mod: of its enabled options). Paks are
+    not read."""
+    files = []
+    for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
+        files.extend(os.path.join(dp, n) for n in fn)
+    return weapon_shared(os.path.relpath(f, mod_path) for f in files)
+
+
 # --- hairstyles: the hunter's hair models art/model/character/ch01/CCC/0/NNN (CCC 000 male, 001 female; other CCC are
 # non-player characters' hair) and their prefabs GameDesign/Equip/_Prefab/Hair/ch01_CCC_0NNN.pfb. A spot is
 # ("001/0501", HAIR). ch01/CCC/1 and /2 are other parts of the head, not hair.
@@ -1202,14 +1231,18 @@ WEAPON_NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weapon_
 
 
 def weapon_display_names(lang, path=None):
-    """{"it03/00/0022": "Zoh Rafel (Long Sword)", "it03": "Long Sword"}: weapon_names.json in that language (English
-    if it has none there); the types alone are for the weapons it does not name."""
+    """{"it03/00/0022": "Zoh Rafel (Long Sword, Zoh Shia Tree)", "it03": "Long Sword"}: weapon_names.json in that
+    language (English if it has none there); the types alone are for the weapons it does not name. The tree is the
+    one the game's smithy lists the weapon under; a weapon in none (Artian, DLC) has the type alone."""
     try:
         with open(path or WEAPON_NAMES, encoding="utf-8") as fh:
             table = json.load(fh)
         types, models = table["types"], table["models"]
+        series = table.get("series")
         if not isinstance(types, dict) or not isinstance(models, dict):
             return {}
+        if not isinstance(series, dict):
+            series = {}
     except (OSError, ValueError, TypeError, KeyError):
         return {}
 
@@ -1224,8 +1257,9 @@ def weapon_display_names(lang, path=None):
     for key, entry in models.items():
         name = pick(entry)
         if name:
-            kind = out.get(key[:4])
-            out[key] = "%s (%s)" % (name, kind) if kind else name
+            tree = pick(series.get(entry.get("series")))
+            notes = [t for t in (out.get(key[:4]), tree) if t]
+            out[key] = "%s (%s)" % (name, ", ".join(notes)) if notes else name
     return out
 
 

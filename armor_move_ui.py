@@ -42,14 +42,15 @@ def kinds_tip(line):
 OPTION_TIP_MOST = 20     # names over the Target options column; the rest are counted
 
 
-def option_cells(row, enabled, every):
+def option_cells(row, every):
     """(text, tooltip) of the Target options column: "12/15" (the options holding the row / the mod's options),
-    and their names in the options window's order, the enabled ones ticked. ("", "") for a mod without options."""
+    and their names in the options window's order (no mark for the enabled ones: a tick read as "the ones that
+    change", and all of them do). ("", "") for a mod without options."""
     if not every:
         return "", ""
     order = dict((n, i) for i, n in enumerate(every))
     names = sorted(row, key=lambda n: (order.get(n, len(order)), n))
-    lines = [("\u2713 " if n in enabled else "    ") + n for n in names[:OPTION_TIP_MOST]]
+    lines = names[:OPTION_TIP_MOST]
     if len(names) > OPTION_TIP_MOST:
         lines.append(tr("and %d more") % (len(names) - OPTION_TIP_MOST))
     return "%d/%d" % (len(row), len(every)), "\n".join(lines)
@@ -317,18 +318,17 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             log_exc("armor move: rows to put back")
             self._undo_rows = {}
         self._before = before
-        every, enabled = [], set()
+        every = []
         if sc.managed:
             try:
                 every = [o.folder for o in core.scan_installed(self._path) if o.kind == "option"]
-                enabled = set(core.load_state(self._path)["enabled"])
             except Exception:
                 log_exc("armor move: options")
         warnings = []
         for row, line in enumerate(rows):
             label = line_label(line, self._names)
             held = set(sc.names.get(r, r) for k in line.files for r in sc.files[k].where)
-            opt_text, opt_tip = option_cells(sorted(n for n in held if n in every), enabled, every)
+            opt_text, opt_tip = option_cells(sorted(n for n in held if n in every), every)
             cells = (opt_text, row_label(line, self._names, before.get(line.key, ())), kinds_text(line),
                      ", ".join(armor_move.PIECE_NAMES.get(p, p) for p in line.pieces))
             tips = (opt_tip, cells[1], kinds_tip(line), cells[3])

@@ -407,6 +407,20 @@ def set_aside(f, new, table=None):
     return bool(f.part == SECOND and parts and SECOND not in parts)
 
 
+def only_aside(sc, line, new, table=None):
+    """Whether a row has files of the second part alone (a sheath) and new has no second part: every file would be
+    set aside, the mod would show nothing and would no longer be a weapon mod whose move can be put back."""
+    table = table or sc.table or load_table()
+    parts = set(f.part for f in (sc.files[k] for k in line.files) if f.part and not f.color)
+    there = table["models"].get(new)
+    return parts == {SECOND} and bool(there) and SECOND not in there
+
+
+def row_targets(sc, line, table=None):
+    """The weapons a row can move to: those of its type (targets) but its own and those only_aside names."""
+    return [m for m in targets(line.kind, table) if m != line.model and not only_aside(sc, line, m, table)]
+
+
 def target_info(sc, line, new, others=None, table=None):
     """What is known about moving a row to the weapon new:
       "used"          other enabled mods that change new
@@ -457,7 +471,8 @@ def target_info(sc, line, new, others=None, table=None):
 def plan(sc, choices):
     """choices {(model, NO_BODY): new model}. {root: [armor_move.Op]} for the roots with something to do. A file
     already at a new name is set aside, like the files set_aside names."""
-    choices = dict((k, v) for k, v in choices.items() if v and v != k[0] and k in sc.lines and sc.lines[k].movable)
+    choices = dict((k, v) for k, v in choices.items() if v and v != k[0] and k in sc.lines and sc.lines[k].movable
+                   and not only_aside(sc, sc.lines[k], v))
     out = {}
     if not choices:
         return out

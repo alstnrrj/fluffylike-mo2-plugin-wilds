@@ -233,13 +233,11 @@ class WeaponMoveDialog(QtWidgets.QDialog):
         self._update_buttons()
 
     def _targets(self, line):
-        """[(model, text, info)] for a row: the weapons of its type it can move to (weapon_move.targets), not its
-        own, with what is known about each (weapon_move.target_info)."""
+        """[(model, text, info)] for a row: the weapons of its type it can move to (weapon_move.row_targets),
+        with what is known about each (weapon_move.target_info)."""
         if line.key not in self._target_cache:
             out = []
-            for model in weapon_move.targets(line.kind):
-                if model == line.model:
-                    continue
+            for model in weapon_move.row_targets(self._scan, line):
                 info = weapon_move.target_info(self._scan, line, model, self._others)
                 parts = target_parts(model, self._names, info)
                 self._html[ui.parts_text(parts)] = ui.parts_html(parts)

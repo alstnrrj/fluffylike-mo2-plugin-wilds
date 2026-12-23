@@ -1254,6 +1254,8 @@ def _part(done, keep):
     out = {name: [item for n, item in enumerate(done.get(name, [])) if keep(name, n)] for name in _LISTS}
     news = set(new for _old, new in out["moved"])
     out["edited"] = dict((k, v) for k, v in done.get("edited", {}).items() if k in news)
+    # the file each copy was made from: _closure finds the rows that must go back together by it
+    out["sources"] = [src for n, src in enumerate(done.get("sources") or []) if keep("copied", n)]
     return out
 
 

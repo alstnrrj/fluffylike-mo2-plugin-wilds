@@ -371,7 +371,7 @@ def html_escape(text):
 
 ARMOR_COLOR = "#5aa9e6"     # light blue: the armor names (information, not a warning)
 ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how many more
-MOVED_COLOR = "#8fd16a"     # light green: an armor, weapon or hairstyle that was moved here (what it was: hover text)
+MOVED_COLOR = "#8fd16a"     # light green: an armor, weapon or hairstyle that was moved here (what it was: ArmorLabel)
 
 
 # the colours of the parts of a line of a "move" window's list: the name, what is only to know, what may break
@@ -515,14 +515,16 @@ def hair_texts():
     return tr("No. %d"), tr("NPC %s"), tr("Model %s"), tr('%s "%s"')
 
 
-def armor_html(items, rest, weapons=False, hairs=False):
+def armor_html(items, rest, weapons=False, hairs=False, originals=False):
     """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line);
     the weapon line ("Weapon files: ...") with weapons, the hairstyle line ("Hairstyles: No. 30 (F)") with hairs. An
-    armor, weapon or hairstyle that was moved is in MOVED_COLOR; what it was is in the hover text (armor_tip), not
-    here: three moved weapons with their names would not fit the line."""
+    armor, weapon or hairstyle that was moved is in MOVED_COLOR; what it was follows in grey with originals (ArmorLabel
+    picks: three moved weapons with their names would not fit the line) and is always in the hover text (armor_tip)."""
     parts = []
     for label, others, *was in items:
         part = '<span style="color:%s">%s</span>' % (MOVED_COLOR if was else ARMOR_COLOR, html_escape(label))
+        if was and originals:
+            part += ' <span style="color:%s">%s</span>' % (ARMOR_GREY, html_escape(original_text(was[0])))
         if others:
             part += '<span style="color:%s"> \u00b7 %s</span>' % (
                 ARMOR_GREY, html_escape(tr("also changed by %s") % ", ".join(others)))
@@ -549,14 +551,64 @@ def show_armors(label, spots, names, others, weapons=False, before=None, hairs=F
         return
     more = [(text, []) for text in shared_labels(shared, names)]
     items, rest = core.armor_line(spots, names, others, color_text=tr("%d colors"), before=before)
-    label.setText(armor_html(items + more if not rest else items, rest + (len(more) if rest else 0), weapons, hairs))
+    line = (items + more if not rest else items, rest + (len(more) if rest else 0), weapons, hairs)
+    label.set_line(armor_html(*line), armor_html(*line, originals=True))
     label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False, before=before)[0]
                                + more))
     label.setVisible(True)
 
 
+def originals_fit(short, long):
+    """Whether a line of long rows of text may take the place of one of short rows: at most one row more."""
+    return long <= short + 1
+
+
+class ArmorLabel(QtWidgets.QLabel):
+    """An armor, weapon or hairstyle line. What moved ones were ("[original: ...]") shows only while it makes the line
+    at most one row longer at the label's width; checked again when the width changes."""
+
+    def __init__(self):
+        super().__init__()
+        self._short = self._long = ""
+        self._shown = None
+
+    def set_line(self, short, long):
+        """short: the line without the originals, long: with them (the same when nothing was moved)."""
+        self._short, self._long = short, long
+        self._shown = None
+        self._fit()
+
+    def _rows(self, html, width):
+        """How many rows html takes when wrapped at width."""
+        doc = QtGui.QTextDocument()
+        doc.setDocumentMargin(0)
+        doc.setDefaultFont(self.font())
+        doc.setHtml(html)
+        doc.setTextWidth(width)
+        doc.size()                      # lays the text out
+        return doc.firstBlock().layout().lineCount()
+
+    def _fit(self):
+        text = self._short
+        try:
+            width = self.contentsRect().width()
+            if self._long != self._short and width > 0 and originals_fit(
+                    self._rows(self._short, width), self._rows(self._long, width)):
+                text = self._long
+        except Exception:
+            log_exc("armor line: originals")
+        if text != self._shown:
+            self._shown = text
+            self.setText(text)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if self._long != self._short:
+            self._fit()
+
+
 def armor_label():
-    label = QtWidgets.QLabel()
+    label = ArmorLabel()
     label.setTextFormat(Qt.TextFormat.RichText)
     label.setWordWrap(True)
     label.setVisible(False)

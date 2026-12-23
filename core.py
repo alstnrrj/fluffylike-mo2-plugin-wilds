@@ -1083,7 +1083,9 @@ MANGIE_ORIGINAL = "mangie_armor_original"   # in a mod's state file: the armor b
 def armor_originals(mod_path, spots):
     """{(armor, body): [the armors the mod's files were for before]} for those of spots that were changed: by
     "Move armor" (its records, armor_move.origins) or else by the Mangie mod tools (one armor kept for the mod: every
-    armor of the mod that is not that one). A hairstyle ("001/0518", HAIR) moved by "Move hairstyle": the models it
+    armor of the mod that is not that one). Changed by both, the Mangie mod tools first: the one kept there is the
+    first, so it is given for the moved armors when nothing else of the mod can be what it was kept for (every armor
+    moved, all from one). A hairstyle ("001/0518", HAIR) moved by "Move hairstyle": the models it
     was ("001/0501"). A weapon ("it03/00/0022", WEAPON) moved by "Move weapon": the models it was. The one place the
     windows read it from."""
     from . import armor_move        # it imports this module
@@ -1095,6 +1097,10 @@ def armor_originals(mod_path, spots):
     if any(spot[1] == WEAPON for spot in spots):
         weapons = armor_move.origins(armor_move.history(mod_path, armor_move.WEAPON))
     first = load_state(mod_path).get(MANGIE_ORIGINAL)
+    first = first if isinstance(first, str) and first else None
+    armors = [s for s in spots if is_armor(s)]
+    if first and armors and all(s in moved for s in armors) and len(set(a for s in armors for a in moved[s])) == 1:
+        moved = {}                  # the editor's armor in between is not the first one
     out = {}
     for spot in spots:
         if spot[1] == WEAPON:       # "Move weapon": a row is a model ("it03/00/0022", "")
@@ -1109,7 +1115,7 @@ def armor_originals(mod_path, spots):
             continue
         if spot in moved:
             out[spot] = list(moved[spot])
-        elif isinstance(first, str) and first and spot[0] != first:
+        elif first and spot[0] != first:
             out[spot] = [first]
     return out
 

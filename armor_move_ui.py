@@ -359,7 +359,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         combo.addItem(tr("None"), None)
         if line.key in self._undo_rows:
             combo.addItem(tr("Back to the original: %s") % ", ".join(
-                core.original_names(self._before.get(line.key, ()), self._names, line.body)), BACK)
+                core.original_names(self._back_to.get(line.key, ()), self._names, line.body)), BACK)
         for t in listed(self._targets(line), self.compatible.isChecked(), self._search_text, self._english,
                         None if picked == BACK else picked, self.same_hair.isChecked()):
             combo.addItem(t[1], t[0])
@@ -385,6 +385,11 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         except Exception:
             log_exc("armor move: origins")
             before = {}
+        try:        # where "Back to the original" goes: not the armor before the Mangie mod tools changed it
+            self._back_to = armor_move.origins(armor_move.history(self._path))
+        except Exception:
+            log_exc("armor move: back to")
+            self._back_to = {}
         try:
             self._undo_rows = armor_move.row_undo(self._path)
         except Exception:

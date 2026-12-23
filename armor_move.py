@@ -1150,6 +1150,17 @@ def undo(mod_path, work, store=ARMOR):
     return rep
 
 
+def put_back_copies(mod_path, copies):
+    """Undo every move of every feature on copies of option folders ({root: folder of its copy}), the latest first.
+    The mod, its records and the files set aside stay as they are (core.stash_added)."""
+    for store in STORES + (WEAPON,):
+        for rec in reversed(history(mod_path, store)):
+            for root, folder in copies.items():
+                done = rec["roots"].get(root)
+                if done:
+                    _run_back(folder, root, done, _stash_dir(mod_path, rec["id"], store))
+
+
 # ---------------------------------------------------------------- one row back
 
 _LISTS = ("moved", "copied", "stashed")

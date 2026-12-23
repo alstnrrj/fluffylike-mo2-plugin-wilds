@@ -2422,24 +2422,35 @@ def add_options(mod_path, new_options, source, chosen):
 def stash_added(mod_path, dest):
     """Copy the options added from other archives (option_sources) out of the mod into dest, before the mod is
     replaced (MO2 removes the whole folder). Returns [(source, [(option name, {relative path: copied file})],
-    names of those options that were enabled)], in the order of added_sources; [] if nothing was added."""
+    names of those options that were enabled)], in the order of added_sources; [] if nothing was added.
+    The copies of options changed by "Move armor", "Move hairstyle" or "Move weapon" are put back as they were
+    before (armor_move.put_back_copies): the records and the files set aside go with the old folder. The mod
+    itself is left as it is."""
+    from . import armor_move        # it imports this module
     sources = option_sources(mod_path)
     if not sources:
         return []
     root = options_root(mod_path)
     enabled = set(load_state(mod_path)["enabled"])
     by_source = {}
-    for i, o in enumerate(o for o in scan_installed(mod_path) if o.folder in sources):
+    options = [o for o in scan_installed(mod_path) if o.folder in sources]
+    copies = {}                 # storage folder name -> its copy
+    for i, o in enumerate(options):
         base = os.path.join(root, o.dir)
-        files = {}
+        copies[o.dir] = os.path.join(dest, "%03d" % i)
         for cur, _dirs, names in os.walk(base):
             for n in names:
                 real = os.path.join(cur, n)
-                rel = os.path.relpath(real, base).replace(os.sep, "/")
-                target = os.path.join(dest, "%03d" % i, rel)
+                target = os.path.join(copies[o.dir], os.path.relpath(real, base))
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 shutil.copyfile(real, target)
-                files[rel] = target
+    armor_move.put_back_copies(mod_path, copies)
+    for o in options:
+        files = {}
+        for cur, _dirs, names in os.walk(copies[o.dir]):
+            for n in names:
+                target = os.path.join(cur, n)
+                files[os.path.relpath(target, copies[o.dir]).replace(os.sep, "/")] = target
         by_source.setdefault(sources[o.folder], []).append((o.folder, files))
     out = []
     for source, _count in added_sources(mod_path):

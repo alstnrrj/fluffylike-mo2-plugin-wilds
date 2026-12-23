@@ -369,8 +369,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         as installed."""
         try:
             tell_changed(self._organizer, [name])
+            from . import tool
+            tool.pak_changed()      # the warnings look again (options added: MO2 reports no installation)
             if select:
-                from . import tool
                 if tool.tool_instance is not None:
                     QtCore.QTimer.singleShot(200, lambda: tool.tool_instance.select_mod(name))
             if downloads:

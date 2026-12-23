@@ -559,13 +559,13 @@ def show_armors(label, spots, names, others, weapons=False, before=None, hairs=F
 
 
 def originals_fit(short, long):
-    """Whether a line of long rows of text may take the place of one of short rows: at most one row more."""
-    return long <= short + 1
+    """Whether a line of long rows of text may take the place of one of short rows: no row more."""
+    return long <= short
 
 
 class ArmorLabel(QtWidgets.QLabel):
     """An armor, weapon or hairstyle line. What moved ones were ("[original: ...]") shows only while it makes the line
-    at most one row longer at the label's width; checked again when the width changes."""
+    no row longer at the label's width; checked again when the width changes."""
 
     def __init__(self):
         super().__init__()

@@ -809,11 +809,12 @@ def _rename_all(base, pairs):
 def _run(sc, base, root, ops, stash):
     """Do the ops of one root in the folder base (a copy of the option, or the mod folder). What was done:
     {"moved": [[old, new]], "copied": [new], "edited": {new: [[offset, old bytes as hex]]},
+    "sizes": {new: bytes of an edited file (_sizes_fit)},
     "stashed": [[old, its name in the stash folder]], "rows": {"moved": [row], "copied": [row], "stashed": [row]},
     "sources": [the file each copy was made from]}: rows, one for each item of the three lists, [armor, body] of
     the row (as it was before this move) the item is put back with (row_undo). A file set aside gets a short name there (a number): its own path under the
     stash folder would be too long for Windows."""
-    rec = {"moved": [], "copied": [], "edited": {}, "stashed": [],
+    rec = {"moved": [], "copied": [], "edited": {}, "sizes": {}, "stashed": [],
            "rows": {"moved": [], "copied": [], "stashed": []}, "sources": []}
     for op in ops:                      # copies first: a file about to be set aside may still be copied from
         if op.mode == "copy":
@@ -858,6 +859,7 @@ def _run(sc, base, root, ops, stash):
         os.replace(path + ".flkedit", path)
         if op.mode == "move":
             rec["edited"][op.dst] = done
+            rec["sizes"][op.dst] = len(buf)
     _prune(base, [op.src for op in ops if op.mode != "copy"])
     return rec
 
@@ -903,6 +905,26 @@ def _valid(folder, rec):
     except (OSError, TypeError, ValueError, KeyError):
         return False
     return True
+
+
+def _sizes_fit(folder, records, root):
+    """Whether the files the moves edited in a root still have the size they had then, each followed to where the
+    later moves took it. One made longer or shorter by another tool would be garbled by _run_back: it writes at
+    offsets. Records from before the sizes were kept say nothing."""
+    want = {}                       # path lowercase -> bytes
+    for rec in records:
+        done = rec["roots"].get(root)
+        if not done:
+            continue
+        for old, _name in done.get("stashed", []):
+            want.pop(old.lower(), None)
+        went = [(new.lower(), want.pop(old.lower(), None)) for old, new in done.get("moved", [])]
+        want.update((new, size) for new, size in went if size is not None)
+        want.update((new.lower(), size) for new, size in (done.get("sizes") or {}).items())
+    try:
+        return all(os.path.getsize(os.path.join(folder, rel)) == size for rel, size in want.items())
+    except OSError:
+        return False
 
 
 def _record_dir(mod_path, store=ARMOR):
@@ -962,7 +984,7 @@ def history(mod_path, store=ARMOR):
         for root, done in rec["roots"].items():
             latest[root] = done
     for root, done in latest.items():
-        if root in roots and not _valid(roots[root], done):
+        if root in roots and not (_valid(roots[root], done) and _sizes_fit(roots[root], records, root)):
             try:
                 _save_records(mod_path, [], store)
             except OSError:
@@ -1254,6 +1276,7 @@ def _part(done, keep):
     out = {name: [item for n, item in enumerate(done.get(name, [])) if keep(name, n)] for name in _LISTS}
     news = set(new for _old, new in out["moved"])
     out["edited"] = dict((k, v) for k, v in done.get("edited", {}).items() if k in news)
+    out["sizes"] = dict((k, v) for k, v in (done.get("sizes") or {}).items() if k in news)
     # the file each copy was made from: _closure finds the rows that must go back together by it
     out["sources"] = [src for n, src in enumerate(done.get("sources") or []) if keep("copied", n)]
     return out

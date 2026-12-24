@@ -63,20 +63,23 @@ class TablesDialog(QtWidgets.QDialog):
         self.show_state()
 
     def show_state(self):
-        used, ready = tables.dates()
+        ready = tables.dates()[1]
         self.latest.setText(tables.label(self._info) if self._info else "")
-        new = False
+        can = new = False
         if self._info is None:
             text = tr("Could not check GitHub. Check fluffylike.log in the plugin folder.")
         elif self._info["date"] > ready:
-            new = self._info["format"] == tables.FORMAT
+            can = new = self._info["format"] == tables.FORMAT
             text = tr("⬆ New tables are available") if new else tr("The new tables need a newer version of Fluffylike.")
-        elif ready != used:
+        elif tables.restart_needed():
             text = tr("Updated. Restart MO2 to use the new tables.")
         else:
             text = tr("✔ Up to date")
+            can = self._info["date"] == ready and self._info["format"] == tables.FORMAT
         self.status.setText(text)
-        self.get_btn.setEnabled(new)
+        # up to date: the same set can be downloaded again, in case files of it are missing or damaged
+        self.get_btn.setText(tr("Reinstall (%s)") % ready if self._info and not new else tr("Update"))
+        self.get_btn.setEnabled(can)
 
     def download(self):
         self.get_btn.setEnabled(False)

@@ -23,6 +23,7 @@ NAMES = {"armor_names.json": (), "armor_refs.json": ("female_avp", "slots"), "eq
 MAX_SIZE = 64 * 1024 * 1024     # of one file in a download
 _DATE = re.compile(r"^\d{4}-\d\d-\d\d(\.\d)?$")      # also the name of its folder; ".2": the second set of a day
 _GAME = re.compile(r"^\d+(\.\d+)+$")
+_installed = []                 # the sets downloaded since the start: MO2 has to be restarted
 _folder = []                    # the folder in use, chosen once
 
 
@@ -75,7 +76,8 @@ def bundled_date():
 def _newest():
     found = _downloaded()
     own = bundled_date()
-    return found if found and found[0] > own else (own, common.PLUGIN_DIR)
+    # of the same date, the downloaded one: it was installed again because the plugin's own is damaged
+    return found if found and found[0] >= own else (own, common.PLUGIN_DIR)
 
 
 def folder():
@@ -127,6 +129,10 @@ def used_label():
         return ""
 
 
+def restart_needed():
+    return bool(_installed)
+
+
 def install(data, info):
     """Put a downloaded zip of tables in the data folder. info: the info file read before, which the zip must match.
     Raises OSError or ValueError, with nothing changed, when it is not a whole set."""
@@ -154,11 +160,13 @@ def install(data, info):
             raise ValueError("%s is not the table expected" % name)
     target = os.path.join(root, info["date"])
     tmp = target + ".tmp"
-    for old in (tmp, target):
-        if os.path.isdir(old):
-            shutil.rmtree(old)
+    if os.path.isdir(tmp):
+        shutil.rmtree(tmp)
     os.makedirs(tmp)
     for name, content in files.items():
         with open(os.path.join(tmp, name), "wb") as f:
             f.write(content)
+    if os.path.isdir(target):
+        shutil.rmtree(target)
     os.rename(tmp, target)
+    _installed.append(info["date"])

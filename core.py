@@ -716,10 +716,25 @@ def _tag_of_states(names):
     return None
 
 
+_known_roots = {}       # mod folder -> its storage folder and the state file in it, once in the 0.3.0 layout
+
+
 def options_root(mod_path):
     """The mod's storage folder: fo.mohidden/<tag> (0.3.0). A mod in an older layout is moved first (nest_storage);
-    while it cannot be, its old folder keeps being used."""
-    return nest_storage(mod_path)[0]
+    while it cannot be, its old folder keeps being used. A folder found in the 0.3.0 layout with its state file is
+    kept in memory and used as long as that file is there: one look at a mod asks for it some five times, which took
+    half the time of mod_paks."""
+    known = _known_roots.get(mod_path)
+    if known is not None:
+        if os.path.isfile(known[1]):
+            return known[0]
+        del _known_roots[mod_path]
+    root, done = nest_storage(mod_path)
+    if done and is_nested(root):
+        state = os.path.join(root, "_state_%s.json" % os.path.basename(root).lower())
+        if os.path.isfile(state):
+            _known_roots[mod_path] = root, state
+    return root
 
 
 def _needs_nest(mod_path):

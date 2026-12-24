@@ -1631,7 +1631,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                 return False
             state = core.load_state(path)
             dlg = OptionsDialog(name, options, state["enabled"], self._main_window,
-                                other_paks=other_paks(self._organizer, name), sources=core.option_sources(path),
+                                other_paks=other_paks(self._organizer, name) + len(core.top_paks(path)), sources=core.option_sources(path),
                                 mod_path=path, armors=armor_info(self._organizer, name))
             # take the values out first, then delete the window (otherwise it stays until MO2 closes)
             ok = run_dialog(dlg)

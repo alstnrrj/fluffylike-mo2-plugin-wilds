@@ -8,6 +8,7 @@ from . import tables
 from .common import log, log_exc
 from .i18n import tr
 from .refw import Cancelled, fetch
+from .ui import bold_title
 
 # the branch "tables" of the plugin's public repository holds the info file and the zip (dev\build_tables.py)
 URL = "https://raw.githubusercontent.com/alstnrrj/fluffylike-mo2-plugin-wilds/tables/"
@@ -19,6 +20,7 @@ class TablesPanel(QtWidgets.QGroupBox):
 
     def __init__(self, parent=None):
         super().__init__(tr("Equipment list"), parent)
+        bold_title(self)
         self._info = None           # the info file on GitHub
         lay = QtWidgets.QVBoxLayout(self)
         self.status = QtWidgets.QLabel(tr("Checking GitHub..."))

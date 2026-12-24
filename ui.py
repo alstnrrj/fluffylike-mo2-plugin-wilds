@@ -45,6 +45,11 @@ def faint_label(like):
     return FaintLabel(like)
 
 
+def bold_title(box):
+    """Only the title of the group box: a style sheet's font does not reach the labels and buttons inside."""
+    box.setStyleSheet("QGroupBox { font-weight: bold; }")
+
+
 def added_tip(groups):
     """Hover text for added options: each file with the names of the options added from it
     (groups: core.added_names)."""

@@ -11,7 +11,7 @@ from PyQt6 import QtCore, QtGui, QtNetwork, QtWidgets
 from . import core, i18n
 from .common import AUTHOR, MASTER_NAME, VERSION, data_dir, game_dir, log, log_exc, tell_changed, wilds_only
 from .i18n import tr
-from .ui import run_dialog
+from .ui import bold_title, run_dialog
 
 Qt = QtCore.Qt
 API = "https://api.github.com/repos/%s/releases" % core.REF_REPO
@@ -239,6 +239,7 @@ class RefDialog(QtWidgets.QDialog):
         self.setMinimumWidth(460)
         whole = QtWidgets.QVBoxLayout(self)
         box = QtWidgets.QGroupBox("REFramework")
+        bold_title(box)
         whole.addWidget(box)
         lay = QtWidgets.QVBoxLayout(box)
         # one bold status line, then the versions lined up in a grid, then a note about the game folder

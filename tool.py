@@ -2162,6 +2162,7 @@ class ReDataDialog(QtWidgets.QDialog):
     def _folder_box(self, lay, title, about, where):
         """A titled box: one line about the folder, its path and file count, and an 'Open folder' button."""
         box = QtWidgets.QGroupBox(title)
+        ui.bold_title(box)
         inner = QtWidgets.QVBoxLayout(box)
         about_label = QtWidgets.QLabel(about)
         about_label.setWordWrap(True)

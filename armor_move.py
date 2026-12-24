@@ -1252,12 +1252,16 @@ def _closure(records, threads, keys):
     reaches a record without row marks. A step's items touch files; an item of another row in the same record
     or a later one that touches one of those files means that row must go back too (it took the place, or its
     file is where this row's was). So does the row that moved away the file a copy of this row was made from
-    (rows that shared a file): the copy goes, and the file must be back for this row."""
+    (rows that shared a file): the copy goes, and the file must be back for this row.
+    A row whose only file lost its new name to another file (_settle) was set aside and is in no "lines", so in no
+    thread: its step is taken in by itself, or the file would be missing where an earlier step looks for it."""
     items = _items(records)
+    known = set(s for st in threads.values() for s in st)
+    aside = set()
     unmarked = set(it[0] for it in items if it[4] is None)
     keys = set(keys)
     while True:
-        steps = set()
+        steps = set(aside)
         for k in keys:
             steps |= threads.get(k, set())
         if any(i in unmarked for i, _row in steps):
@@ -1271,8 +1275,11 @@ def _closure(records, threads, keys):
                 if it[1] == m[1] and it[0] >= m[0] and it[5] & (m[5] | m[6]):
                     if it[4] is None:
                         return None
-                    more |= set(k for k, st in threads.items() if (it[0], it[4]) in st)
-        if more <= keys:
+                    if (it[0], it[4]) in known:
+                        more |= set(k for k, st in threads.items() if (it[0], it[4]) in st)
+                    else:
+                        aside.add((it[0], it[4]))
+        if more <= keys and aside <= steps:
             return keys, steps
         keys |= more
 

@@ -13,7 +13,8 @@ import zlib
 
 from . import common, core
 
-INFO = "tables_info.json"       # {"date": "2026-12-24", "format": 1, "files": {name: crc32}} (dev\build_tables.py)
+# {"date": "2026-12-24", "game": "1.043", "format": 1, "files": {name: crc32}} (dev\build_tables.py)
+INFO = "tables_info.json"
 FORMAT = 1                      # raised when the plugin needs the tables in another form: other formats are not used
 # the tables, each with the keys it must have
 NAMES = {"armor_names.json": (), "armor_refs.json": ("female_avp", "slots"), "equip_hashes.json": ("spots",),
@@ -21,6 +22,7 @@ NAMES = {"armor_names.json": (), "armor_refs.json": ("female_avp", "slots"), "eq
          "weapon_refs.json": ("models",)}
 MAX_SIZE = 64 * 1024 * 1024     # of one file in a download
 _DATE = re.compile(r"^\d{4}-\d\d-\d\d(\.\d)?$")      # also the name of its folder; ".2": the second set of a day
+_GAME = re.compile(r"^\d+(\.\d+)+$")
 _folder = []                    # the folder in use, chosen once
 
 
@@ -109,6 +111,20 @@ def dates():
     """(date of the tables in use, date of those used from the next start on)."""
     used = folder()
     return (bundled_date() if used == common.PLUGIN_DIR else os.path.basename(used)), _newest()[0]
+
+
+def label(info):
+    """"2026-12-24 (Game Ver. 1.043)": a set's date and the game version it was made from (only shown; which set is
+    newer goes by the date)."""
+    game = info.get("game")
+    return "%s (Game Ver. %s)" % (info["date"], game) if isinstance(game, str) and _GAME.match(game) else info["date"]
+
+
+def used_label():
+    try:
+        return label(parse_info(_read(os.path.join(folder(), INFO))))
+    except (OSError, ValueError):
+        return ""
 
 
 def install(data, info):

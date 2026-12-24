@@ -31,7 +31,7 @@ class TablesDialog(QtWidgets.QDialog):
         grid = QtWidgets.QGridLayout()
         grid.setContentsMargins(12, 4, 0, 4)
         grid.setColumnStretch(1, 1)
-        self.current = QtWidgets.QLabel(tables.dates()[0])
+        self.current = QtWidgets.QLabel(tables.used_label())
         self.latest = QtWidgets.QLabel("")
         for i, (name, value) in enumerate(((tr("Current"), self.current), (tr("Latest"), self.latest))):
             grid.addWidget(QtWidgets.QLabel(name), i, 0)
@@ -64,8 +64,7 @@ class TablesDialog(QtWidgets.QDialog):
 
     def show_state(self):
         used, ready = tables.dates()
-        self.current.setText(used)
-        self.latest.setText(self._info["date"] if self._info else "")
+        self.latest.setText(tables.label(self._info) if self._info else "")
         new = False
         if self._info is None:
             text = tr("Could not check GitHub. Check fluffylike.log in the plugin folder.")

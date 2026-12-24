@@ -1447,11 +1447,14 @@ def installed_options(mod_path):
 def installed_identity(mod_path):
     """option_identity(installed_options(mod_path)), read without walking every file: for each option folder only
     its modinfo.ini and the names at its top (a subfolder counts as content). Finding the same mod at install time
-    reads every installed mod, and walking all their files took seconds (5.6 s for 56 mods, 8473 files)."""
+    reads every installed mod, and walking all their files took seconds (5.6 s for 56 mods, 8473 files).
+    Options added from other files (option_sources) are left out: with them, that file, or another whose option has
+    the same name, was taken for a new version of the mod."""
     if not is_managed(mod_path):
         return option_identity(installed_options(mod_path))
     root = options_root(mod_path)
     table = option_names(mod_path)
+    added = option_sources(mod_path)
     options = []
     try:
         folders = os.listdir(root)
@@ -1459,7 +1462,7 @@ def installed_identity(mod_path):
         return set(), []
     for folder in folders:
         base = os.path.join(root, folder)
-        if is_extras(folder) or not os.path.isdir(base):
+        if is_extras(folder) or table.get(folder, folder) in added or not os.path.isdir(base):
             continue
         try:
             top = os.listdir(base)

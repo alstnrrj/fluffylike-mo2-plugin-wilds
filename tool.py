@@ -897,10 +897,11 @@ class PreviewTab(QtWidgets.QWidget):
 tool_instance = None      # the tool, so the installer can select a mod in the mod list (select_mod)
 
 
-class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
+class FluffylikeTool(mobase.IPluginFileMapper):
+    """The center of the plugin. Not an IPluginTool: it would only put an item in MO2's tools menu."""
+
     def __init__(self):
-        mobase.IPluginTool.__init__(self)
-        mobase.IPluginFileMapper.__init__(self)
+        super().__init__()
         self._organizer = None
         self._main_window = None
         self._mod_list = None
@@ -1286,20 +1287,6 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
 
     def requirements(self):
         return wilds_only()
-
-    # ---- IPluginTool ----
-    def displayName(self):
-        return tr("Fluffylike: open preview tab")
-
-    def tooltip(self):
-        return tr("Opens the preview tab on the right. Right-click a mod to change its options.")
-
-    def icon(self):
-        return QtGui.QIcon()
-
-    def display(self):
-        if self._preview is not None and self._tabs is not None:
-            self._tabs.setCurrentWidget(self._preview)
 
     def _find_right_tabs(self, main_window):
         """The tab group that holds Data, Saves and Downloads. Found by walking up from the downloads tab (objectName downloadTab)."""

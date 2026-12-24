@@ -36,8 +36,6 @@
   "%s cannot be read. Install the mod again.": "无法读取 %s。请重新安装此模组。",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "无法更改图片。请查看插件文件夹中的 fluffylike.log。",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "安装后仍可更改 Fluffy 格式模组的选项，显示模组预览标签页，并在游戏启动时让模组的 pak 出现在 pak_mods 文件夹中。REFramework 模组数据和 REFramework 设置放在所有配置文件共用的文件夹中，并在游戏的启动项中强制加载 REFramework。",
-  "Fluffylike: open preview tab": "Fluffylike: 打开预览标签页",
-  "Opens the preview tab on the right. Right-click a mod to change its options.": "打开右侧的预览标签页。右键点击模组即可更改选项。",
   "Something went wrong while changing options. Check fluffylike.log in the plugin folder.": "更改选项时出错。请查看插件文件夹中的 fluffylike.log。",
   "%s (%d)": "%s (%d 个)",
   "There are %d mod paks with a number in their name (e.g. %s).\n\nThe latest REFramework does not load paks with such names. With the number taken out of the name, Fluffylike adds them to the game like any other pak (e.g. %s).\n\nMods: %s": "有 %d 个模组 pak 的名称中带有编号(例如 %s)。\n\n最新的 REFramework 不会加载这种名称的 pak。去掉名称中的编号后，Fluffylike 会像其他 pak 一样把它们加入游戏(例如 %s)。\n\n模组: %s",

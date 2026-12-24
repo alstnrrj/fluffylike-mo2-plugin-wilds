@@ -36,8 +36,6 @@
   "%s cannot be read. Install the mod again.": "อ่าน %s ไม่ได้ โปรดติดตั้งม็อดใหม่",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "เปลี่ยนรูปภาพไม่ได้ ตรวจสอบ fluffylike.log ในโฟลเดอร์ปลั๊กอิน",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "เปลี่ยนตัวเลือกของม็อดรูปแบบ Fluffy ได้หลังติดตั้ง แสดงแท็บตัวอย่างม็อด และทำให้ไฟล์ pak ของม็อดปรากฏในโฟลเดอร์ pak_mods เมื่อเปิดเกม เก็บข้อมูลม็อด REFramework และการตั้งค่า REFramework ไว้ในโฟลเดอร์ที่ทุกโปรไฟล์ใช้ร่วมกัน และเพิ่ม REFramework ลงในรายการโหลดบังคับของไฟล์รันเกม",
-  "Fluffylike: open preview tab": "Fluffylike: เปิดแท็บตัวอย่าง",
-  "Opens the preview tab on the right. Right-click a mod to change its options.": "เปิดแท็บตัวอย่างทางด้านขวา คลิกขวาที่ม็อดเพื่อเปลี่ยนตัวเลือก",
   "Something went wrong while changing options. Check fluffylike.log in the plugin folder.": "เกิดข้อผิดพลาดขณะเปลี่ยนตัวเลือก ตรวจสอบ fluffylike.log ในโฟลเดอร์ปลั๊กอิน",
   "%s (%d)": "%s (%d)",
   "There are %d mod paks with a number in their name (e.g. %s).\n\nThe latest REFramework does not load paks with such names. With the number taken out of the name, Fluffylike adds them to the game like any other pak (e.g. %s).\n\nMods: %s": "มีไฟล์ pak ของม็อด %d ไฟล์ที่มีตัวเลขอยู่ในชื่อ (เช่น %s)\n\nREFramework เวอร์ชันล่าสุดจะไม่โหลด pak ที่มีชื่อแบบนี้ หากเอาตัวเลขออกจากชื่อ Fluffylike จะใส่ไฟล์เหล่านั้นเข้าเกมเหมือน pak อื่น ๆ (เช่น %s)\n\nม็อด: %s",

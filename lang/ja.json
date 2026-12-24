@@ -36,8 +36,6 @@
   "%s cannot be read. Install the mod again.": "%s を読み込めません。MODを再インストールしてください。",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "画像を変更できませんでした。プラグインフォルダーのfluffylike.logを確認してください。",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "Fluffy形式のModのオプションをインストール後にも変更し、Modのプレビュータブを表示し、ゲーム起動時にModのpakをpak_modsフォルダーに見せます。REFrameworkのModデータとREFramework設定はすべてのプロファイルで共有するフォルダーに置き、ゲームの実行項目でREFrameworkが必ず読み込まれるようにします。",
-  "Fluffylike: open preview tab": "Fluffylike: プレビュータブを開く",
-  "Opens the preview tab on the right. Right-click a mod to change its options.": "右側のプレビュータブを開く。オプションはModを右クリックして変更する。",
   "Something went wrong while changing options. Check fluffylike.log in the plugin folder.": "オプションの変更中に問題が発生しました。プラグインフォルダーのfluffylike.logを確認してください。",
   "%s (%d)": "%s (%d個)",
   "There are %d mod paks with a number in their name (e.g. %s).\n\nThe latest REFramework does not load paks with such names. With the number taken out of the name, Fluffylike adds them to the game like any other pak (e.g. %s).\n\nMods: %s": "名前に番号が入ったModのpakが%d個あります(例: %s)。\n\n最新のREFrameworkはこのような名前のpakを読み込みません。名前から番号を外すと、Fluffylikeがほかのpakと同じようにゲームに追加します(例: %s)。\n\nMod: %s",

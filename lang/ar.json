@@ -36,8 +36,6 @@
   "%s cannot be read. Install the mod again.": "تتعذّر قراءة %s. ثبّت المود من جديد.",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "تعذّر تغيير الصورة. راجع fluffylike.log في مجلد الإضافة.",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "يغيّر خيارات مودات تنسيق Fluffy بعد التثبيت، ويعرض تبويب معاينة للمودات، ويجعل ملفات pak الخاصة بالمودات تظهر في مجلد pak_mods عند تشغيل اللعبة. يحفظ بيانات مودات REFramework وإعدادات REFramework في مجلدات مشتركة بين كل الملفات الشخصية، ويضيف REFramework إلى قائمة التحميل الإجباري لملف تشغيل اللعبة.",
-  "Fluffylike: open preview tab": "Fluffylike: فتح تبويب المعاينة",
-  "Opens the preview tab on the right. Right-click a mod to change its options.": "يفتح تبويب المعاينة على اليمين. انقر بزر الفأرة الأيمن على مود لتغيير خياراته.",
   "Something went wrong while changing options. Check fluffylike.log in the plugin folder.": "حدث خطأ أثناء تغيير الخيارات. راجع fluffylike.log في مجلد الإضافة.",
   "%s (%d)": "%s (%d)",
   "There are %d mod paks with a number in their name (e.g. %s).\n\nThe latest REFramework does not load paks with such names. With the number taken out of the name, Fluffylike adds them to the game like any other pak (e.g. %s).\n\nMods: %s": "هناك %d من ملفات pak للمودات تحتوي أسماؤها على رقم (مثل %s).\n\nأحدث إصدار من REFramework لا يحمّل ملفات pak بهذه الأسماء. بعد حذف الرقم من الاسم، يضيفها Fluffylike إلى اللعبة مثل أي ملف pak آخر (مثل %s).\n\nالمودات: %s",

@@ -1272,9 +1272,6 @@ class OptionsDialog(QtWidgets.QDialog):
                 extra.append(tr("paks: %d") % len(o.paks))
             if n:
                 extra.append(tr("files: %d") % n)
-            gi = self._group_of.get(o.folder)
-            if gi is not None:
-                extra.append(tr("same-colour group (of %d), usually only one is picked") % len(self._groups[gi]))
         if fallback and o.kind == "option":
             extra.append(tr("This option has no image, so the cover is shown"))
         if extra:

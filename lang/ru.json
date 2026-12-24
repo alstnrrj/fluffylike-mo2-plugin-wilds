@@ -129,7 +129,7 @@
   "REFramework is not installed": "REFramework не установлен",
   "Current": "Текущая",
   "Latest": "Последняя",
-  "Previous": "Предыдущая",
+  "Backup": "Резервная копия",
   "✔ Up to date": "✔ Установлена последняя версия",
   "⬆ A new version is available: %s": "⬆ Доступна новая версия: %s",
   "Reinstall (%s)": "Переустановить (%s)",

@@ -129,7 +129,7 @@
   "REFramework is not installed": "REFrameworkがインストールされていません",
   "Current": "現在",
   "Latest": "最新",
-  "Previous": "以前",
+  "Backup": "バックアップ",
   "✔ Up to date": "✔ 最新バージョンです",
   "⬆ A new version is available: %s": "⬆ 新しいバージョンがあります: %s",
   "Reinstall (%s)": "再インストール (%s)",

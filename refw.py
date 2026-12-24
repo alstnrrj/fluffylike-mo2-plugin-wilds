@@ -254,7 +254,7 @@ class RefDialog(QtWidgets.QDialog):
         grid.setColumnStretch(1, 1)
         self.versions = {}
         for i, (key, name) in enumerate((("current", tr("Current")), ("latest", tr("Latest")),
-                                         ("previous", tr("Previous")))):
+                                         ("previous", tr("Backup")))):
             name_label = QtWidgets.QLabel(name)
             value = QtWidgets.QLabel()
             value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)

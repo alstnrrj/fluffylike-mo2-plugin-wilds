@@ -129,7 +129,7 @@
   "REFramework is not installed": "未安装 REFramework",
   "Current": "当前",
   "Latest": "最新",
-  "Previous": "上一个",
+  "Backup": "备份",
   "✔ Up to date": "✔ 已是最新版本",
   "⬆ A new version is available: %s": "⬆ 有新版本: %s",
   "Reinstall (%s)": "重新安装 (%s)",

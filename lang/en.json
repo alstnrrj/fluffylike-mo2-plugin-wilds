@@ -129,7 +129,7 @@
   "REFramework is not installed": "REFramework is not installed",
   "Current": "Current",
   "Latest": "Latest",
-  "Previous": "Previous",
+  "Backup": "Backup",
   "✔ Up to date": "✔ Up to date",
   "⬆ A new version is available: %s": "⬆ A new version is available: %s",
   "Reinstall (%s)": "Reinstall (%s)",

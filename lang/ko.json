@@ -129,7 +129,7 @@
   "REFramework is not installed": "REFramework가 설치되어 있지 않습니다",
   "Current": "지금",
   "Latest": "최신",
-  "Previous": "이전",
+  "Backup": "백업",
   "✔ Up to date": "✔ 최신 버전입니다",
   "⬆ A new version is available: %s": "⬆ 새 버전이 있습니다: %s",
   "Reinstall (%s)": "다시 설치 (%s)",

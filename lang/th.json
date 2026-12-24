@@ -129,7 +129,7 @@
   "REFramework is not installed": "ยังไม่ได้ติดตั้ง REFramework",
   "Current": "ปัจจุบัน",
   "Latest": "ล่าสุด",
-  "Previous": "ก่อนหน้า",
+  "Backup": "สำรอง",
   "✔ Up to date": "✔ เป็นเวอร์ชันล่าสุดแล้ว",
   "⬆ A new version is available: %s": "⬆ มีเวอร์ชันใหม่: %s",
   "Reinstall (%s)": "ติดตั้งใหม่ (%s)",

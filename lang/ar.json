@@ -129,7 +129,7 @@
   "REFramework is not installed": "REFramework غير مثبّت",
   "Current": "الحالي",
   "Latest": "الأحدث",
-  "Previous": "السابق",
+  "Backup": "نسخة احتياطية",
   "✔ Up to date": "✔ محدَّث",
   "⬆ A new version is available: %s": "⬆ يتوفر إصدار جديد: %s",
   "Reinstall (%s)": "إعادة التثبيت (%s)",

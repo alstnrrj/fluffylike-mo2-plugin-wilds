@@ -1896,7 +1896,9 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         organizer.modList().onModInstalled(lambda _mod: self._changed())
         organizer.modList().onModRemoved(lambda _name: self._changed())
         organizer.onProfileChanged(lambda _old, _new: self._changed())
-        _pak_listeners.append(self._changed)       # options changed in the options window (pak_changed)
+        # options changed in the options window (pak_changed). Not added to the list: switching the MO2 instance makes the
+        # plugins anew in the same process, and telling the old one, which is gone, closes MO2 (seen 2026-12-24)
+        _pak_listeners[:] = [self._changed]
         return True
 
     def _changed(self):

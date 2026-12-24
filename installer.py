@@ -321,6 +321,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             # the installation has fully ended.
             log("installed", name, "enabled", len(pending), "| loose files", rep,
                 "| paks", len(core.mod_paks(path)), "(linked into pak_mods when the game starts)")
+            from .tool import remember_mod
+            remember_mod(path)
             QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select=True))
             if rep["skipped"]:
                 skipped = rep["skipped"]
@@ -686,6 +688,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 log("deleted again after adding", core.carry_deleted(path, old, True))
             except Exception:
                 log_exc("delete again after adding")
+        from .tool import remember_mod
+        remember_mod(path)
         self._mark_installed()
         QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(target, select=True, downloads=True))
         if rep["skipped"]:

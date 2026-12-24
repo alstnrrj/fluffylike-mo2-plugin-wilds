@@ -161,6 +161,23 @@ def hair_can_move(mod, seen=None):
         return False
 
 
+def remember_mod(path):
+    """Have everything the preview tab, the menu and the overlap alert ask about an option mod's files remembered now
+    (core.remembered): right after an installation, where it is not noticed, and not when the mod is first
+    selected."""
+    try:
+        started = time.monotonic()
+        core.scan_installed(path, top_only=True)
+        core.equip_spots(path)
+        core.weapon_shared_of_mod(path)
+        seen = {}               # the option folders are read once for the three
+        for key, module in (("armor", armor_move), ("weapon", weapon_move), ("hair", hair_move)):
+            core.remembered(path, key, lambda m=module: m.can_move(path, seen=seen))
+        log("remembered", os.path.basename(path), "%.3fs" % (time.monotonic() - started))
+    except Exception:
+        log_exc("remember mod")
+
+
 def armor_muted_path():
     return os.path.join(data_dir(), "armor_overlaps_ok.json")
 

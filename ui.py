@@ -164,7 +164,7 @@ class ImageView(QtWidgets.QGraphicsView):
     def set_image(self, path, empty_text=None, empty_icon=None):
         """empty_icon: a QPixmap fitted to the cell (at most twice its size) above the text when there is no image."""
         self._pix = load_pixmap(path)
-        self._empty_text = empty_text or tr("No image")
+        self._empty_text = tr("No image") if empty_text is None else empty_text
         self._empty_icon = empty_icon
         self._scene.clear()
         self._item = None
@@ -1424,9 +1424,9 @@ class ImageDialog(QtWidgets.QDialog):
 
     def __init__(self, name, images, now, own, changed, parent=None):
         """images: core.mod_images. now: the image the tab shows. own: the mod's own one. changed: now was chosen by
-        the user. Fluffylike's own picture (no image) comes last, unless the mod has no image anyway."""
+        the user. Fluffylike's own picture (no image) comes first, unless the mod has no image anyway."""
         super().__init__(parent)
-        images = list(images) + ([(core.NO_PREVIEW, tr("No image"))] if own else [])
+        images = ([(core.NO_PREVIEW, "")] if own else []) + list(images)
         self.setWindowTitle(tr("Change image - %s") % name)
         self._images, self._now, self._own = images, now, own
         self._picked = None         # None: as it is; "": the mod's own image; else a path
@@ -1504,7 +1504,8 @@ class ImageDialog(QtWidgets.QDialog):
 
     def _show(self, path):
         path = None if path == core.NO_PREVIEW else path
-        self.image.set_image(path, empty_icon=None if path else empty_image_pixmap())
+        # without "No image" when the picture was chosen: the mod has images
+        self.image.set_image(path, "" if self._own else None, empty_icon=None if path else empty_image_pixmap())
 
     def _on_item(self, item):
         if item is None:

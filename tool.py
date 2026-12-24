@@ -764,7 +764,8 @@ class PreviewTab(QtWidgets.QWidget):
             return
         self._mod_name = mod.name()
         info = core.mod_preview(mod.absolutePath())
-        self.image.set_image(info["image"], empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
+        chosen = not info["image"] and info["own_image"]        # the user chose to show none: no "No image" below
+        self.image.set_image(info["image"], "" if chosen else None, empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
         self._can_image = bool(info["managed"] and core.can_set_preview(mod.absolutePath()))
         self.image.setToolTip(tr("Right-click: change image") if self._can_image else "")
         self.title.setText(mod.name())

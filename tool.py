@@ -124,11 +124,12 @@ def armor_info(organizer, exclude):
 
 def armor_can_move(mod, seen=None):
     """Whether "Move armor" is offered for a mod of the mod list (armor_move.can_move: it has armor files the game
-    uses and is not Mangie's Essentials). Reads file paths only."""
+    uses and is not Mangie's Essentials). Reads file paths only, and remembers it (core.remembered)."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
             return False
-        return armor_move.can_move(mod.absolutePath(), seen=seen)
+        path = mod.absolutePath()
+        return core.remembered(path, "armor", lambda: armor_move.can_move(path, seen=seen))
     except Exception:
         log_exc("armor can move")
         return False
@@ -136,11 +137,12 @@ def armor_can_move(mod, seen=None):
 
 def weapon_can_move(mod, seen=None):
     """Whether "Move weapon" is offered for a mod of the mod list (weapon_move.can_move: it has files in a weapon's
-    model or prefab folder). Reads file paths only."""
+    model or prefab folder). Reads file paths only, and remembers it."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
             return False
-        return weapon_move.can_move(mod.absolutePath(), seen=seen)
+        path = mod.absolutePath()
+        return core.remembered(path, "weapon", lambda: weapon_move.can_move(path, seen=seen))
     except Exception:
         log_exc("weapon can move")
         return False
@@ -148,11 +150,12 @@ def weapon_can_move(mod, seen=None):
 
 def hair_can_move(mod, seen=None):
     """Whether "Move hairstyle" is offered for a mod of the mod list (hair_move.can_move: it has a hair model or
-    prefab of the character editor's hairstyles). Reads file paths only."""
+    prefab of the character editor's hairstyles). Reads file paths only, and remembers it."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
             return False
-        return hair_move.can_move(mod.absolutePath(), seen=seen)
+        path = mod.absolutePath()
+        return core.remembered(path, "hair", lambda: hair_move.can_move(path, seen=seen))
     except Exception:
         log_exc("hair can move")
         return False
@@ -705,8 +708,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.armor_warn.setVisible(False)
             return
         self._mod_name = mod.name()
-        seen = {}               # the option folders are read once for all of this
-        info = core.mod_preview(mod.absolutePath(), seen)
+        info = core.mod_preview(mod.absolutePath())
         self.image.set_image(info["image"], empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
         self.title.setText(mod.name())
         lines = [info["description"]] if info["description"] else []
@@ -715,7 +717,7 @@ class PreviewTab(QtWidgets.QWidget):
             lines.append(" · ".join(extra))
         self.desc.setText("\n".join(lines))
         self.desc.setVisible(bool(lines))
-        self._show_armors(mod, seen)
+        self._show_armors(mod)
         groups = core.added_names(mod.absolutePath()) if info["managed"] else []
         n = sum(len(names) for _s, names in groups)
         self.added.setText(tr("+ Added options: %d") % n if n else "")
@@ -753,7 +755,7 @@ class PreviewTab(QtWidgets.QWidget):
         except Exception:
             log_exc("armor alert link")
 
-    def _show_armors(self, mod, seen):
+    def _show_armors(self, mod):
         """The armors the mod's loose files change (not for Mangie's Essentials: fixes for her outfits), its weapons,
         and the other enabled mods that change the same ones (also for the Essentials)."""
         self.armor.setVisible(False)
@@ -767,6 +769,7 @@ class PreviewTab(QtWidgets.QWidget):
         try:
             # "Move armor", "Move weapon", "Move hairstyle": for the mods the right-click menu offers them for, also with
             # equip_check off
+            seen = {}           # when they are not remembered yet: the option folders are read once for the three
             self.move_button.setVisible(armor_can_move(mod, seen))
             self.weapon_button.setVisible(weapon_can_move(mod, seen))
             self.hair_button.setVisible(hair_can_move(mod, seen))
@@ -1490,9 +1493,9 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         if mod is None:
             return
         # a mod with one option has nothing to choose (same rule as the preview tab's button)
-        seen = {}               # the option folders are read once for all entries
+        seen = {}               # when not remembered yet: the option folders are read once for the three moves
         options = core.is_managed(mod.absolutePath()) and \
-            sum(1 for o in core.scan_installed(mod.absolutePath(), seen) if o.kind == "option") >= 2
+            sum(1 for o in core.scan_installed(mod.absolutePath(), top_only=True) if o.kind == "option") >= 2
         # "Move armor": armor mods only, also those Fluffylike did not install
         armor = armor_can_move(mod, seen)
         weapon = weapon_can_move(mod, seen)

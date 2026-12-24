@@ -13,6 +13,7 @@ import shutil
 import stat
 import struct
 import uuid
+import zlib
 
 # folder inside the mod folder that holds every option ("Fluffylike options"; short, as paths have a limit). MO2
 # hides names ending in .mohidden: the game's virtual folder leaves it out
@@ -818,11 +819,34 @@ def armor_match(folder):
     return None
 
 
+def walk_files(top):
+    """(folder, file names) of a folder and every folder in it, as os.walk gives them (links to folders not followed),
+    without its question to the disk for each folder whether it is a link: the listing already tells. A quarter of
+    the time for a mod with hundreds of option folders (2026-12-24)."""
+    dirs, files = [], []
+    try:
+        with os.scandir(top) as entries:
+            for e in entries:
+                try:
+                    is_dir = e.is_dir()
+                except OSError:
+                    is_dir = False
+                if not is_dir:
+                    files.append(e.name)
+                elif not e.is_symlink():
+                    dirs.append(e.path)
+    except OSError:
+        return
+    yield top, files
+    for d in dirs:
+        yield from walk_files(d)
+
+
 def _armor_files(mod_path):
     """The files in the armor folders at the top of a mod, as paths from the mod folder ("natives/..."), and the
     folders with files that are not armor folders."""
     files, other = [], []
-    for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
+    for dp, fn in walk_files(os.path.join(mod_path, "natives")):
         if not fn:
             continue
         if armor_match(dp):
@@ -885,11 +909,13 @@ def weapon_shared(files):
 
 def weapon_shared_of_mod(mod_path):
     """weapon_shared of the loose files at the top of a mod (of an option mod: of its enabled options). Paks are
-    not read."""
-    files = []
-    for dp, _dn, fn in os.walk(os.path.join(mod_path, "natives")):
-        files.extend(os.path.join(dp, n) for n in fn)
-    return weapon_shared(os.path.relpath(f, mod_path) for f in files)
+    not read. Remembered for an option mod (remembered)."""
+    def look():
+        files = []
+        for dp, fn in walk_files(os.path.join(mod_path, "natives")):
+            files.extend(os.path.join(dp, n) for n in fn)
+        return sorted(map(list, weapon_shared(os.path.relpath(f, mod_path) for f in files)))
+    return {tuple(s) for s in remembered(mod_path, "shared", look)}
 
 
 # --- hairstyles: the hunter's hair models art/model/character/ch01/CCC/0/NNN (CCC 000 male, 001 female; other CCC are
@@ -948,7 +974,12 @@ def equip_match(folder):
 def equip_spots(mod_path):
     """armor_spots and the weapons: what the warning and the preview tab look at. The mod's paks too, by the hashes
     of their files known from equip_hashes.json (pak_spots): of an option mod the paks of its enabled options
-    (mod_paks), of any other mod the paks at its top (numbered names included: the game reads those itself)."""
+    (mod_paks), of any other mod the paks at its top (numbered names included: the game reads those itself).
+    Remembered for an option mod (remembered)."""
+    return {tuple(s) for s in remembered(mod_path, "spots", lambda: sorted(map(list, _look_equip_spots(mod_path))))}
+
+
+def _look_equip_spots(mod_path):
     files, other = _armor_files(mod_path)
     out = set()
     for dp in other:
@@ -1391,24 +1422,46 @@ def has_fomod(paths):
     return any(p.replace("\\", "/").lower().endswith("fomod/moduleconfig.xml") for p in paths)
 
 
-def scan_installed(mod_path, seen=None):
+def _filled_options(mod_path):
+    """The option folders with a file in one of their folders (loose files). Remembered (remembered): finding the
+    first file goes down some ten folders for each option."""
+    root = options_root(mod_path)
+
+    def look():
+        return [[folder, ""] for folder in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root, folder))
+                and any(fn and dp != os.path.join(root, folder) for dp, fn in walk_files(os.path.join(root, folder)))]
+    return {folder for folder, _ in remembered(mod_path, "filled", look)}
+
+
+def _top_files(base, filled):
+    """The files right in an option folder and, if it is filled (_filled_options), a stand-in for its loose files:
+    enough for the option's name, image, paks and kind."""
+    try:
+        with os.scandir(base) as entries:
+            rel = [e.name for e in entries if not e.is_dir()]
+    except OSError:
+        rel = []
+    return rel + ["natives/..."] if filled else rel
+
+
+def scan_installed(mod_path, top_only=False):
     """Options of an installed mod, in list order (added_order_key). Empty list if the mod is not managed.
-    seen: a dict that is given the files of each option folder, for armor_move._walk to use again."""
+    top_only: the folders in the option folders are not gone through (_top_files), so the loose files are not
+    listed. For the preview tab and the menu."""
     root = options_root(mod_path)
     if not os.path.isdir(root):
         return []
     options = []
     table = option_names(mod_path)
+    filled = _filled_options(mod_path) if top_only else ()
     for folder in os.listdir(root):
         base = os.path.join(root, folder)
         if not os.path.isdir(base) or is_extras(folder):
             continue
-        rel = []
-        for dp, _dn, fn in os.walk(base):
-            for f in fn:
-                rel.append(os.path.relpath(os.path.join(dp, f), base))
-        if seen is not None:
-            seen[base] = rel
+        if top_only:
+            rel = _top_files(base, folder in filled)
+        else:
+            rel = [os.path.relpath(os.path.join(dp, f), base) for dp, fn in walk_files(base) for f in fn]
         has_info, files, images = split_option_files(rel)
         info = {}
         if has_info:
@@ -1579,7 +1632,75 @@ def load_state(mod_path):
 
 
 def save_state(mod_path, state, tag=None):
-    """Write the state file. tag names a new one (_state_<tag>.json); an existing one keeps its name."""
+    """Write the state file. tag names a new one (_state_<tag>.json); an existing one keeps its name.
+    What was remembered of the mod's files (remembered) is left out: every change the plugin makes to them ends
+    here, so they are looked at again."""
+    _write_state(mod_path, {k: v for k, v in state.items() if k != LOOKED}, tag)
+
+
+LOOKED = "looked"       # in the state file: what remembered() keeps
+
+
+_tables_stamp = []
+
+
+def _tables():
+    """A number for the plugin's tables (armor_refs.json and the like): they can be updated without a new version.
+    Read once, as the tables are."""
+    if not _tables_stamp:
+        with os.scandir(os.path.dirname(os.path.abspath(__file__))) as entries:
+            found = sorted((e.name, e.stat().st_size, e.stat().st_mtime_ns) for e in entries
+                           if e.name.lower().endswith(".json"))
+        _tables_stamp.append(zlib.crc32(repr(found).encode("utf-8")))
+    return _tables_stamp[0]
+
+
+def _look_stamp(mod_path, state):
+    """What the remembered answers hang on besides the files: the plugin's version and tables, the option folders and
+    the enabled options."""
+    from .common import VERSION
+    folders = sorted(n for n in os.listdir(options_root(mod_path)) if not n.lower().startswith("_state"))
+    return [".".join(map(str, VERSION)), _tables(), zlib.crc32("|".join(folders).encode("utf-8", "replace")),
+            zlib.crc32("|".join(state["enabled"]).encode("utf-8", "replace"))]
+
+
+def _look_ok(value):
+    return isinstance(value, bool) or (isinstance(value, list) and all(
+        isinstance(s, list) and len(s) == 2 and all(isinstance(x, str) for x in s) for s in value))
+
+
+def remembered(mod_path, key, look):
+    """look(), kept in the state file of an option mod so that its folders are not gone through each time (a bool, or
+    a list of pairs of names). Files the user hides, deletes or adds by hand are not noticed until the options are
+    applied again. Other mods have no state file and are looked at each time."""
+    def usable(state):
+        # neither: the state file could not be read. It must not be written over
+        return bool(state["enabled"] or state.get("dirs"))
+    try:
+        state = load_state(mod_path) if is_managed(mod_path) else None
+        if state is None or not usable(state):
+            return look()
+        kept = state.get(LOOKED)
+        if isinstance(kept, dict) and _look_ok(kept.get(key)) and kept.get("stamp") == _look_stamp(mod_path, state):
+            return kept[key]
+    except OSError:
+        return look()
+    value = look()
+    try:
+        state = load_state(mod_path)
+        if usable(state):
+            stamp, kept = _look_stamp(mod_path, state), state.get(LOOKED)
+            if not isinstance(kept, dict) or kept.get("stamp") != stamp:
+                kept = {"stamp": stamp}
+            kept[key] = value
+            state[LOOKED] = kept
+            _write_state(mod_path, state)
+    except OSError:             # cannot be written: looked at again next time
+        pass
+    return value
+
+
+def _write_state(mod_path, state, tag=None):
     path = state_path(mod_path, create=True, tag=tag)
     if path is None:
         raise OSError("options folder missing: %s" % options_root(mod_path))
@@ -1939,17 +2060,16 @@ def _first_image(folder):
     return None
 
 
-def mod_preview(mod_path, seen=None):
+def mod_preview(mod_path):
     """Information for the preview pane next to the mod list.
 
     {'image': image path or None, 'title', 'description', 'version', 'author', 'managed',
      'options': option count, 'enabled': enabled names}
-    seen: as in scan_installed.
     """
     out = {"image": None, "title": "", "description": "", "version": "", "author": "",
            "managed": False, "options": 0, "enabled": []}
     if is_managed(mod_path):
-        options = scan_installed(mod_path, seen)
+        options = scan_installed(mod_path, top_only=True)
         real = [o for o in options if o.kind == "option"]
         on = enabled_options(mod_path, options)
         out["managed"] = True

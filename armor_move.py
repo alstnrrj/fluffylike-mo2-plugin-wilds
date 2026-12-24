@@ -312,7 +312,7 @@ def _walk(folder, seen=None):
         return [rel for rel in files if rel.lower().startswith(("natives/", "reframework/data/"))]
     out = []
     for top in ("natives", os.path.join("reframework", "data")):
-        for dp, _dn, fn in os.walk(os.path.join(folder, top)):
+        for dp, fn in core.walk_files(os.path.join(folder, top)):
             for f in fn:
                 out.append(os.path.relpath(os.path.join(dp, f), folder).replace("\\", "/"))
     if seen is not None:

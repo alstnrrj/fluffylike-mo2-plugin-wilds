@@ -1212,8 +1212,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                                  % ", ".join(EQUIP_LANGUAGES), "auto"),
             mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
             mobase.PluginSetting("map_re_data", "Gather the mods' reframework\\data files into one folder and make it "
-                                 "appear as the game's reframework\\data. New natives files in overwrite are moved to "
-                                 "fluffylike_natives and shown to the game from there", True),
+                                 "appear as the game's reframework\\data. New files the game makes under natives are "
+                                 "kept in fluffylike_natives instead of overwrite", True),
             mobase.PluginSetting("map_ref_settings", "Keep REFramework's own settings (menu key and so on) in "
                                  "fluffylike_ref, shared by every profile, and make them appear in the game folder. Its logs and crash "
                                  "dumps are kept in fluffylike_ref\\logs instead of overwrite",
@@ -1343,22 +1343,21 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             return []
 
     def _natives_mappings(self, game):
-        """Files script mods made under natives while the game ran (skeletons of Unified Bone System): moved from
-        overwrite to <base>\\fluffylike_natives, shared by every profile, and mapped back to the game's natives. What the
-        game made goes before a mod's file of the same path, as in overwrite and in the reframework\\data folder. New
-        files still go to overwrite and are moved after the run."""
+        """<base>\\fluffylike_natives, shared by every profile, mapped as the place for new files of the game's natives:
+        what script mods make there while the game runs (skeletons of Unified Bone System) is written to it. Files that
+        got to overwrite anyway are moved there first. What the game made goes before a mod's file of the same path, as
+        in overwrite and in the reframework\\data folder."""
         try:
             kept = natives_dir(self._organizer.basePath())
             log_natives("mappings", core.gather_natives(os.path.normpath(self._organizer.overwritePath()), kept))
+            os.makedirs(kept, exist_ok=True)
             rels = [os.path.relpath(os.path.join(root, n), kept) for root, _dirs, files in os.walk(kept) for n in files]
-            if not rels:
-                return []
             mods = active_mod_paths(self._organizer)
             over = [r for r in rels if any(os.path.isfile(os.path.join(m, "natives", r)) for m in mods)]
             log("mappings: natives", len(rels), "files | merged", kept)
             if over:
                 log("mappings: natives files in", core.NATIVES_DIR, "that hide a mod's file:", over)
-            return [mobase.Mapping(kept, os.path.join(game, "natives"), True, False)]
+            return [mobase.Mapping(kept, os.path.join(game, "natives"), True, True)]
         except Exception:
             log_exc("natives mappings")
             return []
@@ -2035,7 +2034,7 @@ class ReDataDialog(QtWidgets.QDialog):
 
         # mod data: reframework\data of script mods
         box, self.data_path, self.data_count = self._folder_box(
-            lay, tr("Mod data"), tr("Settings and presets of REFramework script mods (reframework\\data). Gathered from the active mods; what the game saves stays here too"),
+            lay, tr("data files"), tr("Settings and presets of script mods (reframework\\data)"),
             self._merged)
         self.sep_label = QtWidgets.QLabel()
         self.sep_label.setWordWrap(True)
@@ -2051,12 +2050,12 @@ class ReDataDialog(QtWidgets.QDialog):
 
         # files script mods made under natives while the game ran
         self.made_box, self.made_path, self.made_count = self._folder_box(
-            lay, tr("natives files"), tr("New game files that appeared in overwrite (natives), moved here"),
+            lay, tr("natives files"), tr("Newly made game files (natives)"),
             self._made)
 
         # REFramework's own settings (re2_fw_config.txt ...)
         _box, self.ref_path, self.ref_count = self._folder_box(
-            lay, tr("REFramework settings"), tr("REFramework's own settings, such as fonts and window positions, and its logs (logs folder)"),
+            lay, tr("REFramework settings"), tr("REFramework's own settings and logs"),
             self._ref)
 
         row = QtWidgets.QHBoxLayout()

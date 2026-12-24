@@ -542,11 +542,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
     def _adds(self, found, same):
         """What the name row needs to offer adding the options to an installed mod (see ui.NameRow), or None. Mods
         without options are offered too (core.can_add_to): their files become their first option (_add_options).
-        Not offered at all when the archive was found to be an installed mod itself (an update or reinstall).
-        Suggested (check box on) only for a mod this file was added to before, or the only mod with the same
-        bundle name."""
-        if same:
-            return None
+        Suggested (check box on) only for a mod this file was added to before, and never when the archive was found to
+        be an installed mod itself (same: an update or reinstall): it can still be turned on then, in case that mod
+        was found wrongly."""
         try:
             ml = self._organizer.modList()
             info = []
@@ -560,11 +558,12 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             if not info:
                 return None
             bundles, _keys = core.option_identity([o for o, _e in found])
-            default = core.add_target(bundles, self._source(), info)
+            before = core.add_target(bundles, self._source(), info)
+            default = None if same else before
             names = [m for m, _b, _s in info]
             # shown first if the check box is ticked without a suggestion (the box stays off): the mod with the same
             # bundle name, else the one named in the file's name
-            guess = None if default else (core.add_same_bundle(bundles, info)
+            guess = None if default else (before or core.add_same_bundle(bundles, info)
                                           or core.add_guess(self._source(), names))
             log("add target", repr(default), "| guess", repr(guess), "| source", repr(self._source()),
                 "| mods to add to", len(info))

@@ -572,7 +572,7 @@ class FluffylikeRefTool(mobase.IPluginTool):
         return wilds_only()
 
     def displayName(self):
-        return tr("Fluffylike: update REFramework and equipment list")
+        return tr("Fluffylike: REFramework and equipment list update")
 
     def tooltip(self):
         return tr("Installs the latest REFramework nightly from GitHub, or puts the previous version back.") \

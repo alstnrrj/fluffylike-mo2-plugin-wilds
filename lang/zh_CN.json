@@ -85,7 +85,7 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "可以从 MO2 上方的 工具 → %s 打开数据文件夹。",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "已启用的模组 pak 共 %d 个,超过 %d 个的 pak 可能不会应用到游戏。请减少含有 pak 的模组或选项。",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "从 GitHub 将最新的 REFramework nightly 安装为模组,也可以恢复到以前的版本。",
-  "Fluffylike: update REFramework and equipment list": "Fluffylike: 更新 REFramework 和装备列表",
+  "Fluffylike: REFramework and equipment list update": "Fluffylike: 更新 REFramework 和装备列表",
   "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework 和装备列表",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "从 GitHub 安装最新的 REFramework nightly,或恢复到以前的版本。",
   "Checking GitHub...": "正在检查 GitHub...",

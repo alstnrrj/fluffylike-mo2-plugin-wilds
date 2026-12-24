@@ -85,7 +85,7 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "เปิดโฟลเดอร์ข้อมูลได้จาก Tools ที่ด้านบนของ MO2 > %s",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "ม็อดที่เปิดอยู่มี pak %d ไฟล์ pak ที่เกิน %d อาจไม่ถูกนำไปใช้ในเกม ลดม็อดหรือตัวเลือกที่มี pak",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "ติดตั้ง REFramework nightly ล่าสุดจาก GitHub เป็นม็อด และย้อนกลับเป็นเวอร์ชันก่อนหน้าได้",
-  "Fluffylike: update REFramework and equipment list": "Fluffylike: อัปเดต REFramework และรายการอุปกรณ์",
+  "Fluffylike: REFramework and equipment list update": "Fluffylike: อัปเดต REFramework และรายการอุปกรณ์",
   "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework และรายการอุปกรณ์",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "ติดตั้ง REFramework nightly ล่าสุดจาก GitHub หรือย้อนกลับเป็นเวอร์ชันก่อนหน้า",
   "Checking GitHub...": "กำลังตรวจสอบ GitHub...",

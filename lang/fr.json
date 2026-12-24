@@ -85,7 +85,7 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "Vous pouvez ouvrir le dossier de données depuis Outils en haut de MO2 > %s.",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "Les mods activés contiennent %d paks : les paks au-delà de %d risquent de ne pas être appliqués au jeu. Réduisez les mods ou options contenant des paks.",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "Installe la dernière nightly de REFramework depuis GitHub dans un mod, et peut rétablir la version précédente.",
-  "Fluffylike: update REFramework and equipment list": "Fluffylike : mettre à jour REFramework et la liste d'équipement",
+  "Fluffylike: REFramework and equipment list update": "Fluffylike : mettre à jour REFramework et la liste d'équipement",
   "Fluffylike: REFramework and equipment list": "Fluffylike : REFramework et liste d'équipement",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "Installe la dernière nightly de REFramework depuis GitHub, ou rétablit la version précédente.",
   "Checking GitHub...": "Vérification sur GitHub...",

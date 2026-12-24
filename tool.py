@@ -168,6 +168,7 @@ def remember_mod(path):
     try:
         started = time.monotonic()
         core.scan_installed(path, top_only=True)
+        core.installed_identity(path)
         core.equip_spots(path)
         core.weapon_shared_of_mod(path)
         seen = {}               # the option folders are read once for the three

@@ -1512,18 +1512,39 @@ def installed_options(mod_path):
     return [o] if o.kind == "option" else []
 
 
+IDENTITY = "identity"       # in the state file: what installed_identity found, {"bundles": [...], "options": [[...]]}
+
+
+def _kept_identity(state):
+    """The identity kept in the state file, or None when there is none or it is not in shape (edited by hand)."""
+    kept = state.get(IDENTITY)
+    if not isinstance(kept, dict):
+        return None
+    bundles, keys = kept.get("bundles"), kept.get("options")
+    if not (isinstance(bundles, list) and all(isinstance(b, str) for b in bundles) and isinstance(keys, list)
+            and all(isinstance(k, list) and len(k) == 2 and all(isinstance(x, str) for x in k) for k in keys)):
+        return None
+    return set(bundles), [tuple(k) for k in keys]
+
+
 def installed_identity(mod_path):
     """option_identity(installed_options(mod_path)), read without walking every file: for each option folder only
     its modinfo.ini and the names at its top (a subfolder counts as content). Finding the same mod at install time
     reads every installed mod, and walking all their files took seconds (5.6 s for 56 mods, 8473 files).
     Options added from other files (option_sources) are left out: with them, that file, or another whose option has
-    the same name, was taken for a new version of the mod."""
+    the same name, was taken for a new version of the mod.
+    Kept in the state file (IDENTITY): when Windows has not read the files for a while, reading each modinfo.ini took
+    5 to 7 s for 75 mods. add_options and delete_options drop it; a modinfo.ini edited by hand is not noticed."""
     if not is_managed(mod_path):
         return option_identity(installed_options(mod_path))
+    kept = _kept_identity(load_state(mod_path))
+    if kept is not None:
+        return kept
     root = options_root(mod_path)
     table = option_names(mod_path)
     added = option_sources(mod_path)
     options = []
+    complete = True         # everything could be read: only then it is kept
     try:
         folders = os.listdir(root)
     except OSError:
@@ -1535,6 +1556,7 @@ def installed_identity(mod_path):
         try:
             top = os.listdir(base)
         except OSError:
+            complete = False
             continue
         has_info, files, images = split_option_files(top)
         info = {}
@@ -1543,9 +1565,18 @@ def installed_identity(mod_path):
                 with open(os.path.join(base, "modinfo.ini"), "rb") as f:
                     info = parse_modinfo(f.read())
             except OSError:
-                pass
+                complete = False
         options.append(Option(table.get(folder, folder), info, files, images))
-    return option_identity(options)
+    bundles, keys = option_identity(options)
+    if complete:
+        try:
+            state = load_state(mod_path)
+            if state["enabled"] or state.get("dirs"):       # neither: it could not be read, and is not written over
+                state[IDENTITY] = {"bundles": sorted(bundles), "options": [list(k) for k in keys]}
+                _write_state(mod_path, state)
+        except OSError:             # cannot be written: read again next time
+            pass
+    return bundles, keys
 
 
 def state_path(mod_path, create=False, tag=None):
@@ -2616,7 +2647,9 @@ def delete_options(mod_path, names):
         state["sources"] = dict((k, v) for k, v in state["sources"].items() if k not in done)
     old = state.get("deleted") if isinstance(state.get("deleted"), list) else []
     state["deleted"] = sorted(set(x for x in old if isinstance(x, str)) | set(done), key=natural_key)
+    state.pop(IDENTITY, None)
     save_state(mod_path, state)
+    installed_identity(mod_path)        # kept again
     return done, []
 
 
@@ -2745,6 +2778,7 @@ def add_options(mod_path, new_options, source, chosen):
         state["deleted"] = [x for x in state["deleted"] if x not in back]
     state["dirs"] = table
     state["sources"] = new_sources
+    state.pop(IDENTITY, None)
     by_archive = dict((f, final) for final, _d, _files, f in plan)
     on = [f for f in state["enabled"] if f not in replaced] + [by_archive[c] for c in chosen if c in by_archive]
     state["enabled"] = sorted(set(on), key=natural_key)

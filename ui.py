@@ -1478,9 +1478,9 @@ class OptionsDialog(QtWidgets.QDialog):
         self.list.viewport().update()
         self._update_warnings()
 
-    def _move(self, i, step):
+    def _move(self, i, j):
+        """Move row i to the place of row j."""
         options = list(self._options)
-        j = self._swap_with(i, step)
         options.insert(j, options.pop(i))
         self._reorder(options)
         self.list.scrollToItem(self.list.topLevelItem(j))
@@ -1497,20 +1497,26 @@ class OptionsDialog(QtWidgets.QDialog):
         rows = [i for i in range(self.list.topLevelItemCount()) if self._deletable(i)]
         row = item.data(0, ROLE_INDEX) if item is not None else None
         menu = QtWidgets.QMenu(self)
-        up = menu.addAction(tr("Move up"))
-        up.setEnabled(row is not None and self._swap_with(row, -1) is not None)
-        down = menu.addAction(tr("Move down"))
-        down.setEnabled(row is not None and self._swap_with(row, 1) is not None)
+        above = self._swap_with(row, -1) if row is not None else None
+        below = self._swap_with(row, 1) if row is not None else None
+        order = menu.addMenu(tr("Change order"))
+        order.setEnabled(above is not None or below is not None)
+        places = {}                 # menu entry -> the row to move to
+        for text, to, on in ((tr("Up"), above, above), (tr("Down"), below, below),
+                             (tr("To top"), 0, above), (tr("To bottom"), len(self._options) - 1, below)):
+            entry = order.addAction(text)
+            entry.setEnabled(on is not None)
+            places[entry] = to
         menu.addSeparator()
         one = menu.addAction(tr("Delete this option"))
         one.setEnabled(row is not None and (self._options[row].kind == "header" or self._deletable(row)))
         every = menu.addAction(tr("Delete all turned-off options (%d)") % len(rows))
         every.setEnabled(bool(rows))
         picked = menu.exec(self.list.viewport().mapToGlobal(pos))
-        if picked is up:
-            self._move(row, -1)
-        elif picked is down:
-            self._move(row, 1)
+        if picked is None:
+            return
+        if picked in places:
+            self._move(row, places[picked])
         elif picked is one:
             self._delete([row])
         elif picked is every:

@@ -94,6 +94,10 @@ def until_closing(nothing):
 LIST_BUSY_WAIT = 0.3        # seconds until MO2's mod list is read again (active_mod_paths)
 
 
+SELECT_WAIT, SELECT_WAIT_RUN = 10, 60      # ms from selecting a mod to showing it: usually / in a run of selections
+SELECT_RUN = 0.2                           # s: selections closer together than this are a run
+
+
 def active_mod_paths(organizer):
     """Folders of the active mods, lowest priority first. While MO2 reads its mods anew, its list can fail with
     "invalid mod index" (seen 2026-12-24): then it is read once more after a moment."""
@@ -866,7 +870,8 @@ class PreviewTab(QtWidgets.QWidget):
         self._mod_name = mod.name()
         info = core.mod_preview(mod.absolutePath())
         chosen = not info["image"] and info["own_image"]        # the user chose to show none: no "No image" below
-        self.image.set_image(info["image"], "" if chosen else None, empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
+        self.image.set_image(info["image"], "" if chosen else None, empty_icon=empty_image(self._owner._organizer) if not info["image"] else None,
+                             room=self.size())
         self._can_image = bool(info["managed"] and core.can_set_preview(mod.absolutePath()))
         self.image.setToolTip(tr("Right-click: change image") if self._can_image else "")
         self.title.setText(mod.name())
@@ -1022,6 +1027,11 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         self._refresh_timer.setSingleShot(True)
         self._refresh_timer.setInterval(300)
         self._refresh_timer.timeout.connect(self._refresh)
+        # a selected mod is shown a moment later, so that MO2 paints the selected row first
+        self._select_timer = QtCore.QTimer()
+        self._select_timer.setSingleShot(True)
+        self._select_timer.timeout.connect(self._show_selected)
+        self._selected_at = 0.0
 
     # ---- IPlugin ----
     def init(self, organizer):
@@ -1567,10 +1577,20 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         except Exception:
             log_exc("preview tab")
 
-    def _on_current(self, index):
+    def _on_current(self, _index):
         try:
             if self._preview_open():
-                self._preview.show_mod(self.mod_at(index))
+                # one selection after another (an arrow key held down): only the one it stops at is read
+                now = time.monotonic()
+                self._select_timer.start(SELECT_WAIT if now - self._selected_at > SELECT_RUN else SELECT_WAIT_RUN)
+                self._selected_at = now
+        except Exception:
+            log_exc("preview")
+
+    def _show_selected(self):
+        try:
+            if tool_instance is self and self._preview_open():
+                self._preview.show_mod(self.current_mod())
         except Exception:
             log_exc("preview")
 

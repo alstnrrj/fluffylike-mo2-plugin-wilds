@@ -129,24 +129,39 @@ def empty_image_pixmap():
     return _empty_image[0]
 
 
-def load_pixmap(path):
-    """Load an image. Only the latest PIX_CACHE_MAX are remembered; a changed file (mtime, size) is read again."""
+def _read_pixmap(path, room):
+    """The image, already shrunk to fit into room (a QSize in screen pixels) if it is larger: for a 3840x2160 jpg that
+    takes about half the time. Without room, or if its size cannot be told beforehand: as it is."""
+    if room is not None:
+        reader = QtGui.QImageReader(path)
+        size = reader.size()
+        if size.isValid() and not room.isEmpty() and (size.width() > room.width() or size.height() > room.height()):
+            reader.setScaledSize(size.scaled(room, Qt.AspectRatioMode.KeepAspectRatio).expandedTo(QtCore.QSize(1, 1)))
+            pix = QtGui.QPixmap.fromImage(reader.read())
+            if not pix.isNull():
+                return pix
+    return QtGui.QPixmap(path)
+
+
+def load_pixmap(path, room=None):
+    """Load an image (room: _read_pixmap). Only the latest PIX_CACHE_MAX are remembered; a changed file (mtime, size)
+    is read again."""
     if not path:
         return None
     try:
         st = os.stat(path)
     except OSError:
-        _pix_cache.pop(path, None)
         return None
     stamp = (st.st_mtime_ns, st.st_size)
-    hit = _pix_cache.get(path)
+    key = path if room is None else (path, room.width(), room.height())
+    hit = _pix_cache.get(key)
     if hit is not None and hit[0] == stamp:
-        _pix_cache.move_to_end(path)
+        _pix_cache.move_to_end(key)
         pix = hit[1]
     else:
-        pix = QtGui.QPixmap(path)
-        _pix_cache[path] = (stamp, pix)
-        _pix_cache.move_to_end(path)
+        pix = _read_pixmap(path, room)
+        _pix_cache[key] = (stamp, pix)
+        _pix_cache.move_to_end(key)
         while len(_pix_cache) > PIX_CACHE_MAX:
             _pix_cache.popitem(last=False)
     return None if pix.isNull() else pix
@@ -162,6 +177,7 @@ class ImageView(QtWidgets.QGraphicsView):
         super().__init__(parent)
         self._zoomable = zoomable       # if False, only shows the image fitted to the cell (preview tab)
         self._pix = None
+        self._shrunk = None             # path of the image while only a shrunk one is loaded (set_image with room)
         self._item = None
         self._fitted = True
         self._empty_text = tr("No image")
@@ -178,9 +194,16 @@ class ImageView(QtWidgets.QGraphicsView):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
-    def set_image(self, path, empty_text=None, empty_icon=None):
-        """empty_icon: a QPixmap fitted to the cell (at most twice its size) above the text when there is no image."""
-        self._pix = load_pixmap(path)
+    def set_image(self, path, empty_text=None, empty_icon=None, room=None):
+        """empty_icon: a QPixmap fitted to the cell (at most twice its size) above the text when there is no image.
+        room: the largest size the cell can have now (not for a zoomable view). The image is read no larger than twice
+        that (shrunk to the size itself it looked softer), and in full once the cell grows past it. Only jpg: other formats are read in full anyway, then shrunk."""
+        if path and not path.lower().endswith((".jpg", ".jpeg")):
+            room = None
+        if room is not None:
+            room = (QtCore.QSizeF(room) * self.devicePixelRatioF() * 2).toSize()
+        self._pix = load_pixmap(path, room)
+        self._shrunk = path if room is not None and self._pix is not None else None
         self._empty_text = tr("No image") if empty_text is None else empty_text
         self._empty_icon = empty_icon
         self._scene.clear()
@@ -217,6 +240,11 @@ class ImageView(QtWidgets.QGraphicsView):
         if self._item is None:
             return
         s = self._fit_scale()
+        if self._shrunk is not None and s * self.devicePixelRatioF() > 1.0:     # the cell grew: now the full image
+            path, self._shrunk = self._shrunk, None
+            self._pix = load_pixmap(path) or self._pix
+            self._scene.setSceneRect(QtCore.QRectF(0, 0, self._pix.width(), self._pix.height()))
+            s = self._fit_scale()
         self.scale(s, s)
         self._use_small_pixmap(s)
         self.centerOn(self._item)

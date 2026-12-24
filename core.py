@@ -473,17 +473,39 @@ def merge_order(saved, default, late):
     return out
 
 
-def home_index(places, i):
-    """Where row i goes to be back in its default place among the other rows, as they stand: the index to insert it at
-    once it is taken out, or None if it is there already. places: Option.place of each row, None for a deleted one.
-    It is where the fewest rows are on the wrong side of it, so rows the user moved far away do not pull it along."""
-    me, rest = places[i], places[:i] + places[i + 1:]
+def moved_rows(count, picked, how, gone=()):
+    """The rows 0..count-1 in their new order once the picked ones are moved together, or None if nothing moves. how:
+    "up" or "down" by one, a row held at the end by another one staying; "top" or "bottom", all in one block. gone:
+    deleted rows, which are not shown and so stepped over."""
+    rows, picked = list(range(count)), set(picked)
+    if how in ("top", "bottom"):
+        block, rest = [i for i in rows if i in picked], [i for i in rows if i not in picked]
+        out = block + rest if how == "top" else rest + block
+    else:
+        out = rows if how == "up" else rows[::-1]           # down is up in the list turned over
+        for i in [i for i in out if i in picked]:
+            at = out.index(i)
+            above = next((k for k in range(at - 1, -1, -1) if out[k] not in gone), None)
+            if above is not None and out[above] not in picked:
+                out.insert(above, out.pop(at))
+        out = out if how == "up" else out[::-1]
+    return out if [i for i in out if i not in gone] != [i for i in range(count) if i not in gone] else None
 
-    def wrong(j):
-        return (sum(1 for p in rest[:j] if p is not None and p > me)
-                + sum(1 for p in rest[j:] if p is not None and p < me))
-    best = min(range(len(places)), key=wrong)           # the first of equal ones
-    return best if wrong(best) < wrong(i) else None
+
+def home_rows(places, picked):
+    """The rows in their new order once the picked ones are back in their default places among the others, as those
+    stand, or None if they are there already. places: Option.place of each row, None for a deleted one.
+    A row goes where the fewest rows are on the wrong side of it, so rows the user moved far away do not pull it along."""
+    def wrong(rows, j, me):
+        return (sum(1 for k in rows[:j] if places[k] is not None and places[k] > me)
+                + sum(1 for k in rows[j:] if places[k] is not None and places[k] < me))
+
+    def total(rows):
+        return sum(wrong(rows[:j] + rows[j + 1:], j, places[k]) for j, k in enumerate(rows) if k in picked)
+    out = [k for k in range(len(places)) if k not in picked]
+    for i in sorted(picked, key=lambda k: places[k]):
+        out.insert(min(range(len(out) + 1), key=lambda j: wrong(out, j, places[i])), i)     # the first of equal ones
+    return out if total(out) < total(list(range(len(places)))) else None
 
 
 def pick_cover(options):

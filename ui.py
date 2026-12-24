@@ -976,7 +976,7 @@ class NameDialog(QtWidgets.QDialog):
 
 
 # the option window's keys for the current row (with_keys shows them in its right-click menu)
-KEY_UP, KEY_DOWN, KEY_TOP, KEY_BOTTOM, KEY_DELETE = "Shift+Up", "Shift+Down", "Shift+Home", "Shift+End", "Del"
+KEY_UP, KEY_DOWN, KEY_TOP, KEY_BOTTOM, KEY_DELETE = "Ctrl+Up", "Ctrl+Down", "Ctrl+Home", "Ctrl+End", "Del"
 
 
 def with_keys(text, keys):
@@ -1189,15 +1189,10 @@ class OptionsDialog(QtWidgets.QDialog):
         if mod_path is not None:
             self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             self.list.customContextMenuRequested.connect(self._menu)
-            for keys, does in ((KEY_UP, lambda row: self._swap_with(row, -1)),
-                               (KEY_DOWN, lambda row: self._swap_with(row, 1)),
-                               (KEY_TOP, lambda row: 0 if self._swap_with(row, -1) is not None else None),
-                               (KEY_BOTTOM, lambda row: len(self._options) - 1
-                                if self._swap_with(row, 1) is not None else None)):
-                self._key(keys, lambda row, does=does: self._move(row, does(row)) if does(row) is not None else None)
-            self._key(KEY_DELETE, lambda row: self._delete([row]) if self._can_delete(row) else None, repeat=False,
-                      many=self._delete_options)
-            # Ctrl and Shift+click pick several options, to delete them at once
+            for keys, how in ((KEY_UP, "up"), (KEY_DOWN, "down"), (KEY_TOP, "top"), (KEY_BOTTOM, "bottom")):
+                self._key(keys, lambda rows, how=how: self._rearrange(rows, self._moved(rows, how)))
+            self._key(KEY_DELETE, self._delete_picked, repeat=False)
+            # Ctrl and Shift+click pick several options, to move or delete them at once
             self.list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
         self._restore_geometry()
         self._show(None)
@@ -1459,18 +1454,15 @@ class OptionsDialog(QtWidgets.QDialog):
             self.added_count.setVisible(False)
 
     # ---- moving options (right-click or keys, when changing an installed mod; kept when the window ends with OK) ----
-    def _key(self, keys, does, repeat=True, many=None):
-        """Keys that work on the current row while the list has the focus. many: what they do with the rows when
-        several are picked; None: nothing."""
+    def _key(self, keys, does, repeat=True):
+        """Keys that work on the picked rows (or the current one) while the list has the focus."""
         def pressed():
             rows = self._picked()
-            if len(rows) > 1:
-                if many is not None:
-                    many(rows)
-                return
             item = self.list.currentItem()
-            if item is not None and not item.isHidden():
-                does(item.data(0, ROLE_INDEX))
+            if len(rows) < 2:           # a divider can be the current row, but not a picked one
+                rows = [item.data(0, ROLE_INDEX)] if item is not None and not item.isHidden() else []
+            if rows:
+                does(rows)
         short = QtGui.QShortcut(QtGui.QKeySequence(keys), self.list)
         short.setContext(Qt.ShortcutContext.WidgetShortcut)
         short.setAutoRepeat(repeat)
@@ -1482,7 +1474,7 @@ class OptionsDialog(QtWidgets.QDialog):
         return sorted(i for i in rows if self._options[i].folder not in self._gone)
 
     def _set_current(self, item):
-        """Make this the current row and the only picked one, also while Shift is held (it would add rows)."""
+        """Make this the current row and the only picked one, also while Ctrl or Shift is held."""
         flags = QtCore.QItemSelectionModel.SelectionFlag
         self.list.setCurrentItem(item, 0, flags.ClearAndSelect | flags.Rows)
 
@@ -1500,8 +1492,9 @@ class OptionsDialog(QtWidgets.QDialog):
         return None
 
     def _reorder(self, options):
-        """Show the rows in the order of options (the same ones)."""
+        """Show the rows in the order of options (the same ones). The picked ones stay picked."""
         bar = self.list.verticalScrollBar()
+        picked = self.list.selectedItems()
         at, cur = bar.value(), self.list.currentItem()
         self.list.blockSignals(True)
         try:
@@ -1515,6 +1508,9 @@ class OptionsDialog(QtWidgets.QDialog):
                 it.setHidden(o.folder in self._gone)
             if cur is not None:
                 self._set_current(cur)
+                cur.setSelected(cur in picked)
+            for it in picked:
+                it.setSelected(True)
         finally:
             self.list.blockSignals(False)
         bar.setValue(at)
@@ -1524,12 +1520,21 @@ class OptionsDialog(QtWidgets.QDialog):
         self.list.viewport().update()
         self._update_warnings()
 
-    def _move(self, i, j):
-        """Move row i to the place of row j."""
-        options = list(self._options)
-        options.insert(j, options.pop(i))
-        self._reorder(options)
-        self.list.scrollToItem(self.list.topLevelItem(j))
+    def _moved(self, rows, how):
+        """The new order of the rows once these are moved (core.moved_rows, or "home": core.home_rows); None: as is."""
+        gone = set(i for i, o in enumerate(self._options) if o.folder in self._gone)
+        if how == "home":
+            return core.home_rows([None if i in gone else o.place for i, o in enumerate(self._options)], rows)
+        return core.moved_rows(len(self._options), rows, how, gone)
+
+    def _rearrange(self, rows, order):
+        """Show the rows in this order of theirs (_moved) and scroll to the moved ones."""
+        if order is None:
+            return
+        cur = self.list.currentItem()
+        shown = cur if cur is not None and cur.data(0, ROLE_INDEX) in rows else self.list.topLevelItem(rows[0])
+        self._reorder([self._options[i] for i in order])
+        self.list.scrollToItem(shown)
 
     # ---- deleting turned-off options and dividers (right-click or Delete, when changing an installed mod) ----
     def _deletable(self, i):
@@ -1543,25 +1548,19 @@ class OptionsDialog(QtWidgets.QDialog):
         rows = [i for i in range(self.list.topLevelItemCount()) if self._deletable(i)]
         row = item.data(0, ROLE_INDEX) if item is not None else None
         menu = QtWidgets.QMenu(self)
-        above = self._swap_with(row, -1) if row is not None else None
-        below = self._swap_with(row, 1) if row is not None else None
-        order = menu.addMenu(tr("Change order"))
         picks = self._picked()
         many = [i for i in picks if self._deletable(i)] if len(picks) > 1 else None     # None: one row, not several
-        order.setEnabled(many is None and (above is not None or below is not None))
-        places = {}                 # menu entry -> the row to move to
-        for text, keys, to, on in ((tr("Up"), KEY_UP, above, above), (tr("Down"), KEY_DOWN, below, below),
-                                   (tr("To top"), KEY_TOP, 0, above),
-                                   (tr("To bottom"), KEY_BOTTOM, len(self._options) - 1, below)):
-            entry = order.addAction(with_keys(text, keys))
-            entry.setEnabled(on is not None)
-            places[entry] = to
-        home = core.home_index([None if o.folder in self._gone else o.place for o in self._options],
-                               row) if row is not None else None
-        order.addSeparator()
-        entry = order.addAction(tr("Original position"))
-        entry.setEnabled(home is not None)
-        places[entry] = home
+        moving = picks if many is not None else [row] if row is not None else []
+        order = menu.addMenu(tr("Change order"))
+        places = {}                 # menu entry -> the new order of the rows
+        for text, keys, how in ((tr("Up"), KEY_UP, "up"), (tr("Down"), KEY_DOWN, "down"), (tr("To top"), KEY_TOP, "top"),
+                                (tr("To bottom"), KEY_BOTTOM, "bottom"), (tr("Original position"), None, "home")):
+            if keys is None:
+                order.addSeparator()
+            entry = order.addAction(with_keys(text, keys) if keys else text)
+            places[entry] = self._moved(moving, how) if moving else None
+            entry.setEnabled(places[entry] is not None)
+        order.setEnabled(any(places.values()))
         menu.addSeparator()
         if many is None:
             one = menu.addAction(with_keys(tr("Delete this option"), KEY_DELETE))
@@ -1575,11 +1574,18 @@ class OptionsDialog(QtWidgets.QDialog):
         if picked is None:
             return
         if picked in places:
-            self._move(row, places[picked])
+            self._rearrange(moving, places[picked])
         elif picked is one:
-            self._delete([row]) if many is None else self._delete_options(many)
+            self._delete_picked(moving)
         elif picked is every:
             self._delete_options(rows)
+
+    def _delete_picked(self, rows):
+        """Delete one row (also a divider), or the turned-off options of several."""
+        if len(rows) > 1:
+            self._delete_options(rows)
+        elif self._can_delete(rows[0]):
+            self._delete(rows)
 
     def _delete_options(self, rows):
         """Delete the turned-off options of these rows, and the dividers left without an option."""

@@ -371,28 +371,67 @@ def wrapper_names(dirs):
     return [x for x in (common or []) if not _VERSION_ONLY.match(x.strip())]
 
 
+def _option_name(folder, info):
+    return ((info.get("name") or "").strip() or folder).lower()
+
+
 def option_order_key(folder, info):
-    """Sort key for the options of one mod, as Fluffy Mod Manager lists them: the main mod (its name is the bundle
-    name) first, then by the name shown (signs before numbers, numbers by value), then by folder."""
-    name = (info.get("name") or "").strip() or folder
-    bundle = (info.get("nameasbundle") or "").strip().lower()
-    main = 0 if bundle and name.lower() == bundle else 1
-    return main, re.sub(r"\d+", lambda m: m.group().zfill(20), name.lower()), natural_key(folder)
+    """Sort key for the options on one level: by the name shown (signs before numbers, numbers by value), then by
+    folder. added_order_key puts them in list order with it."""
+    return re.sub(r"\d+", lambda m: m.group().zfill(20), _option_name(folder, info)), natural_key(folder)
 
 
 def sort_options(options):
-    return sorted(options, key=lambda o: option_order_key(o.folder, o.info))
+    key = added_order_key({}, [(o.folder, o.info) for o in options])
+    return sorted(options, key=lambda o: key(o.folder, o.info))
 
 
 def added_order_key(sources, infos):
-    """key(folder, info) for the options of an installed mod: option_order_key, but the options added from other
-    files (sources: option_sources) after the mod's own, so they win the files they share whatever their names are.
-    An added option with a bundle name of the mod's own options is ordered with them, as its author meant.
+    """key(folder, info) for list order, the order of the sub-menus of Fluffy Mod Manager in one list: the main mod
+    or cover (other options have its name as their bundle name) first, an option with AddonFor right below the option
+    it names, the rest by option_order_key.
+    The options added from other files (sources: option_sources) come after the mod's own, so they win the files they
+    share whatever their names are. An added option with a bundle name of the mod's own options is ordered with them,
+    as its author meant.
     infos: [(folder, info)] of all the mod's options, the ones turned off included."""
     def bundle(info):
         return (info.get("nameasbundle") or "").strip().lower()
     own = set(bundle(i) for f, i in infos if f not in sources) - {""}
-    return lambda folder, info: (folder in sources and bundle(info) not in own,) + option_order_key(folder, info)
+    bundles = set(bundle(i) for f, i in infos) - {""}
+    late = dict((f, f in sources and bundle(i) not in own) for f, i in infos)
+
+    def level_key(row):
+        folder, info = row
+        name = _option_name(folder, info)
+        main = name in bundles and bundle(info) in ("", name)
+        return (late[folder], not main) + option_order_key(folder, info)
+
+    rows = sorted(infos, key=level_key)
+    named = {}                              # what AddonFor can point at; the same file's options are looked at first
+    for f, i in rows:
+        for group in ((late[f], sources[f] if late[f] else None), (late[f], "")):
+            named.setdefault(group + (_option_name(f, i),), f)
+    above = {}
+    for f, i in rows:
+        want = (i.get("addonfor") or "").strip().lower()
+        if want:
+            above[f] = (named.get((late[f], sources[f] if late[f] else None, want))
+                        or named.get((late[f], "", want)))
+    below = {}
+    for f, _ in rows:
+        up, seen = above.get(f), set()
+        while up is not None and up != f and up not in seen:
+            seen.add(up)
+            up = above.get(up)
+        # an option that leads back to itself (AddonFor in a circle) stays on the top level
+        below.setdefault(None if up == f else above.get(f), []).append(f)
+    place = {}
+    waiting = below.get(None, [])[::-1]
+    while waiting:
+        f = waiting.pop()
+        place[f] = len(place)
+        waiting += below.get(f, [])[::-1]
+    return lambda folder, info: place[folder]
 
 
 def pick_cover(options):
@@ -3211,7 +3250,7 @@ def look_paks(mod_path):
     """(mod_paks, numbered_paks) of one mod, from one look into its folders.
 
     This runs for every enabled mod each time the warnings are worked out. So each option folder is listed once, only
-    its top level, and modinfo.ini is read only when two or more enabled options have paks (it sets their order).
+    its top level, and the modinfo.ini files are read only when two or more enabled options have paks (they set the order).
     """
     paks, numbered = [], []
     last = 0
@@ -3240,8 +3279,8 @@ def look_paks(mod_path):
         order = list(have)
         if len(order) > 1:
             sources = option_sources(mod_path)
-            # the bundle names of all the mod's options place the added ones (added_order_key)
-            infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in (folders if sources else order))
+            # the options without paks and the ones turned off count too: they can be the main mod (added_order_key)
+            infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in folders)
             key = added_order_key(sources, [(table.get(f, f), i) for f, i in infos.items()])
             order.sort(key=lambda f: key(table.get(f, f), infos[f]))
         for k, f in enumerate(order, 1):

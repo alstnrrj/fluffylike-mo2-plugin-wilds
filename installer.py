@@ -507,7 +507,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 continue
             opt.archive_dir = pre
             out.append((opt, tree.find(d) if d else tree))
-        out.sort(key=lambda t: core.option_order_key(t[0].folder, t[0].info))
+        key = core.added_order_key({}, [(o.folder, o.info) for o, _e in out])
+        out.sort(key=lambda t: key(t[0].folder, t[0].info))
 
         # Extract the images to show and, if two or more options have paks, the paks whose TOCs get compared
         want = []

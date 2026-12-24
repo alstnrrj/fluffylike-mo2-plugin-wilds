@@ -692,6 +692,7 @@ class Op(object):
         self.f = f
         self.line = line            # the row whose move this follows
         self.new = new              # the armor it moves to
+        self.dropped = []           # [[file, row]] of the copies not made because this op took their name (_settle)
 
 
 def plan(sc, choices):
@@ -745,6 +746,8 @@ def _settle(sc, root, ops):
         for loser in cands[1:]:
             if loser.mode == "move":
                 out.append(Op("stash", loser.src, None, loser.f, loser.line))
+            else:                   # nothing to do, but its row did use that file (_closure)
+                cands[0].dropped.append([loser.src, list(loser.line)])
         if low in here and low not in leaving:        # a file already at the new name: goes back with the row
             out.append(Op("stash", here[low], None, sc.files[low], cands[0].line))
     return out
@@ -829,11 +832,12 @@ def _run(sc, base, root, ops, stash):
     {"moved": [[old, new]], "copied": [new], "edited": {new: [[offset, old bytes as hex]]},
     "sizes": {new: bytes of an edited file (_sizes_fit)},
     "stashed": [[old, its name in the stash folder]], "rows": {"moved": [row], "copied": [row], "stashed": [row]},
-    "sources": [the file each copy was made from]}: rows, one for each item of the three lists, [armor, body] of
+    "sources": [the file each copy was made from], "dropped": [[file, row]] (Op.dropped)}: rows, one for each item of the three lists, [armor, body] of
     the row (as it was before this move) the item is put back with (row_undo). A file set aside gets a short name there (a number): its own path under the
     stash folder would be too long for Windows."""
     rec = {"moved": [], "copied": [], "edited": {}, "sizes": {}, "stashed": [],
-           "rows": {"moved": [], "copied": [], "stashed": []}, "sources": []}
+           "rows": {"moved": [], "copied": [], "stashed": []}, "sources": [],
+           "dropped": [d for op in ops for d in op.dropped]}
     for op in ops:                      # copies first: a file about to be set aside may still be copied from
         if op.mode == "copy":
             dst = os.path.join(base, op.dst)
@@ -1229,8 +1233,8 @@ def _threads(records):
 
 def _items(records):
     """Every item of the records: (record index, root, list name, index, row (armor, body) or None, its paths
-    lowercase, the paths it needs back as they were: a copy, the file it was made from). None for the row: a
-    record made before the rows were marked."""
+    lowercase, the paths it needs back as they were: a copy, the file it was made from; "dropped", a file the row
+    used that got no place at the new armor). None for the row: a record made before the rows were marked."""
     out = []
     for i, rec in enumerate(records):
         for root, done in rec["roots"].items():
@@ -1244,6 +1248,8 @@ def _items(records):
                     row = tuple(marks[n]) if n < len(marks) and marks[n] else None
                     out.append((i, root, name, n, row, set(p.lower() for p in paths),
                                 set(p.lower() for p in needs)))
+            for n, (src, row) in enumerate(done.get("dropped") or []):
+                out.append((i, root, "dropped", n, tuple(row), set(), {src.lower()}))
     return out
 
 
@@ -1309,6 +1315,7 @@ def _part(done, keep):
     out["edited"] = dict((k, v) for k, v in done.get("edited", {}).items() if k in news)
     out["sizes"] = dict((k, v) for k, v in (done.get("sizes") or {}).items() if k in news)
     # the file each copy was made from: _closure finds the rows that must go back together by it
+    out["dropped"] = [d for n, d in enumerate(done.get("dropped") or []) if keep("dropped", n)]
     out["sources"] = [src for n, src in enumerate(done.get("sources") or []) if keep("copied", n)]
     return out
 

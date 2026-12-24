@@ -180,14 +180,14 @@ def _gather(mod_path, table):
     return sc
 
 
-def can_move(mod_path, table=None):
+def can_move(mod_path, table=None, seen=None):
     """Whether "Move hairstyle" is offered for a mod: it has a hair model or prefab of the editor's hairstyles (the
-    adjust files alone are not a hairstyle). Only file paths are read."""
+    adjust files alone are not a hairstyle). Only file paths are read (seen: see armor_move._walk)."""
     table = table or load_table()
     try:
         roots, _names = armor_move.mod_roots(mod_path)
         for folder in roots.values():
-            for rel in armor_move._walk(folder):
+            for rel in armor_move._walk(folder, seen):
                 f = classify(rel.lower(), table["numbers"])
                 if f is not None and f.kind != KIND_ADJUST:
                     return True

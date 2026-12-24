@@ -1380,8 +1380,9 @@ def has_fomod(paths):
     return any(p.replace("\\", "/").lower().endswith("fomod/moduleconfig.xml") for p in paths)
 
 
-def scan_installed(mod_path):
-    """Options of an installed mod, sorted by name. Empty list if the mod is not managed."""
+def scan_installed(mod_path, seen=None):
+    """Options of an installed mod, sorted by name. Empty list if the mod is not managed.
+    seen: a dict that is given the files of each option folder, for armor_move._walk to use again."""
     root = options_root(mod_path)
     if not os.path.isdir(root):
         return []
@@ -1395,6 +1396,8 @@ def scan_installed(mod_path):
         for dp, _dn, fn in os.walk(base):
             for f in fn:
                 rel.append(os.path.relpath(os.path.join(dp, f), base))
+        if seen is not None:
+            seen[base] = rel
         has_info, files, images = split_option_files(rel)
         info = {}
         if has_info:
@@ -1921,16 +1924,17 @@ def _first_image(folder):
     return None
 
 
-def mod_preview(mod_path):
+def mod_preview(mod_path, seen=None):
     """Information for the preview pane next to the mod list.
 
     {'image': image path or None, 'title', 'description', 'version', 'author', 'managed',
      'options': option count, 'enabled': enabled names}
+    seen: as in scan_installed.
     """
     out = {"image": None, "title": "", "description": "", "version": "", "author": "",
            "managed": False, "options": 0, "enabled": []}
     if is_managed(mod_path):
-        options = scan_installed(mod_path)
+        options = scan_installed(mod_path, seen)
         real = [o for o in options if o.kind == "option"]
         on = enabled_options(mod_path, options)
         out["managed"] = True

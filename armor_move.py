@@ -302,13 +302,20 @@ def mod_roots(mod_path):
     return roots, names
 
 
-def _walk(folder):
-    """Relative paths (forward slashes) of the files under natives and reframework/data of a root."""
+def _walk(folder, seen=None):
+    """Relative paths (forward slashes) of the files under natives and reframework/data of a root.
+    seen {folder: files}: folders already read are taken from it, others are added, so that one look at a mod reads
+    each folder once. Made for that one look and thrown away: the files may change."""
+    if seen is not None and folder in seen:
+        files = [rel.replace("\\", "/") for rel in seen[folder]]
+        return [rel for rel in files if rel.lower().startswith(("natives/", "reframework/data/"))]
     out = []
     for top in ("natives", os.path.join("reframework", "data")):
         for dp, _dn, fn in os.walk(os.path.join(folder, top)):
             for f in fn:
                 out.append(os.path.relpath(os.path.join(dp, f), folder).replace("\\", "/"))
+    if seen is not None:
+        seen[folder] = out
     return out
 
 
@@ -339,17 +346,17 @@ def _game_uses(f, owners):
     return f.area == "prefab" or (f.area == "model" and f.ref in owners)
 
 
-def can_move(mod_path):
+def can_move(mod_path, seen=None):
     """Whether "Move armor" is offered for a mod: it has armor files the game uses, and is not Mangie's
     Essentials (fixes for many armors). A mod of hair adjust files only, or textures only, has nothing to move.
-    Only file paths are read."""
+    Only file paths are read (seen: see _walk)."""
     try:
         if core.is_managed(mod_path) and core.is_essentials(mod_path):
             return False
         owners = load_refs()["owners"]
         roots, _names = mod_roots(mod_path)
         for folder in roots.values():
-            for rel in _walk(folder):
+            for rel in _walk(folder, seen):
                 f = classify(rel.lower())
                 if f is not None and _game_uses(f, owners):
                     return True

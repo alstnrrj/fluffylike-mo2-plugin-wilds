@@ -312,14 +312,14 @@ def _gather(mod_path, table):
     return sc
 
 
-def can_move(mod_path):
+def can_move(mod_path, seen=None):
     """Whether "Move weapon" is offered for a mod: it has a file in a weapon's model or prefab folder (the colour
-    folders of a Gogma Artian weapon alone are not a weapon). Only file paths are read."""
+    folders of a Gogma Artian weapon alone are not a weapon). Only file paths are read (seen: see armor_move._walk)."""
     colors = core.weapon_colors()
     try:
         roots, _names = armor_move.mod_roots(mod_path)
         for folder in roots.values():
-            for rel in armor_move._walk(folder):
+            for rel in armor_move._walk(folder, seen):
                 f = classify(rel.lower())
                 if f is not None and f.model not in colors:
                     return True

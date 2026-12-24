@@ -122,37 +122,37 @@ def armor_info(organizer, exclude):
         return None
 
 
-def armor_can_move(mod):
+def armor_can_move(mod, seen=None):
     """Whether "Move armor" is offered for a mod of the mod list (armor_move.can_move: it has armor files the game
     uses and is not Mangie's Essentials). Reads file paths only."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
             return False
-        return armor_move.can_move(mod.absolutePath())
+        return armor_move.can_move(mod.absolutePath(), seen=seen)
     except Exception:
         log_exc("armor can move")
         return False
 
 
-def weapon_can_move(mod):
+def weapon_can_move(mod, seen=None):
     """Whether "Move weapon" is offered for a mod of the mod list (weapon_move.can_move: it has files in a weapon's
     model or prefab folder). Reads file paths only."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
             return False
-        return weapon_move.can_move(mod.absolutePath())
+        return weapon_move.can_move(mod.absolutePath(), seen=seen)
     except Exception:
         log_exc("weapon can move")
         return False
 
 
-def hair_can_move(mod):
+def hair_can_move(mod, seen=None):
     """Whether "Move hairstyle" is offered for a mod of the mod list (hair_move.can_move: it has a hair model or
     prefab of the character editor's hairstyles). Reads file paths only."""
     try:
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
             return False
-        return hair_move.can_move(mod.absolutePath())
+        return hair_move.can_move(mod.absolutePath(), seen=seen)
     except Exception:
         log_exc("hair can move")
         return False
@@ -691,7 +691,8 @@ class PreviewTab(QtWidgets.QWidget):
             self.armor_warn.setVisible(False)
             return
         self._mod_name = mod.name()
-        info = core.mod_preview(mod.absolutePath())
+        seen = {}               # the option folders are read once for all of this
+        info = core.mod_preview(mod.absolutePath(), seen)
         self.image.set_image(info["image"], empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
         self.title.setText(mod.name())
         lines = [info["description"]] if info["description"] else []
@@ -700,7 +701,7 @@ class PreviewTab(QtWidgets.QWidget):
             lines.append(" · ".join(extra))
         self.desc.setText("\n".join(lines))
         self.desc.setVisible(bool(lines))
-        self._show_armors(mod)
+        self._show_armors(mod, seen)
         groups = core.added_names(mod.absolutePath()) if info["managed"] else []
         n = sum(len(names) for _s, names in groups)
         self.added.setText(tr("+ Added options: %d") % n if n else "")
@@ -738,7 +739,7 @@ class PreviewTab(QtWidgets.QWidget):
         except Exception:
             log_exc("armor alert link")
 
-    def _show_armors(self, mod):
+    def _show_armors(self, mod, seen):
         """The armors the mod's loose files change (not for Mangie's Essentials: fixes for her outfits), its weapons,
         and the other enabled mods that change the same ones (also for the Essentials)."""
         self.armor.setVisible(False)
@@ -752,9 +753,9 @@ class PreviewTab(QtWidgets.QWidget):
         try:
             # "Move armor", "Move weapon", "Move hairstyle": for the mods the right-click menu offers them for, also with
             # equip_check off
-            self.move_button.setVisible(armor_can_move(mod))
-            self.weapon_button.setVisible(weapon_can_move(mod))
-            self.hair_button.setVisible(hair_can_move(mod))
+            self.move_button.setVisible(armor_can_move(mod, seen))
+            self.weapon_button.setVisible(weapon_can_move(mod, seen))
+            self.hair_button.setVisible(hair_can_move(mod, seen))
             if not equip_check_on(self._owner._organizer):
                 return
             path = mod.absolutePath()
@@ -830,6 +831,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         self._storage_moved = ([], [])          # (moved, failed) when MO2 started: told once the window is up
         self._preview = None
         self._tabs = None
+        self._preview_stale = False     # the selection or the mods changed while another tab was open
         self._watcher = _MenuWatcher(self)
         self._restart_needed = set()      # profiles given the force-load entry after MO2 had opened them
         # only one refresh is ever scheduled: however many signals arrive, it runs once, 0.3 s after the last one
@@ -1341,8 +1343,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                 # MO2 restores the tab it was closed on, but this one did not exist yet then: remember it ourselves
                 if ui.load_preview_tab():
                     self._tabs.setCurrentWidget(self._preview)
-                self._tabs.currentChanged.connect(
-                    lambda _i: ui.save_preview_tab(self._tabs.currentWidget() is self._preview))
+                self._tabs.currentChanged.connect(lambda _i: self._on_tab())
             self._mod_list.selectionModel().currentChanged.connect(lambda cur, _prev: self._on_current(cur))
             self._mod_list.clicked.connect(self._on_current)
             self._on_current(self._mod_list.currentIndex())
@@ -1351,9 +1352,29 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         except Exception:
             log_exc("ui_ready")
 
+    def _preview_open(self):
+        """Whether the Preview tab is the open one. While it is not, no mod is read for it (0.6 s for a mod with many
+        options, at every selection): _on_tab catches up."""
+        if self._preview is None:
+            return False
+        if self._tabs.currentWidget() is self._preview:
+            return True
+        self._preview_stale = True
+        return False
+
+    def _on_tab(self):
+        try:
+            is_open = self._tabs.currentWidget() is self._preview
+            ui.save_preview_tab(is_open)
+            if is_open and self._preview_stale:
+                self._preview_stale = False
+                self._preview.show_mod(self.current_mod(), force=True)
+        except Exception:
+            log_exc("preview tab")
+
     def _on_current(self, index):
         try:
-            if self._preview is not None:
+            if self._preview_open():
                 self._preview.show_mod(self.mod_at(index))
         except Exception:
             log_exc("preview")
@@ -1363,7 +1384,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
 
     def _refresh(self):
         try:
-            if self._preview is None:
+            if not self._preview_open():
                 return
             # the mod content may have changed, so read it again even if it is the same mod
             self._preview.show_mod(self.current_mod(), force=True)
@@ -1429,12 +1450,13 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         if mod is None:
             return
         # a mod with one option has nothing to choose (same rule as the preview tab's button)
+        seen = {}               # the option folders are read once for all entries
         options = core.is_managed(mod.absolutePath()) and \
-            sum(1 for o in core.scan_installed(mod.absolutePath()) if o.kind == "option") >= 2
+            sum(1 for o in core.scan_installed(mod.absolutePath(), seen) if o.kind == "option") >= 2
         # "Move armor": armor mods only, also those Fluffylike did not install
-        armor = armor_can_move(mod)
-        weapon = weapon_can_move(mod)
-        hair = hair_can_move(mod)
+        armor = armor_can_move(mod, seen)
+        weapon = weapon_can_move(mod, seen)
+        hair = hair_can_move(mod, seen)
         if not options and not armor and not weapon and not hair:
             return
         menu.setProperty("fluffylike_added", True)

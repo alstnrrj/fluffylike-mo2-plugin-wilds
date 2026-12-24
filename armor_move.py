@@ -1065,6 +1065,12 @@ def changed_by_mangie(before, back_to):
     return any(sorted(was) != sorted(back_to.get(key, ())) for key, was in before.items())
 
 
+def at_first(rows, before, back_to):
+    """The rows "Move armor" brought to the first armor of a mod the Mangie mod tools had changed: putting them back
+    would take them to the armor in between, not to the original. rows: their (armor, body); the others as above."""
+    return set(key for key in rows if key in back_to and key not in before)
+
+
 def changed(mod_path):
     """Whether "Move armor", "Move hairstyle" or "Move weapon" left something of this mod at another place than its
     own: installing the mod again brings the original back."""

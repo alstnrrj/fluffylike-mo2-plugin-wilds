@@ -381,12 +381,16 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             before = core.armor_originals(self._path, [line.key for line in rows])
         except Exception:
             log_exc("armor move: origins")
-            before = {}
+            before = None
         try:        # where "Back to the original" goes: not the armor before the Mangie mod tools changed it
             self._back_to = armor_move.origins(armor_move.history(self._path))
         except Exception:
             log_exc("armor move: back to")
             self._back_to = {}
+        # at their first armor already: nothing to go back to (their records lead to the Mangie mod tools' armor)
+        self._home = armor_move.at_first([line.key for line in rows], before, self._back_to) \
+            if before is not None else set()
+        before = before or {}
         mangie = armor_move.changed_by_mangie(before, self._back_to)
         self.note.setText(tr("This armor was changed with the Mangie mod tools. To put it back, choose the original "
                              "armor in the list.") if mangie else "")
@@ -396,6 +400,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         except Exception:
             log_exc("armor move: rows to put back")
             self._undo_rows = {}
+        for key in self._home:
+            self._undo_rows.pop(key, None)
         self._before = before
         every = []
         if sc.managed:
@@ -497,7 +503,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         except Exception:
             log_exc("armor move: history")
             undo = False
-        self.back_button.setEnabled(undo)
+        self.back_button.setEnabled(undo and (not self._home or bool(self._all_back())))
 
     # ---- the work ----
     def _wait(self, fn):
@@ -613,8 +619,16 @@ class ArmorMoveDialog(QtWidgets.QDialog):
 
         self._do("apply", job)
 
+    def _all_back(self):
+        """With rows at their first armor already (_home): the others, but those that would take one of them along."""
+        return sorted(k for k, partners in self._undo_rows.items() if not self._home.intersection(partners))
+
     def _back(self):
         if not self._confirm(tr("All changed armor goes back to the original. Continue?")):
             return
         work = work_dir(self._organizer)
+        if self._home:
+            path, keys = self._path, self._all_back()
+            self._do("undo", lambda: armor_move.undo_lines(path, keys, work) or {"moved": 0, "deploy": None})
+            return
         self._do("undo", lambda: armor_move.undo(self._path, work))

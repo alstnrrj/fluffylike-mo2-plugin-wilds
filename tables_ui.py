@@ -38,7 +38,7 @@ class TablesDialog(QtWidgets.QDialog):
             grid.addWidget(value, i, 1)
         lay.addLayout(grid)
         row = QtWidgets.QHBoxLayout()
-        self.get_btn = QtWidgets.QPushButton(tr("Download"))
+        self.get_btn = QtWidgets.QPushButton(tr("Update"))
         self.get_btn.clicked.connect(self.download)
         self.get_btn.setEnabled(False)
         close_btn = QtWidgets.QPushButton(tr("Close"))

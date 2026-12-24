@@ -1604,8 +1604,13 @@ class OptionsDialog(QtWidgets.QDialog):
     def _delete(self, rows):
         names = [self._options[i].folder for i in rows]
         size = "%.1f" % (core.options_size(self._mod_path, names) / (1024.0 * 1024.0))
-        shown = [self._options[i].name for i in rows[:10]] + (["…"] if len(rows) > 10 else [])
-        text = "%s\n\n%s\n\n%s" % (tr("Delete these options?") + (" (%s MB)" % size if size != "0.0" else ""),
+        count = sum(1 for i in rows if self._options[i].kind == "option")    # dividers that go along are not counted
+        more = sum(1 for i in rows[10:] if self._options[i].kind == "option")
+        shown = [self._options[i].name for i in rows[:10]]
+        if len(rows) > 10:
+            shown.append("… (+%d)" % more if more else "…")
+        ask = tr("Delete these %d options?") % count if count > 1 else tr("Delete these options?")
+        text = "%s\n\n%s\n\n%s" % (ask + (" (%s MB)" % size if size != "0.0" else ""),
                                    "\n".join(shown),
                                    tr("To use them again, install this mod again."))
         if QtWidgets.QMessageBox.question(self, "Fluffylike", text) != QtWidgets.QMessageBox.StandardButton.Yes:

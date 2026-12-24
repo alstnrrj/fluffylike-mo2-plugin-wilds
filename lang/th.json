@@ -168,6 +168,7 @@
   "To bottom": "ไปล่างสุด",
   "Original position": "ตำแหน่งเดิม",
   "Reset order": "รีเซ็ตลำดับ",
+  "Delete these %d options?": "ลบตัวเลือก %d รายการนี้ไหม?",
   "Delete these options?": "ลบตัวเลือกเหล่านี้ไหม?",
   "To use them again, install this mod again.": "หากต้องการใช้อีก ให้ติดตั้งม็อดนี้ใหม่",
   "− Deleted: %d options": "− ตัวเลือกที่ลบ: %d",

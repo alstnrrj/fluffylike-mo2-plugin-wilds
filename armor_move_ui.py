@@ -517,16 +517,19 @@ class ArmorMoveDialog(QtWidgets.QDialog):
 
     def _do(self, what, fn):
         """Run a change, tell MO2, say how it went and show the rows again."""
+        self._undone = False        # _apply's job put rows back before it stopped
         try:
             rep = self._wait(fn)
         except armor_move.InUse:
             log("armor move:", what, self._name, "in use")
             QtWidgets.QMessageBox.warning(self, "Fluffylike",
                                           tr("The game is using the files. Close the game and try again."))
+            self._after_stop()
             return
         except armor_move.OtherMoves:
             log("armor move:", what, self._name, "hairstyle moves first")
             QtWidgets.QMessageBox.warning(self, "Fluffylike", tr("Put the moved hairstyles of this mod back first."))
+            self._after_stop()
             return
         except Exception:
             log_exc("armor move: " + what)
@@ -543,6 +546,12 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             deploy = rep.get("deploy") or {}
             ui.tell_skipped(self, deploy.get("skipped") or [])
         self.fill()
+
+    def _after_stop(self):
+        """A change stopped before it began: the picks stay, unless rows were already put back in the same press."""
+        if self._undone:
+            self._told()
+            self.fill()
 
     def _told(self):
         """The mod's files changed (or may have, on an error): MO2 and the warnings look again."""
@@ -580,6 +589,7 @@ class ArmorMoveDialog(QtWidgets.QDialog):
 
         def job():
             rep = armor_move.undo_lines(path, backs, work) or {"moved": 0, "deploy": None}
+            self._undone = True
             if moves:
                 sc = armor_move.scan(path)
                 plans = armor_move.plan(sc, moves)

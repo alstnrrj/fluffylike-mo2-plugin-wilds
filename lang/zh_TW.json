@@ -216,7 +216,7 @@
   "No model file, so it cannot be moved": "沒有模型檔案，無法移動",
   "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "此模組沒有該防具的模型，只有物理等附屬檔案。移動有模型的防具時，所需檔案會一起移動。",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "舊的物理檔案(.chain2.13)。在目前的遊戲中可能沒有物理效果。",
-  "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mangie 的模組建議使用 Mangie 模組工具來移動。",
+  "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.": "此防具是用 Mangie 模組工具變更的。要恢復，請在清單中選擇原防具。",
   "same physics": "物理效果相同",
   "different physics": "物理效果不同",
   "no slinger": "無投射器",

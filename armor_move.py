@@ -257,7 +257,6 @@ class Scan(object):
         self.names = {}             # root -> option name
         self.files = {}             # key -> FileInfo
         self.lines = {}             # (armor, body) -> Line
-        self.mangie = False         # one of Mangie's mods (her own tool is the better way to move it)
         self._written = {}          # path as written in a file -> [keys]
         self._texts = {}            # (root, key) -> texts of the file
 
@@ -324,7 +323,6 @@ def _gather(mod_path):
     """Scan with the files found and nothing worked out yet."""
     sc = Scan(mod_path)
     sc.roots, sc.names = mod_roots(mod_path)
-    sc.mangie = any(core.MANGIE_TAG in n.lower() for n in sc.names.values())
     for root, folder in sc.roots.items():
         for rel in _walk(folder):
             key = rel.lower()
@@ -1059,6 +1057,12 @@ def origins(records):
                 if first not in out.setdefault(key, []):
                     out[key].append(first)
     return dict((k, [a for a in v if a != k[0]]) for k, v in out.items() if [a for a in v if a != k[0]])
+
+
+def changed_by_mangie(before, back_to):
+    """Whether the Mangie mod tools changed an armor of the mod, so that "back to the original" does not reach its
+    first one. before: core.armor_originals; back_to: origins of the records of "Move armor"."""
+    return any(sorted(was) != sorted(back_to.get(key, ())) for key, was in before.items())
 
 
 def changed(mod_path):

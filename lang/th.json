@@ -216,7 +216,7 @@
   "No model file, so it cannot be moved": "ไม่มีไฟล์โมเดล จึงย้ายไม่ได้",
   "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "ม็อดนี้ไม่มีโมเดลของชุดเกราะนี้ มีเพียงไฟล์ประกอบ เช่น ฟิสิกส์ ให้ย้ายชุดเกราะที่มีโมเดล แล้วไฟล์ที่จำเป็นจะย้ายไปด้วย",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "ไฟล์ฟิสิกส์แบบเก่า (.chain2.13) ฟิสิกส์อาจไม่ทำงานในเกมเวอร์ชันปัจจุบัน",
-  "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "สำหรับม็อดของ Mangie แนะนำให้ย้ายด้วยเครื่องมือสำหรับม็อดของ Mangie",
+  "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.": "ชุดเกราะนี้ถูกเปลี่ยนด้วยเครื่องมือสำหรับม็อดของ Mangie หากต้องการคืนค่า ให้เลือกชุดเกราะเดิมในรายการ",
   "same physics": "ฟิสิกส์เหมือนกัน",
   "different physics": "ฟิสิกส์ต่างกัน",
   "no slinger": "ไม่มีสลิงเกอร์",

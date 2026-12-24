@@ -216,7 +216,7 @@
   "No model file, so it cannot be moved": "Нет файла модели, поэтому переместить нельзя",
   "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "В этом моде нет модели этой брони, есть только сопутствующие файлы, например физика. Переместите броню, у которой есть модель, и нужные файлы переместятся вместе с ней.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Старый файл физики (.chain2.13). В текущей версии игры физика может не работать.",
-  "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Мод Mangie рекомендуется перемещать инструментами для модов Mangie.",
+  "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.": "Эта броня изменена инструментами для модов Mangie. Чтобы вернуть её, выберите в списке исходную броню.",
   "same physics": "физика та же",
   "different physics": "физика другая",
   "no slinger": "без рогатки",

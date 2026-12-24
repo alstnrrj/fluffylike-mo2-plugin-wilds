@@ -216,7 +216,7 @@
   "No model file, so it cannot be moved": "No model file, so it cannot be moved",
   "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Old physics file (.chain2.13). Physics may not work in the current game.",
-  "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "For a Mangie mod, moving it with the Mangie mod tools is recommended.",
+  "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.": "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.",
   "same physics": "same physics",
   "different physics": "different physics",
   "no slinger": "no slinger",

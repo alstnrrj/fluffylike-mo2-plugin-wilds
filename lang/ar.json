@@ -216,7 +216,7 @@
   "No model file, so it cannot be moved": "لا يوجد ملف نموذج، لذا لا يمكن نقله",
   "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "لا يحتوي هذا المود على نموذج لهذا الدرع، بل على ملفات مرافقة فقط مثل الفيزياء. انقل الدرع الذي له نموذج، وستُنقل معه الملفات التي يحتاجها.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "ملف فيزياء قديم (.chain2.13). قد لا تعمل الفيزياء في اللعبة الحالية.",
-  "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "يُنصح بنقل مود Mangie باستخدام أدوات مودات Mangie.",
+  "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.": "تم تغيير هذا الدرع بأدوات مودات Mangie. لإعادته، اختر الدرع الأصلي من القائمة.",
   "same physics": "الفيزياء نفسها",
   "different physics": "فيزياء مختلفة",
   "no slinger": "بلا مقلاع",

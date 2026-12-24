@@ -216,7 +216,7 @@
   "No model file, so it cannot be moved": "Sem arquivo de modelo, por isso não pode ser movida",
   "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "Este mod não tem um modelo para esta armadura, apenas arquivos que o acompanham, como a física. Mova a armadura que tem o modelo e os arquivos necessários serão movidos junto.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Arquivo de física antigo (.chain2.13). A física pode não funcionar no jogo atual.",
-  "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Para um mod da Mangie, recomenda-se movê-lo com as ferramentas para mods da Mangie.",
+  "This armor was changed with the Mangie mod tools. To put it back, choose the original armor in the list.": "Esta armadura foi alterada com as ferramentas para mods da Mangie. Para restaurá-la, escolha a armadura original na lista.",
   "same physics": "mesma física",
   "different physics": "física diferente",
   "no slinger": "sem atiradeira",

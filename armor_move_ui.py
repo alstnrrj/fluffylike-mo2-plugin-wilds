@@ -376,9 +376,6 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         self._scan = armor_move.scan(self._path)
         sc = self._scan
         rows = sc.rows()
-        self.note.setText(tr("For a Mangie mod, moving it with the Mangie mod tools is recommended.")
-                          if sc.mangie else "")
-        self.note.setVisible(bool(sc.mangie))
         self.table.setRowCount(len(rows))
         try:
             before = core.armor_originals(self._path, [line.key for line in rows])
@@ -390,6 +387,10 @@ class ArmorMoveDialog(QtWidgets.QDialog):
         except Exception:
             log_exc("armor move: back to")
             self._back_to = {}
+        mangie = armor_move.changed_by_mangie(before, self._back_to)
+        self.note.setText(tr("This armor was changed with the Mangie mod tools. To put it back, choose the original "
+                             "armor in the list.") if mangie else "")
+        self.note.setVisible(mangie)
         try:
             self._undo_rows = armor_move.row_undo(self._path)
         except Exception:

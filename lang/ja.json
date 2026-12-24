@@ -162,7 +162,7 @@
   "Delete all turned-off options (%d)": "オフのオプションをすべて削除 (%d)",
   "Move up": "上へ移動",
   "Move down": "下へ移動",
-  "Default order": "既定の順序に戻す",
+  "Reset order": "順序をリセット",
   "Delete these options?": "これらのオプションを削除しますか?",
   "To use them again, install this mod again.": "再び使うには、このModを再インストールしてください。",
   "− Deleted: %d options": "− 削除したオプション: %d個",

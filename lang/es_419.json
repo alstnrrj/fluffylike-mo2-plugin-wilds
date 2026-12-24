@@ -162,7 +162,7 @@
   "Delete all turned-off options (%d)": "Borrar todas las opciones desactivadas (%d)",
   "Move up": "Subir",
   "Move down": "Bajar",
-  "Default order": "Orden predeterminado",
+  "Reset order": "Restablecer orden",
   "Delete these options?": "¿Borrar estas opciones?",
   "To use them again, install this mod again.": "Para volver a usarlas, instala este mod de nuevo.",
   "− Deleted: %d options": "− Borradas: %d opciones",

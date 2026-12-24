@@ -162,7 +162,7 @@
   "Delete all turned-off options (%d)": "Удалить все выключенные варианты (%d)",
   "Move up": "Переместить вверх",
   "Move down": "Переместить вниз",
-  "Default order": "Порядок по умолчанию",
+  "Reset order": "Сбросить порядок",
   "Delete these options?": "Удалить эти варианты?",
   "To use them again, install this mod again.": "Чтобы снова их использовать, установите этот мод заново.",
   "− Deleted: %d options": "− Удалено вариантов: %d",

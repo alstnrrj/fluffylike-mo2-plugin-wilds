@@ -1130,6 +1130,10 @@ class OptionsDialog(QtWidgets.QDialog):
         all_off = QtWidgets.QPushButton(tr("Disable all"))
         all_on.clicked.connect(lambda: self._set_all(True))
         all_off.clicked.connect(lambda: self._set_all(False))
+        # shown only while options are out of their default order, so moving one by mistake is noticed
+        self.reset_order = QtWidgets.QPushButton(tr("Reset order"))
+        self.reset_order.clicked.connect(lambda: self._reorder(sorted(self._options, key=lambda o: o.place)))
+        self.reset_order.setVisible(mod_path is not None and not self._in_default_order())
         self.one_colour = QtWidgets.QCheckBox(tr("Pick one per colour"))
         self.one_colour.setToolTip(tr("Rows with circles of the same colour are options that overwrite the same files.\n"
                                       "While this is on, turning one on turns off the others of its colour.\n"
@@ -1152,6 +1156,7 @@ class OptionsDialog(QtWidgets.QDialog):
         bottom = QtWidgets.QHBoxLayout()
         bottom.addWidget(all_on)
         bottom.addWidget(all_off)
+        bottom.addWidget(self.reset_order)
         bottom.addSpacing(16)
         bottom.addWidget(self.one_colour)
         bottom.addStretch(1)
@@ -1436,7 +1441,7 @@ class OptionsDialog(QtWidgets.QDialog):
 
     # ---- moving options (right-click, when changing an installed mod; kept when the window ends with OK) ----
     def _in_default_order(self):
-        places = [o.place for o in self._options]
+        places = [o.place for o in self._options if o.folder not in self._gone]
         return places == sorted(places)
 
     def _swap_with(self, i, step):
@@ -1469,6 +1474,7 @@ class OptionsDialog(QtWidgets.QDialog):
         bar.setValue(at)
         rank = dict((o.folder, i) for i, o in enumerate(self._options))
         self._groups = [sorted(g, key=lambda o: rank[o.folder]) for g in self._groups]
+        self.reset_order.setVisible(not self._in_default_order())
         self.list.viewport().update()
         self._update_warnings()
 
@@ -1495,8 +1501,6 @@ class OptionsDialog(QtWidgets.QDialog):
         up.setEnabled(row is not None and self._swap_with(row, -1) is not None)
         down = menu.addAction(tr("Move down"))
         down.setEnabled(row is not None and self._swap_with(row, 1) is not None)
-        default = menu.addAction(tr("Default order"))
-        default.setEnabled(not self._in_default_order())
         menu.addSeparator()
         one = menu.addAction(tr("Delete this option"))
         one.setEnabled(row is not None and (self._options[row].kind == "header" or self._deletable(row)))
@@ -1507,8 +1511,6 @@ class OptionsDialog(QtWidgets.QDialog):
             self._move(row, -1)
         elif picked is down:
             self._move(row, 1)
-        elif picked is default:
-            self._reorder(sorted(self._options, key=lambda o: o.place))
         elif picked is one:
             self._delete([row])
         elif picked is every:
@@ -1541,6 +1543,7 @@ class OptionsDialog(QtWidgets.QDialog):
             if self._options[i].folder in gone:
                 self.list.topLevelItem(i).setHidden(True)
         self._gone |= gone
+        self.reset_order.setVisible(not self._in_default_order())
         self.deleted += done
         cur = self.list.currentItem()
         self._show(cur if cur is not None and not cur.isHidden() else None)

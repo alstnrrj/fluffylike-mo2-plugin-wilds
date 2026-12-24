@@ -162,7 +162,7 @@
   "Delete all turned-off options (%d)": "Alle deaktivierten Optionen löschen (%d)",
   "Move up": "Nach oben",
   "Move down": "Nach unten",
-  "Default order": "Standardreihenfolge",
+  "Reset order": "Reihenfolge zurücksetzen",
   "Delete these options?": "Diese Optionen löschen?",
   "To use them again, install this mod again.": "Um sie wieder zu verwenden, installieren Sie diese Mod erneut.",
   "− Deleted: %d options": "− Gelöscht: %d Optionen",

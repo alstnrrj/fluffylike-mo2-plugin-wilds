@@ -162,7 +162,7 @@
   "Delete all turned-off options (%d)": "刪除所有已關閉的選項 (%d)",
   "Move up": "上移",
   "Move down": "下移",
-  "Default order": "恢復預設順序",
+  "Reset order": "重設順序",
   "Delete these options?": "刪除這些選項?",
   "To use them again, install this mod again.": "要再次使用,請重新安裝此模組。",
   "− Deleted: %d options": "− 已刪除: %d 個選項",

@@ -162,7 +162,7 @@
   "Delete all turned-off options (%d)": "꺼진 옵션 모두 지우기 (%d)",
   "Move up": "위로 옮기기",
   "Move down": "아래로 옮기기",
-  "Default order": "기본 순서로",
+  "Reset order": "순서 초기화",
   "Delete these options?": "이 옵션을 지울까요?",
   "To use them again, install this mod again.": "다시 쓰려면 이 모드를 다시 설치해야 합니다.",
   "− Deleted: %d options": "− 지운 옵션: %d개",

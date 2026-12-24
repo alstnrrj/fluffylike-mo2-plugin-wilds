@@ -160,6 +160,7 @@
   "+ Added options: %d": "+ Opções adicionadas: %d",
   "%s: the added options are removed too.": "%s: as opções adicionadas também são removidas.",
   "%s: the added options are kept.": "%s: as opções adicionadas são mantidas.",
+  "The armor, weapons and hairstyles you changed go back to the original.": "As armaduras, armas e penteados alterados voltam ao original.",
   "Update mod - %s": "Atualizar mod - %s",
   "Delete the options deleted before again (%d)": "Excluir de novo as opções excluídas antes (%d)",
   "+ %d added to the installed mod": "+ %d adicionadas ao mod instalado",

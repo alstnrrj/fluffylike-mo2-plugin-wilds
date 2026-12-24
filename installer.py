@@ -207,6 +207,11 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             except OSError:
                 pass
 
+    def _moved_gear(self, mod_name):
+        """armor_move.changed of an installed mod."""
+        mod = self._organizer.modList().getMod(mod_name)
+        return mod is not None and armor_move.changed(mod.absolutePath())
+
     def _added_names(self, mod_name):
         """core.added_names of an installed mod managed by this plugin, else []."""
         mod = self._organizer.modList().getMod(mod_name)
@@ -892,7 +897,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                             other_paks=others,
                             names=(cands, self._installed_names(), self._adds(found, same)),
                             previous=self._previous_enabled, added=self._added_names,
-                            deleted=self._deleted_of, versions=self._versions, armors=self._armor_info(same))
+                            deleted=self._deleted_of, versions=self._versions, armors=self._armor_info(same),
+                            moved=self._moved_gear)
         # take the values out first, then delete the window (otherwise it stays until MO2 closes)
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""
@@ -930,7 +936,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         log("name candidates", cands)
         dlg = NameDialog(cands, self._installed_names(), self._parentWidget(),
                          adds=self._adds(found, same) if found else None, added=self._added_names,
-                         versions=self._versions)
+                         versions=self._versions, moved=self._moved_gear)
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""
         self._add_to = dlg.add_to() if ok else None

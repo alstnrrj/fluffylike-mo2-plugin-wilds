@@ -1028,6 +1028,12 @@ def origins(records):
     return dict((k, [a for a in v if a != k[0]]) for k, v in out.items() if [a for a in v if a != k[0]])
 
 
+def changed(mod_path):
+    """Whether "Move armor", "Move hairstyle" or "Move weapon" left something of this mod at another place than its
+    own: installing the mod again brings the original back."""
+    return any(origins(history(mod_path, store)) for store in STORES + (WEAPON,))
+
+
 def _locked(folder, rels):
     """Whether one of these files is held open by another program."""
     for rel in rels:

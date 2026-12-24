@@ -160,6 +160,7 @@
   "+ Added options: %d": "+ 已添加选项: %d 个",
   "%s: the added options are removed too.": "%s: 已添加的选项也会删除。",
   "%s: the added options are kept.": "%s: 保留已添加的选项。",
+  "The armor, weapons and hairstyles you changed go back to the original.": "更改过的防具、武器和发型将恢复原状。",
   "Update mod - %s": "更新模组 - %s",
   "Delete the options deleted before again (%d)": "再次删除之前删除的选项 (%d 个)",
   "+ %d added to the installed mod": "+ 已安装模组中添加的选项 %d 个",

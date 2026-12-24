@@ -160,6 +160,7 @@
   "+ Added options: %d": "+ Добавлено вариантов: %d",
   "%s: the added options are removed too.": "%s: добавленные варианты тоже удаляются.",
   "%s: the added options are kept.": "%s: добавленные варианты сохраняются.",
+  "The armor, weapons and hairstyles you changed go back to the original.": "Изменённые броня, оружие и причёски вернутся к исходным.",
   "Update mod - %s": "Обновление мода - %s",
   "Delete the options deleted before again (%d)": "Снова удалить ранее удалённые варианты (%d)",
   "+ %d added to the installed mod": "+ добавлено к установленному моду: %d",

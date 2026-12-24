@@ -160,6 +160,7 @@
   "+ Added options: %d": "+ ตัวเลือกที่เพิ่ม: %d",
   "%s: the added options are removed too.": "%s: ตัวเลือกที่เพิ่มไว้จะถูกลบด้วย",
   "%s: the added options are kept.": "%s: ตัวเลือกที่เพิ่มไว้จะถูกเก็บไว้",
+  "The armor, weapons and hairstyles you changed go back to the original.": "เกราะ อาวุธ และทรงผมที่เปลี่ยนจะกลับเป็นแบบเดิม",
   "Update mod - %s": "อัปเดตม็อด - %s",
   "Delete the options deleted before again (%d)": "ลบตัวเลือกที่เคยลบไว้อีกครั้ง (%d)",
   "+ %d added to the installed mod": "+ เพิ่ม %d ในม็อดที่ติดตั้งแล้ว",

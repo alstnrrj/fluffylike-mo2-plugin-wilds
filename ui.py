@@ -631,9 +631,11 @@ class NameRow(QtWidgets.QWidget):
     """
     changed = QtCore.pyqtSignal()
 
-    def __init__(self, candidates, installed, parent=None, adds=None, added=None):
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None, moved=None):
         super().__init__(parent)
         self._added = added         # added(installed mod name) -> core.added_names of it, or None
+        self._moved = moved         # moved(installed mod name) -> armor_move.changed of it, or None
+        self._moved_seen = {}       # its answers: the hint is written again with every click in the window
         candidates = core.name_candidates(candidates)
         self._installed = dict((n.lower(), n) for n in installed)
         self.box = QtWidgets.QComboBox()
@@ -710,6 +712,12 @@ class NameRow(QtWidgets.QWidget):
         self.added_label.setTextFormat(Qt.TextFormat.RichText)
         self.added_label.setVisible(False)
         lay.addWidget(self.added_label)
+        self.moved_label = QtWidgets.QLabel('<span style="color:%s">%s</span>' % (NOTE_WARN, html_escape(
+            tr("The armor, weapons and hairstyles you changed go back to the original."))))
+        self.moved_label.setTextFormat(Qt.TextFormat.RichText)
+        self.moved_label.setWordWrap(True)
+        self.moved_label.setVisible(False)
+        lay.addWidget(self.moved_label)
         self.box.editTextChanged.connect(lambda _t: self.changed.emit())
 
     def _mode_changed(self, emit=True):
@@ -757,6 +765,19 @@ class NameRow(QtWidgets.QWidget):
         except Exception:
             return []
 
+    def moved_here(self):
+        """Whether the installed mod this name replaces has armor, weapons or hairstyles moved to another place."""
+        name = self.existing()
+        if not name or self._moved is None:
+            return False
+        if name not in self._moved_seen:
+            try:
+                self._moved_seen[name] = bool(self._moved(name))
+            except Exception:
+                log_exc("moved here")
+                self._moved_seen[name] = False
+        return self._moved_seen[name]
+
     def set_note(self, extra=""):
         """Update the hint under the name for the current name."""
         lines = []          # (text, colour or None)
@@ -783,6 +804,7 @@ class NameRow(QtWidgets.QWidget):
             self.added_label.setText(text)
             self.added_label.setToolTip(tip)
         self.added_label.setVisible(bool(added))
+        self.moved_label.setVisible(self.moved_here())
         if extra:
             lines.extend((x, None) for x in extra.split("\n"))
         html = []
@@ -852,12 +874,12 @@ def add_title(row):
 class NameDialog(QtWidgets.QDialog):
     """Window that asks only for the name when a mod without options is installed."""
 
-    def __init__(self, candidates, installed, parent=None, adds=None, added=None, versions=None):
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None, versions=None, moved=None):
         super().__init__(parent)
         self._title = tr("Choose mod name")
         self._versions = versions
         self.setWindowTitle(self._title)
-        self.name_row = NameRow(candidates, installed, adds=adds, added=added)
+        self.name_row = NameRow(candidates, installed, adds=adds, added=added, moved=moved)
         buttons = QtWidgets.QDialogButtonBox()
         self._keep = keep_button(self, buttons)
         self._ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
@@ -905,7 +927,7 @@ class OptionsDialog(QtWidgets.QDialog):
     """
 
     def __init__(self, title, options, enabled, parent=None, other_paks=0, names=None, previous=None, sources=None,
-                 added=None, mod_path=None, deleted=None, versions=None, armors=None):
+                 added=None, mod_path=None, deleted=None, versions=None, armors=None, moved=None):
         super().__init__(parent)
         # armors: (names, others) for the armor line of the option shown: names from core.armor_display_names,
         # others {(armor, body): [other enabled mods that change it]}. None: no line
@@ -931,7 +953,8 @@ class OptionsDialog(QtWidgets.QDialog):
         self._touched = False                  # whether the user changed a check box
         self._loading = False
         self._loaded_count = 0
-        self.name_row = NameRow(names[0], names[1], adds=names[2] if len(names) > 2 else None, added=added) \
+        self.name_row = NameRow(names[0], names[1], adds=names[2] if len(names) > 2 else None, added=added,
+                                moved=moved) \
             if names is not None else None
         self._options = [o for o in options if o.kind != "skip"]
         self._other_paks = other_paks          # paks already used by other mods

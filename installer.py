@@ -63,6 +63,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._version = None        # version read from the archive's modinfo.ini, when MO2 has none
         self._new_version = ""      # version of the archive being installed (MO2's, else modinfo.ini's), for showing
         self._carry = None          # (deleted options of the replaced mod, delete them again) for after installing
+        self._preview = None        # chosen preview image of the replaced mod (core.read_preview), for the new one
         self._current_name = None   # name of the installed mod MO2 says this archive belongs to
         self._nexus_id = 0          # Nexus id of the archive being installed (0 if none)
         self._file_name = None      # Nexus file name of the archive, from the .meta file MO2 writes next to it
@@ -128,6 +129,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._version = None
         self._new_version = ""
         self._carry = None
+        self._preview = None
         self._current_name = None
         self._file_name = None
         self._archive_file = os.path.basename(str(archive or ""))
@@ -207,6 +209,17 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             except OSError:
                 pass
 
+    def _read_preview(self, mod_name):
+        """The preview image chosen for the installed mod about to be replaced (MO2 removes its folder before the new
+        version is put in place). None without one."""
+        try:
+            mod = self._organizer.modList().getMod(mod_name)
+            if mod is not None and core.is_managed(mod.absolutePath()):
+                return core.read_preview(mod.absolutePath())
+        except Exception:
+            log_exc("read preview image")
+        return None
+
     def _moved_gear(self, mod_name):
         """armor_move.changed of an installed mod."""
         mod = self._organizer.modList().getMod(mod_name)
@@ -281,6 +294,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         store, self._store = self._store, None
         version, self._version = self._version, None
         carry, self._carry = self._carry, None
+        preview, self._preview = self._preview, None
         if new_mod is None or result != mobase.InstallResult.SUCCESS:
             return
         if version:
@@ -320,6 +334,12 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                     log("deleted options carried over", core.deleted_options(path), "| deleted again", done)
                 except Exception:
                     log_exc("carry deleted options")
+            if preview:
+                try:
+                    core.restore_preview(path, preview)
+                    log("preview image carried over")
+                except Exception:
+                    log_exc("carry preview image")
             # Calling organizer.modDataChanged() here crashes MO2 2.5.2 (installation is still running).
             # Not telling MO2 at all means that, after installing over an active mod, MO2 does not know the files
             # just deployed (in testing getFileOrigins stayed empty until a refresh). So it is told after
@@ -917,6 +937,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             self._add_again = core.deleted_options(mod.absolutePath()) if mod is not None else None
             log("add: delete again", self._add_again)
         if replace:
+            self._preview = self._read_preview(replace)
             # read now: MO2 removes the old mod folder before the new version is put in place
             old = self._deleted_of(replace)
             if old:
@@ -940,11 +961,13 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""
         self._add_to = dlg.add_to() if ok else None
-        replace = bool(ok and dlg.name_row.existing())
+        replace = dlg.name_row.existing() if ok else None
         keep = dlg.name_row.existing() if ok and dlg.keep_added() else None
         dlg.deleteLater()
         if not ok:
             return False
+        if replace:
+            self._preview = self._read_preview(replace)
         if keep and not self._stash_added(keep):
             return False
         self._set_name(name, chosen)
@@ -1044,7 +1067,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             dlg = NameDialog([str(name)], self._installed_names(), self._parentWidget())
             ok = run_dialog(dlg)
             chosen = dlg.mod_name() if ok else ""
-            replace = bool(ok and dlg.name_row.existing())
+            replace = dlg.name_row.existing() if ok else None
             dlg.deleteLater()
             if not ok:
                 return False
@@ -1057,6 +1080,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 # the deleted options were read from the mod that was to be replaced; the new name is another mod
                 log("deleted options: name changed, not carried", self._carry[0])
                 self._carry = None
+            self._preview = self._read_preview(replace) if replace else None
             if replace:
                 self._answer_replace()
             else:

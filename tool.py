@@ -633,6 +633,9 @@ class PreviewTab(QtWidgets.QWidget):
         self._owner = owner
         self._mod_name = None
         self.image = ImageView(zoomable=False)      # next to the mod list, so it does not react to the wheel
+        self.image.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.image.customContextMenuRequested.connect(self._image_menu)
+        self._can_image = False                 # the image of the mod shown can be changed
         self.title = QtWidgets.QLabel()
         f = self.title.font()
         f.setBold(True)
@@ -692,6 +695,39 @@ class PreviewTab(QtWidgets.QWidget):
         if self._mod_name:
             self._owner._change_by_name(self._mod_name)
 
+    def _image_menu(self, pos):
+        if not self._mod_name or not self._can_image:
+            return
+        menu = QtWidgets.QMenu(self)
+        change = menu.addAction(tr("Change image"))
+        if menu.exec(self.image.viewport().mapToGlobal(pos)) is change:
+            self._change_image(self._mod_name)
+
+    def _change_image(self, name):
+        """The window to choose the image of the preview tab, then put it into the mod (core.set_preview)."""
+        try:
+            mod = self._owner._organizer.modList().getMod(name)
+            if mod is None:
+                return
+            path = mod.absolutePath()
+            info = core.mod_preview(path)
+            dlg = ui.ImageDialog(name, core.mod_images(path), info["image"], info["own_image"],
+                                 core.preview_image(path) is not None, self.window())
+            ok = run_dialog(dlg)
+            picked = dlg.picked() if ok else None
+            dlg.stop()
+            dlg.deleteLater()
+            if picked is None:
+                return
+            core.set_preview(path, picked or None)
+            log("preview image", name, "|", picked or "the mod's own")
+            if self._mod_name == name:
+                self.show_mod(mod, force=True)
+        except Exception:
+            log_exc("change image")
+            QtWidgets.QMessageBox.warning(self.window(), "Fluffylike", tr(
+                "The image could not be changed. Check fluffylike.log in the plugin folder."))
+
     def _on_move_button(self):
         if self._mod_name:
             self._owner._move_by_name(self._mod_name)
@@ -709,8 +745,10 @@ class PreviewTab(QtWidgets.QWidget):
         if not force and mod is not None and not mod.isSeparator() and mod.name() == self._mod_name:
             return
         self._mod_name = None
+        self._can_image = False
         if mod is None or mod.isSeparator():
             self.image.set_image(None, tr("Select a mod to see its image"), empty_icon=empty_image(self._owner._organizer))
+            self.image.setToolTip("")
             self.title.setText("")
             self.desc.setText("")
             self.added.setVisible(False)
@@ -727,6 +765,8 @@ class PreviewTab(QtWidgets.QWidget):
         self._mod_name = mod.name()
         info = core.mod_preview(mod.absolutePath())
         self.image.set_image(info["image"], empty_icon=empty_image(self._owner._organizer) if not info["image"] else None)
+        self._can_image = bool(info["managed"] and core.can_set_preview(mod.absolutePath()))
+        self.image.setToolTip(tr("Right-click: change image") if self._can_image else "")
         self.title.setText(mod.name())
         lines = [info["description"]] if info["description"] else []
         extra = [tr(label) % info[k] for k, label in (("version", "Version %s"), ("author", "Author %s")) if info[k]]

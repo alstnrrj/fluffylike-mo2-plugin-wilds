@@ -1674,7 +1674,7 @@ def _look_stamp(mod_path, state):
     """What the remembered answers hang on besides the files: the plugin's version and tables, the option folders and
     the enabled options."""
     from .common import VERSION
-    folders = sorted(n for n in os.listdir(options_root(mod_path)) if not n.lower().startswith("_state"))
+    folders = sorted(n for n in os.listdir(options_root(mod_path)) if not n.lower().startswith(("_state", PREVIEW_PREFIX)))
     return [".".join(map(str, VERSION)), _tables(), zlib.crc32("|".join(folders).encode("utf-8", "replace")),
             zlib.crc32("|".join(state["enabled"]).encode("utf-8", "replace"))]
 
@@ -2075,13 +2075,141 @@ def _first_image(folder):
     return None
 
 
+PREVIEW = "preview"             # in the state file: the name of the image the user chose for the preview tab
+PREVIEW_PREFIX = "_preview_"    # that image, next to the state file: _preview_<tag>.<ext>
+
+
+def preview_image(mod_path):
+    """The image the user chose for the preview tab (set_preview), or None."""
+    name = load_state(mod_path).get(PREVIEW)
+    if not isinstance(name, str) or name != os.path.basename(name) or not name.lower().startswith(PREVIEW_PREFIX):
+        return None
+    path = os.path.join(options_root(mod_path), name)
+    return path if os.path.isfile(path) else None
+
+
+def can_set_preview(mod_path):
+    """Whether the preview image can be changed: a mod with a state file that can be read."""
+    if state_path(mod_path) is None:
+        return False
+    state = load_state(mod_path)
+    return bool(state["enabled"] or state.get("dirs"))
+
+
+def _remove_preview(mod_path):
+    root = options_root(mod_path)
+    for n in os.listdir(root):
+        if n.lower().startswith(PREVIEW_PREFIX) and os.path.isfile(os.path.join(root, n)):
+            full = os.path.join(root, n)
+            try:
+                os.remove(full)
+            except PermissionError:         # read-only
+                os.chmod(full, stat.S_IWRITE)
+                os.remove(full)
+
+
+def set_preview(mod_path, src):
+    """Use the image src in the preview tab: put next to the state file and listed there. An image of the mod itself
+    is a hard link (no space; it stays when its option is deleted), any other a copy (it may be on another drive, and
+    editing the original must not change it). src None: back to the mod's own image."""
+    if not can_set_preview(mod_path):
+        raise ValueError("no state file: %s" % mod_path)
+    root = options_root(mod_path)
+    state = load_state(mod_path)
+    if src is None:
+        _remove_preview(mod_path)
+        state.pop(PREVIEW, None)
+        _write_state(mod_path, state)
+        return
+    name = PREVIEW_PREFIX + _state_tag(mod_path)[:6] + os.path.splitext(src)[1].lower()
+    part = os.path.join(root, "flk_new_preview.tmp")        # the old image goes only once the new one is there
+    if os.path.exists(part):
+        os.remove(part)
+    own = os.path.normcase(os.path.abspath(src)).startswith(os.path.normcase(os.path.abspath(mod_path)) + os.sep)
+    try:
+        if own:
+            _link(src, part)
+        else:
+            shutil.copyfile(src, part)
+        _remove_preview(mod_path)
+        os.replace(part, os.path.join(root, name))
+    except OSError:
+        if os.path.exists(part):
+            os.remove(part)
+        raise
+    state[PREVIEW] = name
+    _write_state(mod_path, state)
+
+
+def read_preview(mod_path):
+    """(extension, content) of the chosen preview image, to put into the mod that replaces this one, or None."""
+    path = preview_image(mod_path)
+    if path is None:
+        return None
+    with open(path, "rb") as f:
+        return os.path.splitext(path)[1], f.read()
+
+
+def restore_preview(mod_path, kept):
+    """Put the image from read_preview into the (newly installed) mod."""
+    ext, data = kept
+    tmp = os.path.join(options_root(mod_path), "flk_kept_preview" + ext)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+        set_preview(mod_path, tmp)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def same_content(a, b):
+    """Whether two files hold the same."""
+    try:
+        return os.path.getsize(a) == os.path.getsize(b) and filecmp.cmp(a, b, shallow=False)
+    except OSError:
+        return False
+
+
+def mod_images(mod_path):
+    """[(path, hover text)] of every image in the mod's storage folder, in option order, the images outside the
+    options last. The same picture is listed once. The chosen image comes first if the mod has no other copy of it."""
+    root = options_root(mod_path)
+    found = []
+    tops = [(o.dir, o.name, o.image) for o in scan_installed(mod_path, top_only=True)]
+    seen = set(d for d, _n, _i in tops)
+    tops += [(d, "", None) for d in sorted(os.listdir(root), key=natural_key)
+             if d not in seen and os.path.isdir(os.path.join(root, d))]
+    for d, name, shown in tops:
+        base = os.path.join(root, d)
+        images = [os.path.join(dp, f) for dp, fn in walk_files(base) for f in fn if f.lower().endswith(IMAGE_EXTS)]
+        for p in sorted(images, key=lambda p: (p != shown, natural_key(os.path.relpath(p, base)))):
+            rel = os.path.relpath(p, base)
+            found.append((p, name if p == shown else "\n".join(x for x in (name, rel) if x)))
+    out, sizes = [], {}
+    for p, text in found:
+        try:
+            size = os.path.getsize(p)
+        except OSError:
+            continue
+        if any(same_content(p, q) for q in sizes.get(size, ())):
+            continue
+        sizes.setdefault(size, []).append(p)
+        out.append((p, text))
+    now = preview_image(mod_path)
+    if now and not any(same_content(now, p) for p, _t in out):
+        out.insert(0, (now, ""))
+    return out
+
+
 def mod_preview(mod_path):
     """Information for the preview pane next to the mod list.
 
-    {'image': image path or None, 'title', 'description', 'version', 'author', 'managed',
+    {'image': image path or None, 'own_image': the same without the user's choice (set_preview),
+     'title', 'description', 'version', 'author', 'managed',
      'options': option count, 'enabled': enabled names}
     """
-    out = {"image": None, "title": "", "description": "", "version": "", "author": "",
+    out = {"image": None, "own_image": None, "title": "", "description": "", "version": "", "author": "",
            "managed": False, "options": 0, "enabled": []}
     if is_managed(mod_path):
         options = scan_installed(mod_path, top_only=True)
@@ -2103,6 +2231,8 @@ def mod_preview(mod_path):
             out["description"] = src.description
             out["version"] = src.info.get("version", "").strip()
             out["author"] = src.info.get("author", "").strip()
+        out["own_image"] = out["image"]
+        out["image"] = preview_image(mod_path) or out["image"]
         return out
     # plain mod: look for a top-level modinfo.ini and image (else in a folder one level down)
     info = {}
@@ -2133,6 +2263,7 @@ def mod_preview(mod_path):
     out["description"] = info.get("description", "").replace("\\n", "\n").strip()
     out["version"] = info.get("version", "").strip()
     out["author"] = info.get("author", "").strip()
+    out["own_image"] = out["image"]
     return out
 
 

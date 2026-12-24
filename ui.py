@@ -1416,6 +1416,156 @@ class OptionsDialog(QtWidgets.QDialog):
         super().done(r)
 
 
+class ImageDialog(QtWidgets.QDialog):
+    """Choose the image of the preview tab: the images in the mod at the left, the one picked at the right. Nothing
+    changes until OK (picked)."""
+
+    THUMB = QtCore.QSize(200, 150)
+
+    def __init__(self, name, images, now, own, changed, parent=None):
+        """images: core.mod_images. now: the image the tab shows. own: the mod's own one. changed: now was chosen by
+        the user."""
+        super().__init__(parent)
+        self.setWindowTitle(tr("Change image - %s") % name)
+        self._images, self._now, self._own = images, now, own
+        self._picked = None         # None: as it is; "": the mod's own image; else a path
+        self.list = QtWidgets.QListWidget()
+        self.list.setViewMode(QtWidgets.QListView.ViewMode.IconMode)
+        self.list.setResizeMode(QtWidgets.QListView.ResizeMode.Adjust)
+        self.list.setMovement(QtWidgets.QListView.Movement.Static)
+        self.list.setIconSize(self.THUMB)
+        self.list.setGridSize(QtCore.QSize(self.THUMB.width() + 14, self.THUMB.height() + 14))
+        self.list.setUniformItemSizes(True)
+        start = None
+        for i, (path, text) in enumerate(images):
+            it = QtWidgets.QListWidgetItem()
+            it.setSizeHint(self.list.gridSize())
+            it.setToolTip(text)
+            it.setData(ROLE_INDEX, i)
+            self.list.addItem(it)
+            if start is None and now and core.same_content(path, now):
+                start = it
+        self.image = ImageView()
+        split = QtWidgets.QSplitter(Qt.Orientation.Horizontal)
+        split.addWidget(self.list)
+        split.addWidget(self.image)
+        split.setStretchFactor(0, 0)
+        split.setStretchFactor(1, 1)
+        split.setSizes([470, 610])          # two images side by side and the scroll bar
+        from_file = QtWidgets.QPushButton(tr("Choose a file"))
+        from_file.setToolTip(tr("The image is copied into the mod. The original file can be deleted."))
+        from_file.setAutoDefault(False)
+        from_file.clicked.connect(self._from_file)
+        back = QtWidgets.QPushButton(tr("Original image"))
+        back.setAutoDefault(False)
+        back.setEnabled(bool(changed))
+        back.clicked.connect(self._back)
+        buttons = QtWidgets.QDialogButtonBox()
+        ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
+        ok.setDefault(True)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        bottom = QtWidgets.QHBoxLayout()
+        bottom.addWidget(from_file)
+        bottom.addWidget(back)
+        bottom.addStretch(1)
+        bottom.addWidget(buttons)
+        lay = QtWidgets.QVBoxLayout(self)
+        lay.addWidget(split, 1)
+        lay.addLayout(bottom)
+        self.resize(1100, 700)
+        self._show(now)
+        if start is not None:
+            self.list.setCurrentItem(start)
+        self.list.currentItemChanged.connect(lambda cur, _prev: self._on_item(cur))
+        self.list.itemClicked.connect(self._on_item)        # the current one again, after a file was shown
+        self.list.itemDoubleClicked.connect(lambda _it: self.accept())
+        # the window opens at once and the small images fill in one by one
+        self._next = 0
+        self._timer = QtCore.QTimer(self)
+        self._timer.setInterval(0)
+        self._timer.timeout.connect(self._thumb)
+        self._timer.start()
+
+    def picked(self):
+        """None: nothing changed; "": back to the mod's own image; else the image to use."""
+        return self._picked
+
+    def stop(self):
+        self._timer.stop()
+
+    def _show(self, path):
+        self.image.set_image(path, empty_icon=None if path else empty_image_pixmap())
+
+    def _on_item(self, item):
+        if item is None:
+            return
+        path = self._images[item.data(ROLE_INDEX)][0]
+        self._picked = None if self._now and core.same_content(path, self._now) else path
+        self._show(path)
+
+    def _unselect(self):
+        self.list.blockSignals(True)
+        self.list.setCurrentItem(None)
+        self.list.clearSelection()
+        self.list.blockSignals(False)
+        self.list.viewport().update()
+
+    def _from_file(self):
+        path, _filter = QtWidgets.QFileDialog.getOpenFileName(
+            self, tr("Choose a file"), "", "%s (%s)" % (tr("Images"), " ".join("*" + e for e in core.IMAGE_EXTS)))
+        if not path:
+            return
+        if not path.lower().endswith(core.IMAGE_EXTS) or load_pixmap(path) is None:
+            QtWidgets.QMessageBox.warning(self, "Fluffylike", tr("This file cannot be read as an image."))
+            return
+        self._picked = path
+        self._unselect()
+        self._show(path)
+
+    def _back(self):
+        self._picked = ""
+        self._unselect()
+        self._show(self._own)
+
+    def _thumb(self):
+        """Fill in the next small image."""
+        if self._next >= len(self._images):
+            self._timer.stop()
+            return
+        i, self._next = self._next, self._next + 1
+        try:
+            reader = QtGui.QImageReader(self._images[i][0])
+            reader.setDecideFormatFromContent(True)
+            size, dpr = reader.size(), self.devicePixelRatioF()
+            if size.isValid():
+                reader.setScaledSize(size.scaled(self.THUMB * dpr, Qt.AspectRatioMode.KeepAspectRatio))
+            img = reader.read()
+            if img.isNull():
+                self.list.item(i).setText(tr("No image"))
+                return
+            icon = QtGui.QIcon()
+            for mode in (QtGui.QIcon.Mode.Normal, QtGui.QIcon.Mode.Selected):
+                # in the middle of the cell; the selected one with a frame instead of Qt's tint
+                pix = QtGui.QPixmap(self.THUMB * dpr)
+                pix.fill(Qt.GlobalColor.transparent)
+                x, y = (pix.width() - img.width()) // 2, (pix.height() - img.height()) // 2
+                p = QtGui.QPainter(pix)
+                p.drawImage(x, y, img)
+                if mode == QtGui.QIcon.Mode.Selected:
+                    w = max(1, int(round(4 * dpr)))
+                    p.setPen(QtGui.QPen(QtGui.QColor(GROUP_COLORS[0]), w, Qt.PenStyle.SolidLine,
+                                        Qt.PenCapStyle.SquareCap, Qt.PenJoinStyle.MiterJoin))
+                    p.drawRect(x + w // 2, y + w // 2, img.width() - w, img.height() - w)
+                p.end()
+                pix.setDevicePixelRatio(dpr)
+                icon.addPixmap(pix, mode)
+            self.list.item(i).setIcon(icon)
+        except Exception:
+            log_exc("small image")
+
+
 # ---- window size store: the hidden per-plugin storage MO2 provides (persistent). Nothing is left outside MO2 ----
 WARN_LINES = 4      # the warnings of the option window take at most this many lines; more scroll inside
 GEOMETRY_KEY = "options_dialog_geometry"

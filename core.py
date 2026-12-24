@@ -1400,7 +1400,9 @@ _HAIR_TEXTS_KEY = HAIR      # where hair_labels keeps the texts, for the models 
 def hair_labels(texts=None, path=None, lang="en"):
     """{"001/0501": "No. 30"} for the hairstyles in hair_names.json: the number the character editor shows, with
     a DLC hairstyle's name in that language (English if it has none there): 'No. 46 "Hero's Topknot"'; a non-player
-    character's hair "NPC 524" (with its variant: "NPC 900-3"); one the editor does not show "Model 0999".
+    character's hair "NPC 524" (with its variant: "NPC 900-3"), with the character's name when the table has it:
+    'NPC 500-1 "Alma"' (also kept as "npc/500", for variants the table does not list); one the editor does not show
+    "Model 0999".
     texts: the texts of HAIR_TEXTS in the language shown (the first three alone still do). The body (M/F) is added by
     hair_label."""
     texts = tuple(texts or HAIR_TEXTS)
@@ -1411,8 +1413,14 @@ def hair_labels(texts=None, path=None, lang="en"):
         items = list(table["models"].items())
         dlc = table.get("dlc")
         dlc = dlc if isinstance(dlc, dict) else {}
+        npc = table.get("npc")
+        npc = npc if isinstance(npc, dict) else {}
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        items, dlc = [], {}
+        items, dlc, npc = [], {}, {}
+    for number, entry in npc.items():
+        name = entry.get(lang) or entry.get("en") if isinstance(entry, dict) else None
+        if isinstance(name, str) and name:
+            out["npc/" + number] = name
     joined = texts[3] if len(texts) > 3 else HAIR_TEXTS[3]
     for key, number in items:
         if not isinstance(key, str) or not re.match(r"^\d{3}/\d{4}$", key):
@@ -1424,13 +1432,16 @@ def hair_labels(texts=None, path=None, lang="en"):
             if isinstance(name, str) and name:
                 out[key] = joined % (out[key], name)
         elif key[:3] not in HAIR_BODIES:
-            out[key] = _npc_hair(key, texts)
+            out[key] = _npc_hair(key, out)
     return out
 
 
-def _npc_hair(key, texts):
+def _npc_hair(key, names):
+    texts = names.get(_HAIR_TEXTS_KEY) or HAIR_TEXTS
     variant = int(key[4:])
-    return texts[1] % (key[:3] + ("-%d" % variant if variant else ""))
+    label = texts[1] % (key[:3] + ("-%d" % variant if variant else ""))
+    name = names.get("npc/" + key[:3])
+    return (texts[3] if len(texts) > 3 else HAIR_TEXTS[3]) % (label, name) if name else label
 
 
 def hair_label(key, names):
@@ -1440,7 +1451,7 @@ def hair_label(key, names):
     body = HAIR_BODIES.get(key[:3], "")
     label = names.get(key)
     if not isinstance(label, str):
-        label = texts[2] % key[4:] if body else _npc_hair(key, texts)
+        label = texts[2] % key[4:] if body else _npc_hair(key, names)
     return label, body
 
 

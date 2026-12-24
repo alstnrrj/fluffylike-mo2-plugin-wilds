@@ -692,7 +692,9 @@ class Op(object):
         self.f = f
         self.line = line            # the row whose move this follows
         self.new = new              # the armor it moves to
-        self.dropped = []           # [[file, row]] of the copies not made because this op took their name (_settle)
+        # What the rows used besides the row of an op, for putting them back (_closure): [file, row] of a copy not
+        # made because this op took its name (_settle), [file, row, dst] of another row that goes to dst with this one
+        self.dropped = []
 
 
 def plan(sc, choices):
@@ -717,11 +719,14 @@ def plan(sc, choices):
             for k in sorted(f.lines):
                 new = choices.get(k)
                 where = _new_rel(f, rel, sc.lines[k], new) if new else rel
-                images.setdefault(where.lower(), (where, k if new else None, new))
+                images.setdefault(where.lower(), (where, k if new else None, new, []))
+                if new and images[where.lower()][1] != k:
+                    images[where.lower()][3].append(k)      # goes to the same new file as a row before it
             stays = rel.lower() in images
             movers = [v for low, v in sorted(images.items()) if low != rel.lower()]
-            for i, (where, k, new) in enumerate(movers):
+            for i, (where, k, new, others) in enumerate(movers):
                 ops.append(Op("copy" if stays or i else "move", rel, where, f, k, new))
+                ops[-1].dropped = [[rel, list(o), where] for o in others]
         if ops:
             out[root] = _settle(sc, root, ops)
     return dict((r, ops) for r, ops in out.items() if ops)
@@ -748,6 +753,7 @@ def _settle(sc, root, ops):
                 out.append(Op("stash", loser.src, None, loser.f, loser.line))
             else:                   # nothing to do, but its row did use that file (_closure)
                 cands[0].dropped.append([loser.src, list(loser.line)])
+            cands[0].dropped += [d[:2] for d in loser.dropped]
         if low in here and low not in leaving:        # a file already at the new name: goes back with the row
             out.append(Op("stash", here[low], None, sc.files[low], cands[0].line))
     return out
@@ -832,7 +838,7 @@ def _run(sc, base, root, ops, stash):
     {"moved": [[old, new]], "copied": [new], "edited": {new: [[offset, old bytes as hex]]},
     "sizes": {new: bytes of an edited file (_sizes_fit)},
     "stashed": [[old, its name in the stash folder]], "rows": {"moved": [row], "copied": [row], "stashed": [row]},
-    "sources": [the file each copy was made from], "dropped": [[file, row]] (Op.dropped)}: rows, one for each item of the three lists, [armor, body] of
+    "sources": [the file each copy was made from], "dropped": Op.dropped of all}: rows, one for each item of the three lists, [armor, body] of
     the row (as it was before this move) the item is put back with (row_undo). A file set aside gets a short name there (a number): its own path under the
     stash folder would be too long for Windows."""
     rec = {"moved": [], "copied": [], "edited": {}, "sizes": {}, "stashed": [],
@@ -1234,7 +1240,7 @@ def _threads(records):
 def _items(records):
     """Every item of the records: (record index, root, list name, index, row (armor, body) or None, its paths
     lowercase, the paths it needs back as they were: a copy, the file it was made from; "dropped", a file the row
-    used that got no place at the new armor). None for the row: a record made before the rows were marked."""
+    used that got no place at the new armor, or that went there as the file of another row). None for the row: a record made before the rows were marked."""
     out = []
     for i, rec in enumerate(records):
         for root, done in rec["roots"].items():
@@ -1248,8 +1254,8 @@ def _items(records):
                     row = tuple(marks[n]) if n < len(marks) and marks[n] else None
                     out.append((i, root, name, n, row, set(p.lower() for p in paths),
                                 set(p.lower() for p in needs)))
-            for n, (src, row) in enumerate(done.get("dropped") or []):
-                out.append((i, root, "dropped", n, tuple(row), set(), {src.lower()}))
+            for n, (src, row, *dst) in enumerate(done.get("dropped") or []):
+                out.append((i, root, "dropped", n, tuple(row), set(d.lower() for d in dst), {src.lower()}))
     return out
 
 

@@ -8,6 +8,8 @@ A Mod Organizer 2 plugin for Monster Hunter Wilds. It installs Wilds mods in MO2
 
 - Installs any Wilds mod: Fluffy-style mods with an option window (images and descriptions), plain mods as they are
 - Change the options of an installed mod at any time, from the Preview tab or the right-click menu
+- Shows which armor, weapons and hairstyles a mod changes, with names from the game, and alerts you when two enabled mods change the same one
+- Move a mod to another armor, weapon or hairstyle: the files are renumbered and the paths inside them fixed, and it can be undone
 - Mods with .pak files work like any other mod: turn them on and off in MO2. No renaming them into patch numbers, nothing copied into the game folder
 - Settings and presets of REFramework script mods work under MO2, kept in their own folder instead of MO2's Overwrite folder
 - Installs and updates REFramework from the Tools menu, and sets up MO2 so it loads

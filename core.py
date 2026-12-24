@@ -1818,6 +1818,7 @@ def save_state(mod_path, state, tag=None):
 
 
 LOOKED = "looked"       # in the state file: what remembered() keeps
+LOOK_RULES = 2          # one more each time the same files are to give another answer (armor_move.spots_of and the like)
 
 
 _tables_stamp = []
@@ -1835,11 +1836,11 @@ def _tables():
 
 
 def _look_stamp(mod_path, state):
-    """What the remembered answers hang on besides the files: the plugin's version and tables, the option folders,
+    """What the remembered answers hang on besides the files: the plugin's version, rules and tables, the option folders,
     the enabled options and the paks put at the top of the mod by hand."""
     from .common import VERSION
     folders = sorted(n for n in os.listdir(options_root(mod_path)) if not n.lower().startswith(("_state", PREVIEW_PREFIX)))
-    return [".".join(map(str, VERSION)), _tables(), zlib.crc32("|".join(folders).encode("utf-8", "replace")),
+    return [".".join(map(str, VERSION)), LOOK_RULES, _tables(), zlib.crc32("|".join(folders).encode("utf-8", "replace")),
             zlib.crc32("|".join(state["enabled"]).encode("utf-8", "replace")),
             [[n, os.path.getmtime(os.path.join(mod_path, n))] for n in top_paks(mod_path)]]
 

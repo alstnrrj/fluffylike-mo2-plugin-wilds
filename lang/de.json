@@ -213,6 +213,7 @@
   "Prefab": "Prefab",
   "Data": "Daten",
   "Files inside a pak cannot be moved": "Dateien in einer pak können nicht verschoben werden",
+  "No model file, so it cannot be moved": "Keine Modelldatei, daher nicht verschiebbar",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Alte Physikdatei (.chain2.13). Im aktuellen Spiel funktioniert die Physik möglicherweise nicht.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Für eine Mangie-Mod wird das Verschieben mit den Mangie-Mod-Werkzeugen empfohlen.",
   "same physics": "gleiche Physik",

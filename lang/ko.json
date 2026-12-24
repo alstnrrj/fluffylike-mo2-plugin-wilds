@@ -213,6 +213,7 @@
   "Prefab": "프리팹",
   "Data": "데이터",
   "Files inside a pak cannot be moved": "pak 안 파일은 변경할 수 없음",
+  "No model file, so it cannot be moved": "모델 파일이 없어 변경할 수 없음",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "옛 물리 파일(.chain2.13)입니다. 지금 게임에서는 물리 효과가 없을 수 있습니다.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mangie 모드는 Mangie 모드 도구로 변경하는 것을 권합니다.",
   "same physics": "물리 효과 같음",

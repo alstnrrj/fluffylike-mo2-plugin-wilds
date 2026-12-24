@@ -413,8 +413,11 @@ def _assign(armor_files, refs):
 
 def spots_of(paths, refs=None):
     """{(armor, body)} the armor files among these paths ("natives/STM/...", as in a mod) change: what the armor
-    line and the overlap warning name. Only the paths are looked at. A body that gets nothing but hair adjust files
-    or an avp is left out when the files have another armor row."""
+    line and the overlap warning name. Only the paths are looked at. In three steps:
+    1. an armor that gets a model, a material or a prefab is always in it;
+    2. one with physics but none of those is left out when an armor of the same first number (the gamma armor of a
+       plain one, the other body) gets a model or a material: the game uses its physics for that one too;
+    3. one that gets nothing but hair adjust files or an avp is left out when the files have another armor row."""
     refs = refs or load_refs()
     files = []
     for p in paths:
@@ -422,8 +425,16 @@ def spots_of(paths, refs=None):
         if f is not None and f.area in ("model", "prefab"):
             files.append(f)
     _assign(files, refs)
-    out = set(k for f in files if f.piece != "avp" and not f.hair for k in f.lines)
-    return out or set(k for f in files for k in f.lines)
+    kinds = {}
+    for f in files:
+        for k in f.lines:
+            kinds.setdefault(k, set()).add(file_kind(f))
+    looks = set(a[:3] for (a, _b), got in kinds.items() if got & {KIND_MODEL, KIND_MATERIAL})
+    out = set()
+    for (a, b), got in kinds.items():
+        if got & {KIND_MODEL, KIND_MATERIAL, KIND_PREFAB} or (KIND_PHYSICS in got and a[:3] not in looks):
+            out.add((a, b))
+    return out or set(kinds)
 
 
 def scan(mod_path, refs=None):
@@ -565,6 +576,17 @@ def _describe(sc, line):
     if any(k.endswith(".chain2.13") and k[:-2] + "14" not in keys for k in line.files):
         warnings.append(WARN_OLD_CHAIN)
     line.warnings = warnings
+
+
+def rides_along(sc, line):
+    """Whether a row has no model of its own and shares files with a row that has one: an armor whose physics the
+    game uses for another one too (a gamma armor and its plain one). Moving it brings no outfit anywhere, and the
+    other row takes its own copies of those files along."""
+    has_model = lambda l: any(p[0] == KIND_MODEL for p in l.parts)
+    if has_model(line):
+        return False
+    mine = set(line.files)
+    return any(other is not line and has_model(other) and mine.intersection(other.files) for other in sc.rows())
 
 
 # ---------------------------------------------------------------- what a move does

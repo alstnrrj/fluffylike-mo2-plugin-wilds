@@ -377,6 +377,20 @@ def ref_dir(base):
     return os.path.join(os.path.normpath(base), core.REF_DIR)
 
 
+def natives_dir(base):
+    """Folder where files made under natives while the game ran are kept, shared by every profile."""
+    return os.path.join(os.path.normpath(base), core.NATIVES_DIR)
+
+
+def log_natives(when, rep):
+    if rep["moved"]:
+        log(when + ": natives files moved from overwrite to", core.NATIVES_DIR, rep["moved"])
+    if rep["left"]:
+        log(when + ": natives files", rep["left"], "in overwrite are older than the kept ones; left as is")
+    if rep["failed"]:
+        log(when + ": natives files", rep["failed"], "could not be moved out of overwrite (in use?); left as is")
+
+
 def log_ref_logs(when, rep):
     if rep["moved"]:
         log(when + ": ref logs moved from overwrite to", core.REF_DIR + "\\" + core.REF_LOGS_DIR, rep["moved"])
@@ -895,13 +909,16 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
 
     def _finished_run(self, app_path, exit_code):
         """After a run: move the crash dump REFramework may have written to overwrite (it is not mapped) and any log
-        that got there, to fluffylike_ref\\logs."""
+        that got there, to fluffylike_ref\\logs, and the files made under natives to fluffylike_natives."""
         log("finished run:", app_path, "exit", exit_code)     # always: shows whether MO2 sent the signal
         try:
-            if not is_wilds(self._organizer) or not self._organizer.pluginSetting(self.name(), "map_ref_settings"):
+            if not is_wilds(self._organizer):
                 return
-            log_ref_logs("after run", core.gather_ref_logs(os.path.normpath(self._organizer.overwritePath()),
-                                                           ref_dir(self._organizer.basePath())))
+            overwrite = os.path.normpath(self._organizer.overwritePath())
+            if self._organizer.pluginSetting(self.name(), "map_re_data"):
+                log_natives("after run", core.gather_natives(overwrite, natives_dir(self._organizer.basePath())))
+            if self._organizer.pluginSetting(self.name(), "map_ref_settings"):
+                log_ref_logs("after run", core.gather_ref_logs(overwrite, ref_dir(self._organizer.basePath())))
         except Exception:
             log_exc("finished run")
 
@@ -921,7 +938,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             log_exc("forced load")
 
     def _ref_settings_at_start(self):
-        """When MO2 starts: move REFramework's own settings left in overwrite to where they are kept.
+        """When MO2 starts: move REFramework's own settings and the natives files left in overwrite to where they are kept.
         Read from the files: no profile is open."""
         try:
             on = self._organizer.pluginSetting(self.name(), "map_ref_settings")
@@ -931,6 +948,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             info = read_mo2_instance(self._organizer)
             if info is None or info["game"] != GAME_NAME:
                 return
+            if self._organizer.pluginSetting(self.name(), "map_re_data"):
+                log_natives("start", core.gather_natives(info["overwrite"], natives_dir(self._organizer.basePath())))
             if on:
                 # settings REFramework left in overwrite last time (first run, or the game outlived MO2)
                 log_ref_gather("start", core.gather_ref_settings(info["overwrite"],
@@ -1193,7 +1212,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                                  % ", ".join(EQUIP_LANGUAGES), "auto"),
             mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
             mobase.PluginSetting("map_re_data", "Gather the mods' reframework\\data files into one folder and make it "
-                                 "appear as the game's reframework\\data", True),
+                                 "appear as the game's reframework\\data. Files mods make under natives while the game "
+                                 "runs are kept in fluffylike_natives instead of overwrite", True),
             mobase.PluginSetting("map_ref_settings", "Keep REFramework's own settings (menu key and so on) in "
                                  "fluffylike_ref, shared by every profile, and make them appear in the game folder. Its logs and crash "
                                  "dumps are kept in fluffylike_ref\\logs instead of overwrite",
@@ -1237,7 +1257,7 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             game = game_dir(self._organizer)
             on = lambda key: self._organizer.pluginSetting(self.name(), key)
             return ((self._pak_mappings(game) if on("map_paks") else [])
-                    + (self._re_data_mappings(game) if on("map_re_data") else [])
+                    + (self._re_data_mappings(game) + self._natives_mappings(game) if on("map_re_data") else [])
                     + (self._ref_settings_mappings(game) if on("map_ref_settings") else []))
         except Exception:
             log_exc("mappings")
@@ -1320,6 +1340,27 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             return [mobase.Mapping(merged, dst, True, True)]
         except Exception:
             log_exc("re data mappings")
+            return []
+
+    def _natives_mappings(self, game):
+        """Files script mods made under natives while the game ran (skeletons of Unified Bone System): moved from
+        overwrite to <base>\\fluffylike_natives, shared by every profile, and mapped back to the game's natives. What the
+        game made goes before a mod's file of the same path, as in overwrite and in the reframework\\data folder. New
+        files still go to overwrite and are moved after the run."""
+        try:
+            kept = natives_dir(self._organizer.basePath())
+            log_natives("mappings", core.gather_natives(os.path.normpath(self._organizer.overwritePath()), kept))
+            rels = [os.path.relpath(os.path.join(root, n), kept) for root, _dirs, files in os.walk(kept) for n in files]
+            if not rels:
+                return []
+            mods = active_mod_paths(self._organizer)
+            over = [r for r in rels if any(os.path.isfile(os.path.join(m, "natives", r)) for m in mods)]
+            log("mappings: natives", len(rels), "files | merged", kept)
+            if over:
+                log("mappings: natives files in", core.NATIVES_DIR, "that hide a mod's file:", over)
+            return [mobase.Mapping(kept, os.path.join(game, "natives"), True, False)]
+        except Exception:
+            log_exc("natives mappings")
             return []
 
     # ---- user interface ----
@@ -1981,8 +2022,9 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
 
 
 class ReDataDialog(QtWidgets.QDialog):
-    """Window with the two folders shared by every profile: the REFramework data folder (with a button that moves
-    data files kept separately in the game folder or overwrite into it) and the REFramework settings folder."""
+    """Window with the folders shared by every profile: the REFramework data folder (with a button that moves
+    data files kept separately in the game folder or overwrite into it), the folder of the files made under natives
+    (only when it holds any) and the REFramework settings folder."""
 
     def __init__(self, organizer, parent=None):
         super().__init__(parent)
@@ -2006,6 +2048,11 @@ class ReDataDialog(QtWidgets.QDialog):
         self.note = QtWidgets.QLabel()
         self.note.setWordWrap(True)
         box.layout().addWidget(self.note)
+
+        # files script mods made under natives while the game ran
+        self.made_box, self.made_path, self.made_count = self._folder_box(
+            lay, tr("Files made by the game"), tr("Files script mods made while the game ran (natives). Moved here from overwrite"),
+            self._made)
 
         # REFramework's own settings (re2_fw_config.txt ...)
         _box, self.ref_path, self.ref_count = self._folder_box(
@@ -2043,14 +2090,19 @@ class ReDataDialog(QtWidgets.QDialog):
     def _merged(self):
         return re_data_paths(self._organizer)[0]
 
+    def _made(self):
+        return natives_dir(self._organizer.basePath())
+
     def _ref(self):
         return ref_dir(self._organizer.basePath())
 
     def refresh(self, note=""):
         for path_label, count_label, where in ((self.data_path, self.data_count, self._merged()),
+                                               (self.made_path, self.made_count, self._made()),
                                                (self.ref_path, self.ref_count, self._ref())):
             path_label.setText(where)
             count_label.setText(tr("Files: %d") % count_files(where))
+        self.made_box.setVisible(count_files(self._made()) > 0)
         on = mapping_on(self._organizer)
         # with map_re_data off this folder is not used by the game and the separate files are the real ones: no moving
         found = []

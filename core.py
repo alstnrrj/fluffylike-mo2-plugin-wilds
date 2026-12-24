@@ -2918,6 +2918,7 @@ def find_mo2_ini(base_dir, folders):
 # ---------------------------------------------------------------- settings shared by every profile
 
 RE_DATA_DIR = "fluffylike_re_data"     # in the instance's base folder: reframework\data gathered from the mods
+NATIVES_DIR = "fluffylike_natives"     # in the instance's base folder: files made under natives while the game ran
 REF_SETTINGS_FILES = ("re2_fw_config.txt", "ref_ui.ini", "ref_dropdown_status.ini")
 REF_DIR = "fluffylike_ref"             # in the instance's base folder: REFramework's own settings (menu key and so on)
 REF_PREVIOUS_DIR = "previous"         # in REF_DIR: the kept file a newer one from overwrite replaced (one copy)
@@ -2928,6 +2929,41 @@ REF_LOG_FILES = ("re2_framework_log.txt", "re2_framework_log.prev.txt", "reframe
                  "reframework_accessed_files.txt", "reframework_loose_files.txt")
 REF_DUMP_FILE = "reframework_crash.dmp"   # written only on a crash, not tested mapped: moved after the run instead
 REF_EMPTY_DIRS = ("autorun", "fonts", "plugins")   # REFramework makes these under reframework\ in overwrite
+
+
+def gather_natives(overwrite_dir, kept_dir):
+    """Move the files under overwrite\\natives (made by script mods while the game ran) into kept_dir, and remove the
+    folders left empty. A file in overwrite replaces the kept one when it is newer; an older one is left there, or
+    removed when it is the same. A file that cannot be moved (in use) stays in overwrite and the rest goes on.
+    Returns {'moved': [path under natives], 'left': [...], 'failed': [...]}."""
+    rep = {"moved": [], "left": [], "failed": []}
+    top = os.path.join(overwrite_dir, "natives")
+    for root, _dirs, files in os.walk(top, topdown=False):
+        for n in files:
+            src = os.path.join(root, n)
+            rel = os.path.relpath(src, top)
+            dst = os.path.join(kept_dir, rel)
+            tmp = dst + ".fluffylike_tmp"
+            try:
+                if os.path.isfile(dst) and os.path.getmtime(src) <= os.path.getmtime(dst):
+                    if not filecmp.cmp(src, dst, shallow=False):
+                        rep["left"].append(rel)
+                        continue
+                else:
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    shutil.copy2(src, tmp)
+                    os.replace(tmp, dst)
+                os.remove(src)
+                rep["moved"].append(rel)
+            except OSError:
+                if os.path.isfile(tmp):
+                    os.remove(tmp)
+                rep["failed"].append(rel)
+        try:
+            os.rmdir(root)              # only an empty folder goes
+        except OSError:
+            pass
+    return rep
 
 
 def gather_ref_logs(overwrite_dir, ref_dir):

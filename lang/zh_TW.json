@@ -108,6 +108,8 @@
   "Installs Fluffy layout mods in place of Fluffylike, so their options cannot be changed.": "會代替 Fluffylike 安裝 Fluffy 格式模組，導致無法變更該模組的選項。",
   "Mod data": "模組資料",
   "Settings and presets of REFramework script mods (reframework\\data). Gathered from the active mods when the game starts": "REFramework 腳本模組的設定和預設 (reframework\\data)。遊戲啟動時從已啟用的模組中收集",
+  "Files made by the game": "遊戲產生的檔案",
+  "Files script mods made while the game ran (natives). Moved here from overwrite": "腳本模組在遊戲執行時產生的檔案 (natives)。從 overwrite 移動到此處",
   "REFramework settings": "REFramework 設定",
   "REFramework's own settings, such as fonts and window positions, and its logs (logs folder)": "字型、視窗位置等 REFramework 本身的設定和記錄檔 (logs 資料夾)",
   "Open folder": "開啟資料夾",

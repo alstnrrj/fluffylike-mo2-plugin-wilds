@@ -108,6 +108,8 @@
   "Installs Fluffy layout mods in place of Fluffylike, so their options cannot be changed.": "Instaluje mody w układzie Fluffy zamiast Fluffylike, więc ich opcji nie da się zmienić.",
   "Mod data": "Dane modów",
   "Settings and presets of REFramework script mods (reframework\\data). Gathered from the active mods when the game starts": "Ustawienia i presety modów skryptowych REFramework (reframework\\data). Zbierane z aktywnych modów przy uruchomieniu gry",
+  "Files made by the game": "Pliki utworzone przez grę",
+  "Files script mods made while the game ran (natives). Moved here from overwrite": "Pliki utworzone przez mody skryptowe podczas gry (natives). Przeniesione tutaj z overwrite",
   "REFramework settings": "Ustawienia REFramework",
   "REFramework's own settings, such as fonts and window positions, and its logs (logs folder)": "Własne ustawienia REFramework, takie jak czcionki i położenie okien, oraz jego logi (folder logs)",
   "Open folder": "Otwórz folder",

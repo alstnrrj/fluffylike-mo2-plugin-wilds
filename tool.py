@@ -1457,6 +1457,11 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
             menu.insertAction(first, act)
         if first is not None:
             menu.insertSeparator(first)
+        # its place was chosen before the entries made it longer: near the bottom the last entries would be cut off
+        area = menu.screen().availableGeometry()
+        y = max(area.top(), area.bottom() + 1 - menu.sizeHint().height())
+        if menu.y() > y:
+            menu.move(menu.x(), y)
 
     def _change_by_name(self, name):
         # open the window after the menu has closed

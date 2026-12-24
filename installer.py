@@ -606,11 +606,18 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
     def _mark_installed(self):
         """Mark the download installed in '<archive>.meta': MO2 does that only for an installation that finished, and
         adding options ends by cancelling it. Written through QSettings: MO2's download list then showed it as
-        installed at once, while replacing the file with an edited copy only showed after a restart (2026-12-18)."""
+        installed at once, while replacing the file with an edited copy only showed after a restart (2026-12-18).
+        An archive put into the downloads folder by hand has no .meta: it is made with these two keys, as MO2 does
+        when it installs one (seen 2026-12-24). None is made next to an archive in another folder."""
         try:
             meta = self._archive_path + ".meta"
-            if not self._archive_path or not os.path.isfile(meta):
+            if not self._archive_path:
                 return
+            if not os.path.isfile(meta):
+                folder, downloads = (os.path.normcase(os.path.abspath(p)) for p in (
+                    os.path.dirname(self._archive_path), self._organizer.downloadsPath()))
+                if folder != downloads or not os.path.isfile(self._archive_path):
+                    return
             qs = QtCore.QSettings(meta, QtCore.QSettings.Format.IniFormat)
             qs.setValue("installed", True)
             qs.setValue("uninstalled", False)

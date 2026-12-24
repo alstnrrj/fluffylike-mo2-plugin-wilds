@@ -473,6 +473,19 @@ def merge_order(saved, default, late):
     return out
 
 
+def home_index(places, i):
+    """Where row i goes to be back in its default place among the other rows, as they stand: the index to insert it at
+    once it is taken out, or None if it is there already. places: Option.place of each row, None for a deleted one.
+    It is where the fewest rows are on the wrong side of it, so rows the user moved far away do not pull it along."""
+    me, rest = places[i], places[:i] + places[i + 1:]
+
+    def wrong(j):
+        return (sum(1 for p in rest[:j] if p is not None and p > me)
+                + sum(1 for p in rest[j:] if p is not None and p < me))
+    best = min(range(len(places)), key=wrong)           # the first of equal ones
+    return best if wrong(best) < wrong(i) else None
+
+
 def pick_cover(options):
     """Option to use as the mod cover: a fake cover option, else the first option with an image (in the default order:
     moving options is for the files they share and does not change the image)."""

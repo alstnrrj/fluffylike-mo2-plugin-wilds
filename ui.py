@@ -1507,6 +1507,12 @@ class OptionsDialog(QtWidgets.QDialog):
             entry = order.addAction(text)
             entry.setEnabled(on is not None)
             places[entry] = to
+        home = core.home_index([None if o.folder in self._gone else o.place for o in self._options],
+                               row) if row is not None else None
+        order.addSeparator()
+        entry = order.addAction(tr("Original position"))
+        entry.setEnabled(home is not None)
+        places[entry] = home
         menu.addSeparator()
         one = menu.addAction(tr("Delete this option"))
         one.setEnabled(row is not None and (self._options[row].kind == "header" or self._deletable(row)))

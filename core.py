@@ -985,12 +985,16 @@ def outfits_of_files(files):
 
 
 def outfits_of_mod(mod_path):
-    """outfits_of_files of the loose files at the top of a mod. Paks are not read. Remembered for an option mod."""
+    """outfits_of_files of the loose files at the top of a mod and of its paks (as equip_spots reads them: by the
+    hashes in equip_hashes.json, of an option mod its enabled options'). Remembered for an option mod."""
     def look():
         out = set()
         for dp, fn in walk_files(os.path.join(mod_path, "natives")):
             if _OUTFIT_MODEL.search(dp.replace("\\", "/") + "/"):
                 out |= outfits_of_files(dp + "/" + n for n in fn)
+        for path in _paks_in_use(mod_path):
+            table = outfit_hash_table()
+            out |= {table[h] for h in pak_toc(path) or () if h in table}
         return [[key, ""] for key in sorted(out)]
     return {key for key, _nothing in remembered(mod_path, "outfits", look)}
 
@@ -1046,18 +1050,21 @@ def _look_equip_spots(mod_path):
         elif dp.replace("\\", "/").lower().endswith("/_prefab/hair"):
             out |= {s for s in (hair_of_path(os.path.join(dp, n)) for n in os.listdir(dp)) if s}
     out |= armor_spots_of_files(_without_hair_adjust(files, out))
-    if is_managed(mod_path):
-        paks = [p for p, _k, _n in mod_paks(mod_path)]
-    else:
-        try:
-            names = os.listdir(mod_path)
-        except OSError:
-            names = []
-        paks = [os.path.join(mod_path, n) for n in names
-                if n.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, n))]
-    for path in paks:
+    for path in _paks_in_use(mod_path):
         out |= pak_spots(path)
     return out
+
+
+def _paks_in_use(mod_path):
+    """The paks equip_spots reads: of an option mod those of its enabled options, of any other those at its top."""
+    if is_managed(mod_path):
+        return [p for p, _k, _n in mod_paks(mod_path)]
+    try:
+        names = os.listdir(mod_path)
+    except OSError:
+        names = []
+    return [os.path.join(mod_path, n) for n in names
+            if n.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, n))]
 
 
 def table_folder():
@@ -1091,6 +1098,22 @@ def equip_hash_table(path=None):
             out = {}
         _equip_hashes[path] = out
     return _equip_hashes[path]
+
+
+_outfit_hashes = {}
+
+
+def outfit_hash_table(path=None):
+    """{path hash: "000/0070"}: the characters' outfits in equip_hashes.json (read once); {} if it has none."""
+    path = path or table_path(EQUIP_HASHES)
+    if path not in _outfit_hashes:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                out = {h: key for key, hashes in json.load(fh)["outfits"].items() for h in hashes}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            out = {}
+        _outfit_hashes[path] = out
+    return _outfit_hashes[path]
 
 
 _known_equip = {}

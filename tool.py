@@ -10,7 +10,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from . import armor_move, armor_move_ui, core, hair_move, hair_move_ui, i18n, ui, weapon_move, weapon_move_ui
 from .common import (AUTHOR, GAME_NAME, MASTER_NAME, PLUGIN_DIR, VERSION, data_dir, set_data_dir, game_dir, is_wilds,
-                     log, log_exc, mo2_ini, tell_changed, wilds_only)
+                     later, log, log_exc, mo2_ini, tell_changed, wilds_only)
 from .i18n import tr
 from .ui import ImageView, OptionsDialog, run_dialog, tell_skipped
 
@@ -247,7 +247,7 @@ _pak_listeners = []        # functions to call when the set of paks changes (the
 def pak_changed():
     """Announce that the set of paks changed (options were changed). Called after the current work is done."""
     for fn in list(_pak_listeners):
-        QtCore.QTimer.singleShot(0, fn)
+        later(0, fn)
 
 
 _game_icon = []        # [QPixmap or None] once read (game_icon)
@@ -1472,7 +1472,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             self._mod_list.clicked.connect(self._on_current)
             self._on_current(self._mod_list.currentIndex())
             self._refresh_later()
-            QtCore.QTimer.singleShot(800, self._startup_check)      # ask once the window is fully up
+            later(800, self._startup_check)      # ask once the window is fully up
         except Exception:
             log_exc("ui_ready")
 
@@ -1508,6 +1508,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
 
     def _refresh(self):
         try:
+            if tool_instance is not self:
+                return              # the instance was switched meanwhile
             if not self._preview_open():
                 return
             # the mod content may have changed, so read it again even if it is the same mod
@@ -1611,7 +1613,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
 
     def _change_by_name(self, name):
         # open the window after the menu has closed
-        QtCore.QTimer.singleShot(0, lambda: self._change_now(name))
+        later(0, lambda: self._change_now(name))
 
     def _change_now(self, name):
         mod = self._organizer.modList().getMod(name)
@@ -1672,7 +1674,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             # MO2 may have rebuilt its list while the window was open, so the mod is looked up again by name
             tell_changed(self._organizer, [name])
             # rebuilding the list drops the selected row, so select it again by name
-            QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+            later(200, lambda: self._reselect(name))
             self._refresh_later()
             pak_changed()
             return True
@@ -1686,7 +1688,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
     # ---- moving armor ----
     def _move_by_name(self, name):
         # open the window after the menu has closed
-        QtCore.QTimer.singleShot(0, lambda: self._move_now(name))
+        later(0, lambda: self._move_now(name))
 
     def _move_now(self, name):
         mod = self._organizer.modList().getMod(name)
@@ -1720,7 +1722,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             dlg.deleteLater()
             if done:
                 # rebuilding the list drops the selected row, so select it again by name
-                QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+                later(200, lambda: self._reselect(name))
                 self._refresh_later()
             return done
         except Exception:
@@ -1733,7 +1735,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
 
     # ---- moving a weapon ----
     def _weapon_by_name(self, name):
-        QtCore.QTimer.singleShot(0, lambda: self._weapon_now(name))
+        later(0, lambda: self._weapon_now(name))
 
     def _weapon_now(self, name):
         mod = self._organizer.modList().getMod(name)
@@ -1761,7 +1763,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             done = dlg.changed
             dlg.deleteLater()
             if done:
-                QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+                later(200, lambda: self._reselect(name))
                 self._refresh_later()
             return done
         except Exception:
@@ -1773,7 +1775,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
 
     # ---- moving a hairstyle ----
     def _hair_by_name(self, name):
-        QtCore.QTimer.singleShot(0, lambda: self._hair_now(name))
+        later(0, lambda: self._hair_now(name))
 
     def _hair_now(self, name):
         mod = self._organizer.modList().getMod(name)
@@ -1800,7 +1802,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             done = dlg.changed
             dlg.deleteLater()
             if done:
-                QtCore.QTimer.singleShot(200, lambda: self._reselect(name))
+                later(200, lambda: self._reselect(name))
                 self._refresh_later()
             return done
         except Exception:

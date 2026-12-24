@@ -9,7 +9,7 @@ import mobase
 from PyQt6 import QtCore, QtGui, QtNetwork, QtWidgets
 
 from . import core, i18n
-from .common import AUTHOR, MASTER_NAME, VERSION, data_dir, game_dir, log, log_exc, tell_changed, wilds_only
+from .common import AUTHOR, MASTER_NAME, VERSION, data_dir, game_dir, later, log, log_exc, tell_changed, wilds_only
 from .i18n import tr
 from .ui import bold_title, run_dialog
 
@@ -213,7 +213,7 @@ def notify_changed(organizer, name):
     try:
         tell_changed(organizer, [name])
         # the version column of the mod list is only redrawn by a refresh
-        QtCore.QTimer.singleShot(300, organizer.refresh)
+        later(300, organizer.refresh)
     except Exception:
         log_exc("reframework: notify changed")
 
@@ -528,7 +528,7 @@ class RefDialog(QtWidgets.QDialog):
         ml = self._organizer.modList()
         if not (ml.state(name) & mobase.ModState.ACTIVE):
             ml.setActive(name, True)
-        QtCore.QTimer.singleShot(500, lambda: notify_changed(self._organizer, name))
+        later(500, lambda: notify_changed(self._organizer, name))
         return name
 
 

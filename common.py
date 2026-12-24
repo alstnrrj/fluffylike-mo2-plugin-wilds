@@ -95,6 +95,29 @@ def wilds_only():
     return [mobase.PluginRequirementFactory.gameDependency(GAME_NAME)]
 
 
+_session = 0        # counts the times MO2 made the plugins: again at every switch to another instance
+
+
+def new_session():
+    """Called when MO2 makes the plugins."""
+    global _session
+    _session += 1
+
+
+def later(ms, fn):
+    """Call fn after ms, unless the MO2 instance was switched meanwhile: MO2 made the plugins anew then, and using what
+    belonged to the old ones closes it."""
+    from PyQt6 import QtCore
+    made = _session
+
+    def run():
+        if made == _session:
+            fn()
+        else:
+            log("put off work dropped: the instance was switched")
+    QtCore.QTimer.singleShot(ms, run)
+
+
 def tell_changed(organizer, names):
     """Tell MO2 the files of these mods changed. Each mod is looked up again by name: a mod object used again after
     modDataChanged closes MO2 2.5.2 without a word (seen 2026-12-16), so the caller's object must not be passed."""

@@ -15,7 +15,7 @@ import mobase
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from . import armor_move, core, i18n
-from .common import AUTHOR, MASTER_NAME, VERSION, log, log_exc, tell_changed, wilds_only
+from .common import AUTHOR, MASTER_NAME, VERSION, later, log, log_exc, tell_changed, wilds_only
 from .i18n import tr
 from .ui import NameDialog, OptionsDialog, run_dialog, tell_broken, tell_skipped
 
@@ -195,7 +195,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             self._tell_kept(folder)
 
     def _tell_kept(self, folder):
-        QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: QtWidgets.QMessageBox.warning(
+        later(NOTIFY_DELAY_MS, lambda: QtWidgets.QMessageBox.warning(
             self._parentWidget(), "Fluffylike",
             tr("The added options could not be put back. A copy is kept in:\n%s\n\n"
                "To put them back, make an archive of this folder and install it with "
@@ -303,7 +303,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         if version:
             try:
                 name = new_mod.name()
-                QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._set_version(name, version))
+                later(NOTIFY_DELAY_MS, lambda: self._set_version(name, version))
             except Exception:
                 log_exc("onInstallationEnd version")
         if pending is None:
@@ -355,16 +355,16 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 "| paks", len(core.mod_paks(path)), "(linked into pak_mods when the game starts)")
             from .tool import remember_mod
             remember_mod(path)
-            QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select=True))
+            later(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select=True))
             if rep["skipped"]:
                 skipped = rep["skipped"]
-                QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: tell_skipped(self._parentWidget(), skipped))
+                later(NOTIFY_DELAY_MS, lambda: tell_skipped(self._parentWidget(), skipped))
         except Exception:
             log_exc("onInstallationEnd")
             # some option files may be in place: still tell MO2, and tell the user once the installation has ended
             if name:
-                QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select=True))
-            QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: QtWidgets.QMessageBox.warning(
+                later(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select=True))
+            later(NOTIFY_DELAY_MS, lambda: QtWidgets.QMessageBox.warning(
                 self._parentWidget(), "Fluffylike",
                 tr("The options could not be put in place. Check fluffylike.log in the plugin folder, "
                    "then try Change options.")))
@@ -408,7 +408,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         """
         try:
             if QtWidgets.QApplication.activeModalWidget() is not None:
-                QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select, downloads))
+                later(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(name, select, downloads))
                 return
             self._organizer.onNextRefresh(lambda: self._notify_changed(name, select, downloads), True)
         except Exception:
@@ -425,9 +425,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             tool.pak_changed()      # the warnings look again (options added: MO2 reports no installation)
             if select:
                 if tool.tool_instance is not None:
-                    QtCore.QTimer.singleShot(200, lambda: tool.tool_instance.select_mod(name))
+                    later(200, lambda: tool.tool_instance.select_mod(name))
             if downloads:
-                QtCore.QTimer.singleShot(200, self._refresh_downloads)
+                later(200, self._refresh_downloads)
         except Exception:
             log_exc("notify_changed")
 
@@ -738,10 +738,10 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         from .tool import remember_mod
         remember_mod(path)
         self._mark_installed()
-        QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(target, select=True, downloads=True))
+        later(NOTIFY_DELAY_MS, lambda: self._notify_when_idle(target, select=True, downloads=True))
         if rep["skipped"]:
             skipped = rep["skipped"]
-            QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: tell_skipped(self._parentWidget(), skipped))
+            later(NOTIFY_DELAY_MS, lambda: tell_skipped(self._parentWidget(), skipped))
         return mobase.InstallResult.CANCELED
 
     def _add_to_plain(self, name, path, new, source, chosen):

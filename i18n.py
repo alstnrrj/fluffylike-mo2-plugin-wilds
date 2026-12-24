@@ -28,16 +28,14 @@ _tables = {}            # language code -> {source: translation}
 def init(organizer):
     """Remember the organizer and re-detect the language when the setting changes."""
     global _organizer, _lang
-    first = _organizer is None
     _organizer = organizer
     _lang = None
     from . import core
     core.language_hook = language        # modinfo.ini of the user's language is decoded first
-    if first:
-        try:
-            organizer.onPluginSettingChanged(_on_setting_changed)
-        except Exception:
-            pass
+    try:
+        organizer.onPluginSettingChanged(_on_setting_changed)     # each time: a switched instance has a new organizer
+    except Exception:
+        pass
 
 
 def _on_setting_changed(plugin, key, _old, _new):

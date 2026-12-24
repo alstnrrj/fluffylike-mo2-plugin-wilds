@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Fluffylike Mod Organizer 2 Plugin for Wilds (MO2)
 # Handles Monster Hunter Wilds mods in the Fluffy Mod Manager layout (modinfo.ini options) inside MO2.
-from .common import trim_log
+from .common import new_session, trim_log
 from .installer import FluffylikeInstaller
 from .refw import FluffylikeRefTool
 from .tool import FluffylikeDataTool, FluffylikeDiagnose, FluffylikeTool
@@ -14,6 +14,7 @@ except ImportError:
 
 def createPlugins():
     trim_log()
+    new_session()
     tool = FluffylikeTool()
     plugins = [FluffylikeInstaller(), tool, FluffylikeDataTool(), FluffylikeRefTool(tool),
                FluffylikeDiagnose()]

@@ -34,8 +34,21 @@ class _MenuWatcher(QtCore.QObject):
         return False
 
 
+LIST_BUSY_WAIT = 0.3        # seconds until MO2's mod list is read again (active_mod_paths)
+
+
 def active_mod_paths(organizer):
-    """Folders of the active mods, lowest priority first."""
+    """Folders of the active mods, lowest priority first. While MO2 reads its mods anew, its list can fail with
+    "invalid mod index" (seen 2026-12-24): then it is read once more after a moment."""
+    try:
+        return _active_mod_paths(organizer)
+    except RuntimeError as e:
+        log("mod list busy, read again:", e)
+        time.sleep(LIST_BUSY_WAIT)
+        return _active_mod_paths(organizer)
+
+
+def _active_mod_paths(organizer):
     ml = organizer.modList()
     out = []
     for name in ml.allModsByProfilePriority():
@@ -2022,7 +2035,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
                 log("diagnose armors: overlaps", len(self._armor[0]), "%.3fs" % (time.monotonic() - started))
             except Exception:
                 log_exc("diagnose armors")
-                self._armor = ({}, {})
+                return {}, {}           # not kept: looked at again the next time MO2 asks
         return self._armor
 
     def _game_paks(self):

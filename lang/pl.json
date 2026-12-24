@@ -260,6 +260,7 @@
   "hair hidden": "włosy ukryte",
   "hair shown": "włosy widoczne",
   "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: po założeniu hełmu włosy są ukryte.",
+  "This mod has no helm, so the helm of the armor picked shows. The hair follows this mod's armor settings file (avp).": "Ten mod nie ma hełmu, więc widać hełm wybranego pancerza. Włosy zależą od pliku ustawień pancerza (avp) tego moda.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Ten mod nie ma pliku ustawień pancerza (avp), więc używane są ustawienia wybranego pancerza. Ukrywają one włosy po założeniu hełmu.",
   "%s → %s: the hair shows even with the helm on.": "%s → %s: włosy są widoczne nawet w hełmie.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Ten mod nie ma pliku ustawień pancerza (avp), więc używane są ustawienia wybranego pancerza. Pierwotny pancerz ukrywał włosy, a wybrany nie, więc włosy mogą wystawać spod hełmu.",

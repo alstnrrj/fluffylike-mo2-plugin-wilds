@@ -79,12 +79,15 @@ def warning_tip(warning):
     }.get(warning, "")
 
 
-def picked_warnings(name, target, armor, physics, missing=(), hair=None, no_slinger=False):
+def picked_warnings(name, target, armor, physics, missing=(), hair=None, no_slinger=False, no_helm=False):
     """[(line, tooltip)] for a row (name) moving to armor (target: its name as shown), whose physics there are
     physics (armor_move.physics_same). missing: the row's pieces armor has none of (armor_move.missing_pieces).
     hair: how the hair under the helm changes (armor_move.hair_change). no_slinger: the old armor has a slinger and
-    armor has none (target_info "no_slinger"): the game shows the default slinger there."""
+    armor has none (target_info "no_slinger"): the game shows the default slinger there. no_helm: the row brings no
+    helm, so hair is about the game's helm with the mod's own avp."""
     out = []
+    with_own_avp = tr("This mod has no helm, so the helm of the armor picked shows. The hair follows this mod's armor "
+                      "settings file (avp).")
     if missing:
         out.append(("\u26a0 " + tr("%s \u2192 %s: no %s here, so they do not show.") % (name, target, ", ".join(missing)),
                     tr("The armor picked has no model for these pieces. They do not show in the game. The other "
@@ -105,10 +108,12 @@ def picked_warnings(name, target, armor, physics, missing=(), hair=None, no_slin
                        "list.")))
     if hair == armor_move.HAIR_HIDDEN:
         out.append(("\u26a0 " + tr("%s \u2192 %s: the hair is hidden when the helm is worn.") % (name, target),
+                    with_own_avp if no_helm else
                     tr("This mod has no armor settings file (avp), so the settings of the armor picked are used. "
                        "They hide the hair when the helm is worn.")))
     elif hair == armor_move.HAIR_SHOWN:
         out.append(("\u26a0 " + tr("%s \u2192 %s: the hair shows even with the helm on.") % (name, target),
+                    with_own_avp if no_helm else
                     tr("This mod has no armor settings file (avp), so the settings of the armor picked are used. "
                        "The original armor hid the hair, but the armor picked does not, so the hair may stick out "
                        "of the helm.")))
@@ -478,7 +483,8 @@ class ArmorMoveDialog(QtWidgets.QDialog):
             body = key[1]
             target = core.with_body(self._names[armor], body) if self._names.get(armor) else armor
             warnings += picked_warnings(self._row_names.get(key, key[0]), target, armor, physics, missing, hair,
-                                        no_slinger)
+                                        no_slinger, "3" not in armor_move.row_pieces(
+                                            self._scan, self._scan.lines[key]))
         self.shown_warnings = warnings
         for label in self._warn_labels:
             label.setParent(None)

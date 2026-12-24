@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import uuid
 
 from . import core
@@ -259,6 +260,7 @@ class Scan(object):
         self.lines = {}             # (armor, body) -> Line
         self._written = {}          # path as written in a file -> [keys]
         self._texts = {}            # (root, key) -> texts of the file
+        self.hide_hair = {}         # row -> whether its own avp hides the hair (_own_hide_hair)
 
     def rows(self):
         return [self.lines[k] for k in sorted(self.lines)]
@@ -661,16 +663,63 @@ def physics_same(sc, line, new, refs=None):
 HAIR_HIDDEN, HAIR_SHOWN = "hidden", "shown"
 
 
+# the type and layout marks of app.user_data.PlayerArmorVisualParam, and where its _DispOffHear sits: all that comes
+# after it has a fixed size (the same place in all 521 avp files of the game and of mods, 2026-12-24)
+_AVP_TYPE, _AVP_HIDE_HAIR = (0xdbc36410, 0xcc484ce8), -188
+
+
+def avp_hides_hair(data):
+    """Whether an avp file (its bytes) hides the hair under the helm; None if it is not laid out as known (another
+    game version)."""
+    rsz = data.rfind(b"RSZ\0")
+    try:
+        count = struct.unpack_from("<i", data, rsz + 12)[0]
+        first = struct.unpack_from("<Q", data, rsz + 24)[0]
+        if rsz < 0 or count < 1 or struct.unpack_from("<II", data, rsz + first + 8 * (count - 1)) != _AVP_TYPE:
+            return None
+        return {0: False, 1: True}.get(data[_AVP_HIDE_HAIR])
+    except (struct.error, IndexError):
+        return None
+
+
+def _own_hide_hair(sc, line):
+    """Whether the row's own avp hides the hair: of the options turned on, or of all when none of them has one.
+    None without an avp for the row's body, or when they differ or cannot be read. Read once per look."""
+    if line.key not in sc.hide_hair:
+        found = {}
+        for k in line.files:
+            f = sc.files[k]
+            if f.area == "prefab" and f.piece == "avp" and f.body == line.body and _AVP_NAME.match(k.rsplit("/", 1)[-1]):
+                for root, rel in f.where.items():
+                    try:
+                        with open(os.path.join(sc.roots[root], rel), "rb") as fh:
+                            found[root] = avp_hides_hair(fh.read())
+                    except OSError:
+                        found[root] = None
+        on = set(core.load_state(sc.mod_path)["enabled"]) if sc.managed else set()
+        values = set(v for r, v in found.items() if sc.names.get(r, r) in on) or set(found.values())
+        sc.hide_hair[line.key] = values.pop() if len(values) == 1 else None
+    return sc.hide_hair[line.key]
+
+
 def hair_change(sc, line, new, refs=None):
     """HAIR_HIDDEN or HAIR_SHOWN when the row's helm, moved to armor new, hides the hair where the old armor did not,
     or the other way round; None when nothing changes. A mod with its own avp for the row's body keeps its value (the
-    avp moves along); without one, the game's avp of the new armor is used."""
+    avp moves along); without one, the game's avp of the new armor is used.
+    A row without a helm that brings its own avp: the game's helm of the new armor is worn with the mod's value, so
+    that is told when the game has the other one for that helm (hair through the helm, or none where it shows)."""
     refs = refs or load_refs()
-    if line.kind != KIND_MODEL or "3" not in row_pieces(sc, line):
-        return None
-    if any(sc.files[k].area == "prefab" and sc.files[k].piece == "avp" for k in line.files):
+    if line.kind != KIND_MODEL:
         return None
     slots = refs["slots"]
+    if "3" not in row_pieces(sc, line):
+        game = slots.get(new, {}).get(line.body, {})
+        own = _own_hide_hair(sc, line)
+        if own is None or "3" not in game or own == bool(game.get(HIDE_HAIR)):
+            return None
+        return HAIR_HIDDEN if own else HAIR_SHOWN
+    if any(sc.files[k].area == "prefab" and sc.files[k].piece == "avp" for k in line.files):
+        return None
     before = bool(slots.get(line.armor, {}).get(line.body, {}).get(HIDE_HAIR))
     after = bool(slots.get(new, {}).get(line.body, {}).get(HIDE_HAIR))
     if before == after:

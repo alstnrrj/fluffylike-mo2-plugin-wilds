@@ -260,6 +260,7 @@
   "hair hidden": "頭髮隱藏",
   "hair shown": "頭髮顯示",
   "%s → %s: the hair is hidden when the helm is worn.": "%s → %s：戴上頭部防具時頭髮會被隱藏。",
+  "This mod has no helm, so the helm of the armor picked shows. The hair follows this mod's armor settings file (avp).": "此模組沒有頭部防具，因此會顯示所選防具的頭部防具。頭髮依此模組的防具設定檔(avp)顯示。",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "此模組沒有防具設定檔(avp)，因此會使用所選防具的設定。該設定會在戴上頭部防具時隱藏頭髮。",
   "%s → %s: the hair shows even with the helm on.": "%s → %s：戴上頭部防具時頭髮仍會顯示。",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "此模組沒有防具設定檔(avp)，因此會使用所選防具的設定。原防具會隱藏頭髮，但所選防具不會，頭髮可能從頭部防具中露出。",

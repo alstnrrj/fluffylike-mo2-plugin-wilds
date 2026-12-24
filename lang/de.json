@@ -260,6 +260,7 @@
   "hair hidden": "Haare verborgen",
   "hair shown": "Haare sichtbar",
   "%s → %s: the hair is hidden when the helm is worn.": "%s → %s: Mit Helm werden die Haare verborgen.",
+  "This mod has no helm, so the helm of the armor picked shows. The hair follows this mod's armor settings file (avp).": "Diese Mod hat keinen Helm, daher wird der Helm der gewählten Rüstung angezeigt. Die Haare richten sich nach der Rüstungseinstellungsdatei (avp) dieser Mod.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. They hide the hair when the helm is worn.": "Diese Mod hat keine Rüstungseinstellungsdatei (avp), daher gelten die Einstellungen der gewählten Rüstung. Sie verbergen die Haare, wenn der Helm getragen wird.",
   "%s → %s: the hair shows even with the helm on.": "%s → %s: Die Haare sind auch mit Helm sichtbar.",
   "This mod has no armor settings file (avp), so the settings of the armor picked are used. The original armor hid the hair, but the armor picked does not, so the hair may stick out of the helm.": "Diese Mod hat keine Rüstungseinstellungsdatei (avp), daher gelten die Einstellungen der gewählten Rüstung. Die ursprüngliche Rüstung verbarg die Haare, die gewählte nicht; die Haare können durch den Helm ragen.",

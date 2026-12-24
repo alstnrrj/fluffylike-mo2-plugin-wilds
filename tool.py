@@ -200,19 +200,17 @@ def preview_overlaps(name, spots):
     return out
 
 
-def armor_overlap_text(found, names):
-    """One line per armor or weapon several enabled mods change (its number after a name), then what to do."""
-    lines = []
+def armor_overlap_html(found, names):
+    """Each armor, weapon or hairstyle several enabled mods change, in bold with its mods below it, a line each; then
+    what to do."""
+    parts = []
     for spot in sorted(found):
-        label = core.spot_label(spot, names)
-        if spot[0] in names:
-            label += " (%s)" % spot[0]
-        lines.append("%s: %s" % (label, ", ".join(found[spot])))
-    return "\n".join(lines) + "\n\n" + tr(
-        "Turn one of the mods off, or move one to another armor. Of mods that change the same armor, weapon or "
-        "hairstyle, the "
-        "one with the higher priority shows in the game.") + "\n" + tr(
-        "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.")
+        parts.append("<br>".join(["<b>%s</b>" % html.escape(core.spot_label(spot, names))]
+                                 + ["\u2022 " + html.escape(mod) for mod in found[spot]]))
+    parts.append(html.escape(tr("Only the mod with the higher priority shows in the game. Turn one off, or move it to "
+                                "other gear.")) + "<br>"
+                 + html.escape(tr("To hide this alert, click 'Turn off alert' in the Preview tab.")))
+    return "<br><br>".join(parts)
 
 
 def pak_plan(organizer, failed=None, numbered=None):
@@ -2040,7 +2038,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
 
     def shortDescription(self, key):
         if key == PROBLEM_ARMOR_OVERLAP:
-            return tr("Some enabled mods change the same armor, weapon or hairstyle: %d") % len(self._armors_alerted()[0])
+            return tr("Mods that overlap on the same gear: %d") % len(self._armors_alerted()[0])
         if key == PROBLEM_GAME_FOLDER_PAK:
             return tr("Mod paks put directly in the game folder are not loaded: %d") % len(self._game_paks())
         if key == PROBLEM_OTHER_INSTALLER:
@@ -2058,7 +2056,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             found, names = self._armors_alerted()
             if not found:
                 return ""
-            return html.escape(armor_overlap_text(found, names)).replace("\n", "<br>")
+            return armor_overlap_html(found, names)
         if key == PROBLEM_GAME_FOLDER_PAK:
             found = self._game_paks()
             if not found:

@@ -45,7 +45,7 @@ _named = {}
 def load_table(path=None):
     """{"models": {"it03/00/0022": {"0": {"files": [model paths the part's prefab points to], "motion": "wp03gimmick"},
     "attach": [where the part sits when put away, see sits_apart], "chain": [hashes of the bones the game's own chain file of the part moves]}, "1": {...}}}} from weapon_refs.json (read once). Empty if it cannot be read."""
-    path = path or REFS
+    path = path or core.table_path(REFS)
     if path not in _table:
         out = {"models": {}}
         try:
@@ -65,7 +65,7 @@ def load_table(path=None):
 
 def named(path=None):
     """The weapon models with a name of their own in weapon_names.json (read once): not the Gogma colour folders."""
-    path = path or core.WEAPON_NAMES
+    path = path or core.table_path(core.WEAPON_NAMES)
     if path not in _named:
         out = set()
         try:

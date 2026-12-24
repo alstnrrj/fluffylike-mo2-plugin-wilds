@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s：专用动作可能不生效。",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "原武器使用专用动作，而所选武器不使用。拔刀时变化的外形或光效可能消失或一直亮着。",
   "%s shared effects": "%s通用特效",
-  "%s shared sound": "%s通用音效"
+  "%s shared sound": "%s通用音效",
+  "Fluffylike: equipment tables": "Fluffylike: 装备数据表",
+  "Download": "下载",
+  "⬆ New tables are available": "⬆ 有新的装备数据表",
+  "The new tables need a newer version of Fluffylike.": "新的装备数据表需要更新版本的 Fluffylike。",
+  "Updated. Restart MO2 to use the new tables.": "已更新。重新启动 MO2 后生效。",
+  "Downloading...": "正在下载...",
+  "Fluffylike: update equipment tables": "Fluffylike: 更新装备数据表",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "从 GitHub 下载新防具、武器和发型的名称与文件列表。"
 }

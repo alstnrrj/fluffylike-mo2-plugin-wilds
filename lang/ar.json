@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: قد لا تعمل الأجزاء المتحركة.",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "للسلاح الأصلي حركة خاصة لا يستخدمها السلاح المختار. الأشكال أو الأضواء التي تتغير عند السحب قد تختفي أو تبقى مضاءة.",
   "%s shared effects": "مؤثرات مشتركة: %s",
-  "%s shared sound": "صوت مشترك: %s"
+  "%s shared sound": "صوت مشترك: %s",
+  "Fluffylike: equipment tables": "Fluffylike: جداول العتاد",
+  "Download": "تنزيل",
+  "⬆ New tables are available": "⬆ تتوفر جداول جديدة",
+  "The new tables need a newer version of Fluffylike.": "تتطلب الجداول الجديدة إصدارًا أحدث من Fluffylike.",
+  "Updated. Restart MO2 to use the new tables.": "تم التحديث. أعد تشغيل MO2 لاستخدام الجداول الجديدة.",
+  "Downloading...": "جارٍ التنزيل...",
+  "Fluffylike: update equipment tables": "Fluffylike: تحديث جداول العتاد",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "ينزّل من GitHub أسماء الدروع والأسلحة وتسريحات الشعر الجديدة وقوائم ملفاتها."
 }

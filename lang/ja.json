@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: 専用モーションが適用されない可能性があります。",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "元の武器は専用モーションを使いますが、選んだ武器は使いません。抜刀時に変わる形や光が消えたり、点いたままになることがあります。",
   "%s shared effects": "%s共通エフェクト",
-  "%s shared sound": "%s共通サウンド"
+  "%s shared sound": "%s共通サウンド",
+  "Fluffylike: equipment tables": "Fluffylike: 装備データ",
+  "Download": "ダウンロード",
+  "⬆ New tables are available": "⬆ 新しい装備データがあります",
+  "The new tables need a newer version of Fluffylike.": "新しい装備データを使うには、新しいバージョンのFluffylikeが必要です。",
+  "Updated. Restart MO2 to use the new tables.": "更新しました。MO2を再起動すると適用されます。",
+  "Downloading...": "ダウンロード中...",
+  "Fluffylike: update equipment tables": "Fluffylike: 装備データの更新",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "新しい防具・武器・髪型の名前とファイル一覧をGitHubからダウンロードする。"
 }

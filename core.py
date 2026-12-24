@@ -1018,6 +1018,17 @@ def _look_equip_spots(mod_path):
     return out
 
 
+def table_folder():
+    """Where the plugin's tables (the *_names.json, *_refs.json and equip_hashes.json files) are read from: the plugin
+    folder. tables.py replaces this function, as newer ones can be downloaded."""
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def table_path(own):
+    """The file to read in place of the plugin's own table."""
+    return os.path.join(table_folder(), os.path.basename(own))
+
+
 EQUIP_HASHES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "equip_hashes.json")  # dev\build_equip_hashes.py
 _equip_hashes = {}
 
@@ -1025,7 +1036,7 @@ _equip_hashes = {}
 def equip_hash_table(path=None):
     """{path hash: (armor, body) or (model, WEAPON)} from equip_hashes.json (read once). A missing or broken table
     gives {}: the paks are then not read."""
-    path = path or EQUIP_HASHES
+    path = path or table_path(EQUIP_HASHES)
     if path not in _equip_hashes:
         out = {}
         try:
@@ -1280,7 +1291,7 @@ def armor_display_names(lang, extra=None, path=None):
     if it has none there), then extra (Mangie's list) for the numbers the table does not have."""
     out = dict(extra or {})
     try:
-        with open(path or ARMOR_NAMES, encoding="utf-8") as fh:
+        with open(path or table_path(ARMOR_NAMES), encoding="utf-8") as fh:
             table = json.load(fh)
     except (OSError, ValueError):
         return out
@@ -1305,7 +1316,7 @@ def weapon_display_names(lang, path=None):
     language (English if it has none there); the types alone are for the weapons it does not name. The tree is the
     one the game's smithy lists the weapon under; a weapon in none (Artian, DLC) has the type alone."""
     try:
-        with open(path or WEAPON_NAMES, encoding="utf-8") as fh:
+        with open(path or table_path(WEAPON_NAMES), encoding="utf-8") as fh:
             table = json.load(fh)
         types, models = table["types"], table["models"]
         series = table.get("series")
@@ -1339,7 +1350,7 @@ _weapon_colors = {}
 def weapon_colors(path=None):
     """{colour folder "it03/10/0008": its Gogma Artian weapon's model "it03/00/0020"} from weapon_names.json (read
     once)."""
-    path = path or WEAPON_NAMES
+    path = path or table_path(WEAPON_NAMES)
     if path not in _weapon_colors:
         out = {}
         try:
@@ -1377,7 +1388,7 @@ def hair_labels(texts=None, path=None, lang="en"):
     texts = tuple(texts or HAIR_TEXTS)
     out = {_HAIR_TEXTS_KEY: texts}
     try:
-        with open(path or HAIR_NAMES, encoding="utf-8") as fh:
+        with open(path or table_path(HAIR_NAMES), encoding="utf-8") as fh:
             table = json.load(fh)
         items = list(table["models"].items())
         dlc = table.get("dlc")
@@ -1710,7 +1721,7 @@ def _tables():
     """A number for the plugin's tables (armor_refs.json and the like): they can be updated without a new version.
     Read once, as the tables are."""
     if not _tables_stamp:
-        with os.scandir(os.path.dirname(os.path.abspath(__file__))) as entries:
+        with os.scandir(table_folder()) as entries:
             found = sorted((e.name, e.stat().st_size, e.stat().st_mtime_ns) for e in entries
                            if e.name.lower().endswith(".json"))
         _tables_stamp.append(zlib.crc32(repr(found).encode("utf-8")))

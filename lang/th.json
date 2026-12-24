@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: ส่วนที่ขยับได้อาจไม่ทำงาน",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "อาวุธเดิมมีการเคลื่อนไหวเฉพาะ แต่อาวุธที่เลือกไม่ใช้ รูปร่างหรือแสงที่เปลี่ยนตอนชักอาวุธอาจหายไปหรือค้างอยู่",
   "%s shared effects": "เอฟเฟกต์ร่วม: %s",
-  "%s shared sound": "เสียงร่วม: %s"
+  "%s shared sound": "เสียงร่วม: %s",
+  "Fluffylike: equipment tables": "Fluffylike: ตารางอุปกรณ์",
+  "Download": "ดาวน์โหลด",
+  "⬆ New tables are available": "⬆ มีตารางใหม่",
+  "The new tables need a newer version of Fluffylike.": "ตารางใหม่ต้องใช้ Fluffylike เวอร์ชันที่ใหม่กว่า",
+  "Updated. Restart MO2 to use the new tables.": "อัปเดตแล้ว เริ่ม MO2 ใหม่เพื่อใช้ตารางใหม่",
+  "Downloading...": "กำลังดาวน์โหลด...",
+  "Fluffylike: update equipment tables": "Fluffylike: อัปเดตตารางอุปกรณ์",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "ดาวน์โหลดชื่อและรายการไฟล์ของชุดเกราะ อาวุธ และทรงผมใหม่จาก GitHub"
 }

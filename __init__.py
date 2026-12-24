@@ -4,6 +4,7 @@
 from .common import trim_log
 from .installer import FluffylikeInstaller
 from .refw import FluffylikeRefTool
+from .tables_ui import FluffylikeTablesTool
 from .tool import FluffylikeDataTool, FluffylikeDiagnose, FluffylikeTool
 
 try:
@@ -15,7 +16,8 @@ except ImportError:
 def createPlugins():
     trim_log()
     tool = FluffylikeTool()
-    plugins = [FluffylikeInstaller(), tool, FluffylikeDataTool(), FluffylikeRefTool(tool), FluffylikeDiagnose()]
+    plugins = [FluffylikeInstaller(), tool, FluffylikeDataTool(), FluffylikeRefTool(tool), FluffylikeTablesTool(),
+               FluffylikeDiagnose()]
     if FluffylikeDevHook is not None:
         plugins.append(FluffylikeDevHook(tool))
     try:

@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: bewegliche Teile funktionieren eventuell nicht.",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "Die ursprüngliche Waffe hat eine eigene Bewegung, die die gewählte Waffe nicht nutzt. Formen oder Lichter, die sich beim Ziehen ändern, können fehlen oder an bleiben.",
   "%s shared effects": "Gemeinsame Effekte: %s",
-  "%s shared sound": "Gemeinsamer Sound: %s"
+  "%s shared sound": "Gemeinsamer Sound: %s",
+  "Fluffylike: equipment tables": "Fluffylike: Ausrüstungstabellen",
+  "Download": "Herunterladen",
+  "⬆ New tables are available": "⬆ Neue Tabellen sind verfügbar",
+  "The new tables need a newer version of Fluffylike.": "Die neuen Tabellen benötigen eine neuere Version von Fluffylike.",
+  "Updated. Restart MO2 to use the new tables.": "Aktualisiert. Starten Sie MO2 neu, um die neuen Tabellen zu verwenden.",
+  "Downloading...": "Wird heruntergeladen...",
+  "Fluffylike: update equipment tables": "Fluffylike: Ausrüstungstabellen aktualisieren",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Lädt die Namen und Dateilisten neuer Rüstungen, Waffen und Frisuren von GitHub herunter."
 }

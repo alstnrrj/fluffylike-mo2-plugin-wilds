@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: подвижные части могут не работать.",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "У исходного оружия собственная анимация, а выбранное её не использует. Формы или свечение, меняющиеся при обнажении, могут пропасть или остаться включёнными.",
   "%s shared effects": "Общие эффекты: %s",
-  "%s shared sound": "Общий звук: %s"
+  "%s shared sound": "Общий звук: %s",
+  "Fluffylike: equipment tables": "Fluffylike: таблицы снаряжения",
+  "Download": "Скачать",
+  "⬆ New tables are available": "⬆ Доступны новые таблицы",
+  "The new tables need a newer version of Fluffylike.": "Для новых таблиц нужна более новая версия Fluffylike.",
+  "Updated. Restart MO2 to use the new tables.": "Обновлено. Перезапустите MO2, чтобы использовать новые таблицы.",
+  "Downloading...": "Загрузка...",
+  "Fluffylike: update equipment tables": "Fluffylike: обновить таблицы снаряжения",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Скачивает с GitHub названия и списки файлов новой брони, оружия и причёсок."
 }

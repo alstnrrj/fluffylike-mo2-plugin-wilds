@@ -96,7 +96,7 @@ def load_refs(path=None):
     (read once). Empty if it cannot be read. The hair adjust files of a helm sit in one folder (under ch02) that
     both bodies' lists name: slots[armor][body]["hair"] gives the folders. slots[armor][body]["hide_hair"] is 1 where
     the avp hides the hair under the helm."""
-    path = path or REFS
+    path = path or core.table_path(REFS)
     if path not in _refs:
         table = {"slots": {}, "female_avp": {}, "owners": {}, "hair": {}}
         try:

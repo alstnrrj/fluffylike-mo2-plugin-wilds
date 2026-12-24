@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: moving parts may not work.",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.",
   "%s shared effects": "%s shared effects",
-  "%s shared sound": "%s shared sound"
+  "%s shared sound": "%s shared sound",
+  "Fluffylike: equipment tables": "Fluffylike: equipment tables",
+  "Download": "Download",
+  "⬆ New tables are available": "⬆ New tables are available",
+  "The new tables need a newer version of Fluffylike.": "The new tables need a newer version of Fluffylike.",
+  "Updated. Restart MO2 to use the new tables.": "Updated. Restart MO2 to use the new tables.",
+  "Downloading...": "Downloading...",
+  "Fluffylike: update equipment tables": "Fluffylike: update equipment tables",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub."
 }

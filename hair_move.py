@@ -39,7 +39,7 @@ _table = {}
 def load_table(path=None):
     """{"prefabs": {"001/0501": [model paths the prefab points to]}, "numbers": {"0501": 30}} from hair_names.json
     (read once): the editor's hairstyles (both bodies have each). Empty if it cannot be read."""
-    path = path or core.HAIR_NAMES
+    path = path or core.table_path(core.HAIR_NAMES)
     if path not in _table:
         out = {"prefabs": {}, "numbers": {}}
         try:

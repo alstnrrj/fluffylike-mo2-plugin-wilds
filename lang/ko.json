@@ -305,5 +305,13 @@
   "%s → %s: moving parts may not work.": "%s → %s: 전용 동작이 적용되지 않을 수 있습니다.",
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "기존 무기는 전용 동작을 쓰지만 고른 무기는 그 동작을 쓰지 않습니다. 발도할 때 바뀌는 모양이나 빛이 사라지거나 계속 켜질 수 있습니다.",
   "%s shared effects": "%s 공용 이펙트",
-  "%s shared sound": "%s 공용 사운드"
+  "%s shared sound": "%s 공용 사운드",
+  "Fluffylike: equipment tables": "Fluffylike: 장비 표",
+  "Download": "받기",
+  "⬆ New tables are available": "⬆ 새 장비 표가 있습니다",
+  "The new tables need a newer version of Fluffylike.": "새 장비 표를 쓰려면 새 버전의 Fluffylike가 필요합니다.",
+  "Updated. Restart MO2 to use the new tables.": "업데이트했습니다. MO2를 다시 시작하면 적용됩니다.",
+  "Downloading...": "받는 중...",
+  "Fluffylike: update equipment tables": "Fluffylike: 장비 표 업데이트",
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "새 방어구·무기·머리 모양의 이름과 파일 목록을 GitHub에서 받는다."
 }

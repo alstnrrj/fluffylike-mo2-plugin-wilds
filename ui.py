@@ -625,16 +625,15 @@ class NameRow(QtWidgets.QWidget):
 
     candidates: suggested names (the first is the default). installed: names of installed mods.
     adds: (mod names, default, note[, guess[, title]]) to offer adding the options to an installed mod instead (see
-    add_to): the managed mods to pick from, the one to start with (None: the check box starts off), note(mod name),
+    add_to): the mods to pick from, the one to start with (None: the check box starts off), note(mod name),
     the hint to show for it, the mod to show first otherwise and title(mod name), the window title while adding to
     it. None: not offered.
     """
     changed = QtCore.pyqtSignal()
 
-    def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True):
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None):
         super().__init__(parent)
         self._added = added         # added(installed mod name) -> core.added_names of it, or None
-        self._can_keep = keep       # False for an archive without options: added options cannot be put back there
         candidates = core.name_candidates(candidates)
         self._installed = dict((n.lower(), n) for n in installed)
         self.box = QtWidgets.QComboBox()
@@ -758,10 +757,6 @@ class NameRow(QtWidgets.QWidget):
         except Exception:
             return []
 
-    def can_keep(self):
-        """Whether the added options of the replaced mod can be kept (the new archive has options)."""
-        return self._can_keep
-
     def set_note(self, extra=""):
         """Update the hint under the name for the current name."""
         lines = []          # (text, colour or None)
@@ -783,12 +778,8 @@ class NameRow(QtWidgets.QWidget):
             # not in this archive: options put into the installed mod from other files
             text = html_escape(tr("+ %d added to the installed mod") % sum(len(names) for _s, names in added))
             tip = added_tip(added)
-            if self._can_keep:
-                tip += "\n\n" + tr("%s: the added options are removed too.") % tr("Replace") + "\n" \
-                    + tr("%s: the added options are kept.") % tr("Keep added options and replace")
-            else:
-                text += '<br><span style="color:%s">%s</span>' % (
-                    NOTE_WARN, html_escape(tr("This version has no options, so they are removed.")))
+            tip += "\n\n" + tr("%s: the added options are removed too.") % tr("Replace") + "\n" \
+                + tr("%s: the added options are kept.") % tr("Keep added options and replace")
             self.added_label.setText(text)
             self.added_label.setToolTip(tip)
         self.added_label.setVisible(bool(added))
@@ -817,7 +808,7 @@ def keep_button(dialog, buttons):
 
 def update_keep(keep, ok, row):
     """Show the keep button (as the default) only while the name replaces an installed mod with added options."""
-    show = bool(row.can_keep() and row.added_here())
+    show = bool(row.added_here())
     keep.setVisible(show)
     keep.setEnabled(bool(row.mod_name()))
     keep.setDefault(show)
@@ -861,12 +852,12 @@ def add_title(row):
 class NameDialog(QtWidgets.QDialog):
     """Window that asks only for the name when a mod without options is installed."""
 
-    def __init__(self, candidates, installed, parent=None, adds=None, added=None, keep=True, versions=None):
+    def __init__(self, candidates, installed, parent=None, adds=None, added=None, versions=None):
         super().__init__(parent)
         self._title = tr("Choose mod name")
         self._versions = versions
         self.setWindowTitle(self._title)
-        self.name_row = NameRow(candidates, installed, adds=adds, added=added, keep=keep)
+        self.name_row = NameRow(candidates, installed, adds=adds, added=added)
         buttons = QtWidgets.QDialogButtonBox()
         self._keep = keep_button(self, buttons)
         self._ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
@@ -893,7 +884,7 @@ class NameDialog(QtWidgets.QDialog):
 
     def keep_added(self):
         """Whether "keep added options and replace" closed the window."""
-        return bool(self._keep_pressed and self.name_row.can_keep() and self.name_row.added_here())
+        return bool(self._keep_pressed and self.name_row.added_here())
 
     def _name_changed(self):
         self._ok.setEnabled(bool(self.name_row.mod_name()))

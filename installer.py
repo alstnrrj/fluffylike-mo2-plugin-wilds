@@ -14,7 +14,7 @@ import time
 import mobase
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from . import core, i18n
+from . import armor_move, core, i18n
 from .common import AUTHOR, MASTER_NAME, VERSION, log, log_exc, tell_changed, wilds_only
 from .i18n import tr
 from .ui import NameDialog, OptionsDialog, run_dialog, tell_skipped
@@ -285,7 +285,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             except Exception:
                 log_exc("onInstallationEnd version")
         if pending is None:
-            return
+            if not keep:
+                return
+            pending = []        # a mod without options, installed over one with added options that are kept
         name = None
         try:
             path = new_mod.absolutePath()
@@ -298,6 +300,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 core.save_state(path, state, tag=tag)
             if keep:
                 self._keep_tried = True
+                if not core.is_managed(path):
+                    core.first_option(path, name, core.new_state_tag(core.used_tags(self._organizer.modsPath())))
+                    pending = [name]
                 restored = core.restore_added(path, keep)
                 self._keep_put_back = True
                 log("keep: put back", sum(len(o) for _s, o, _c in keep), "options | enabled", restored)
@@ -535,7 +540,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         return core.archive_source(self._file_name, self._archive_file)
 
     def _adds(self, found, same):
-        """What the name row needs to offer adding the options to an installed mod (see ui.NameRow), or None.
+        """What the name row needs to offer adding the options to an installed mod (see ui.NameRow), or None. Mods
+        without options are offered too (core.can_add_to): their files become their first option (_add_options).
         Not offered at all when the archive was found to be an installed mod itself (an update or reinstall).
         Suggested (check box on) only for a mod this file was added to before, or the only mod with the same
         bundle name."""
@@ -549,7 +555,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 if not _real_mod(mod):
                     continue
                 path = mod.absolutePath()
-                if core.is_managed(path):
+                if core.can_add_to(path):
                     info.append((mod_name, core.mod_bundles(path), core.mod_sources(path)))
             if not info:
                 return None
@@ -561,7 +567,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             guess = None if default else (core.add_same_bundle(bundles, info)
                                           or core.add_guess(self._source(), names))
             log("add target", repr(default), "| guess", repr(guess), "| source", repr(self._source()),
-                "| managed mods", len(info))
+                "| mods to add to", len(info))
             count = len(core.options_to_add([o for o, _e in found]))
             return names, default, lambda mod_name: self._add_note(mod_name, count), guess, self._add_title
         except Exception:
@@ -590,6 +596,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             if n:
                 return tr("The %d options added before from this file are removed, and the %d options of this file "
                           "are added.") % (n, count)
+            mod = self._organizer.modList().getMod(mod_name)
+            if mod is not None and not core.is_managed(mod.absolutePath()):
+                return tr("This mod's own files become its first option, and the options are added after it.")
             return tr("The options are added to this mod. Its other options stay as they are.")
         except Exception:
             log_exc("add note")
@@ -619,6 +628,13 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         if mod is None:
             return mobase.InstallResult.FAILED
         path = mod.absolutePath()
+        plain = not core.is_managed(path)
+        if plain and any(armor_move.history(path, s) for s in armor_move.STORES + (armor_move.WEAPON,)):
+            # their records are kept in another place in a mod with options, and name the files where they are now
+            log("add: the mod has changes to put back first", target)
+            QtWidgets.QMessageBox.warning(self._parentWidget(), "Fluffylike", tr(
+                "Put this mod's armor, hairstyle and weapon changes back first, then add the options."))
+            return mobase.InstallResult.CANCELED
         # the options added before from this file are replaced: a folder that cannot be removed would stay
         # behind as an option of its own, and deployed files held open would stay in place
         held = core.locked_added(path, self._source()) + core.locked_files(path)
@@ -648,8 +664,14 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 new.append((folder, by_folder[folder]))
             by_folder[folder][rel] = real
         source = self._source()
-        enabled = core.add_options(path, new, source, chosen)
-        rep = core.apply_options(path, enabled)
+        if plain:
+            rep = self._add_to_plain(target, path, new, source, chosen)
+            if rep is None:
+                return mobase.InstallResult.CANCELED
+            enabled = core.load_state(path)["enabled"]
+        else:
+            enabled = core.add_options(path, new, source, chosen)
+            rep = core.apply_options(path, enabled)
         log("added", len(new), "options from", repr(source), "to", target, "| enabled", len(enabled),
             "| loose files", rep, "| paks", len(core.mod_paks(path)))
         old, self._add_again = self._add_again, None
@@ -664,6 +686,26 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             skipped = rep["skipped"]
             QtCore.QTimer.singleShot(NOTIFY_DELAY_MS, lambda: tell_skipped(self._parentWidget(), skipped))
         return mobase.InstallResult.CANCELED
+
+    def _add_to_plain(self, name, path, new, source, chosen):
+        """_add_options for a mod without options: its files are made its first option, then the options are added.
+        The result of apply_options, or None (after telling the user) if it failed: the mod is then as it was."""
+        made = False
+        try:
+            core.first_option(path, name, core.new_state_tag(core.used_tags(self._organizer.modsPath())))
+            made = True
+            rep = core.apply_options(path, core.add_options(path, new, source, chosen))
+            log("add: the mod had no options, its files are now the option", repr(name))
+            return rep
+        except Exception as e:
+            log_exc("add to a mod without options")
+            if made:
+                core.undo_first_option(path, name)
+            QtWidgets.QMessageBox.warning(self._parentWidget(), "Fluffylike", tr(
+                "A file of this mod is in use by another program (usually the game). Close it and try again.")
+                if isinstance(e, PermissionError) else
+                tr("The options could not be added. The mod was left as it was."))
+            return None
 
     def _guesses(self, name, found=None, with_variants=True):
         """Names this archive itself suggests: bundle name, Nexus file name, the name of a lone option, MO2's guess
@@ -878,7 +920,6 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         log("name candidates", cands)
         dlg = NameDialog(cands, self._installed_names(), self._parentWidget(),
                          adds=self._adds(found, same) if found else None, added=self._added_names,
-                         keep=bool(found),     # a plain mod has no option storage to put added options back into
                          versions=self._versions)
         ok = run_dialog(dlg)
         chosen = dlg.mod_name() if ok else ""

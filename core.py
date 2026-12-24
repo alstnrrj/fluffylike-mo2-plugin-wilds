@@ -383,6 +383,17 @@ def sort_options(options):
     return sorted(options, key=lambda o: option_order_key(o.folder, o.info))
 
 
+def added_order_key(sources, infos):
+    """key(folder, info) for the options of an installed mod: option_order_key, but the options added from other
+    files (sources: option_sources) after the mod's own, so they win the files they share whatever their names are.
+    An added option with a bundle name of the mod's own options is ordered with them, as its author meant.
+    infos: [(folder, info)] of all the mod's options, the ones turned off included."""
+    def bundle(info):
+        return (info.get("nameasbundle") or "").strip().lower()
+    own = set(bundle(i) for f, i in infos if f not in sources) - {""}
+    return lambda folder, info: (folder in sources and bundle(info) not in own,) + option_order_key(folder, info)
+
+
 def pick_cover(options):
     """Option to use as the mod cover: a fake cover option, else the first option with an image."""
     for o in options:
@@ -1381,7 +1392,7 @@ def has_fomod(paths):
 
 
 def scan_installed(mod_path, seen=None):
-    """Options of an installed mod, sorted by name. Empty list if the mod is not managed.
+    """Options of an installed mod, in list order (added_order_key). Empty list if the mod is not managed.
     seen: a dict that is given the files of each option folder, for armor_move._walk to use again."""
     root = options_root(mod_path)
     if not os.path.isdir(root):
@@ -1412,7 +1423,8 @@ def scan_installed(mod_path, seen=None):
             o.image = os.path.join(base, o.image_name)
         o.pak_paths = {p: os.path.join(base, p) for p in o.paks}
         options.append(o)
-    return sort_options(options)
+    key = added_order_key(option_sources(mod_path), [(o.folder, o.info) for o in options])
+    return sorted(options, key=lambda o: key(o.folder, o.info))
 
 
 def installed_options(mod_path):
@@ -2429,6 +2441,95 @@ def add_options(mod_path, new_options, source, chosen):
     return state["enabled"]
 
 
+def _own_top(mod_path):
+    """Names at the top of a mod Fluffylike did not install that are the mod's: not MO2's meta.ini, a storage folder
+    or a folder of Fluffylike's records (fluffylike_..._move.mohidden)."""
+    try:
+        names = os.listdir(mod_path)
+    except OSError:
+        return []
+    return [n for n in names if n.lower() not in ("meta.ini", MOVING_DIR.lower()) and n.lower() not in OPTIONS_DIRS
+            and not (n.lower().startswith("fluffylike_") and n.lower().endswith(".mohidden"))]
+
+
+def can_add_to(mod_path):
+    """Whether options can be added to an installed mod: any mod Fluffylike installed with options, and any other
+    that has files (first_option). Not one with a dll at its top (REFramework itself): the game loads that at its
+    start, and it is no mod to add options to."""
+    if is_managed(mod_path):
+        return True
+    names = _own_top(mod_path)
+    return bool(names) and not any(n.lower().endswith(".dll") for n in names)
+
+
+def _link(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+
+
+def first_option(mod_path, name, tag):
+    """Turn a mod without options into one with a single option, name, that is on and holds the mod's files, so
+    options can be added to it. In the game nothing changes. tag: new_state_tag.
+
+    The loose files stay where they are and become the option's deployed files; the option gets hard links to them.
+    Paks, and an image or modinfo.ini at the top, move into the option, where those of an option mod are. If
+    anything fails, the mod is put back as it was before the error goes on."""
+    if is_managed(mod_path):
+        raise ValueError("already has options: %s" % mod_path)
+    rel = []
+    for n in _own_top(mod_path):
+        full = os.path.join(mod_path, n)
+        if os.path.isfile(full):
+            rel.append(n)
+        for cur, _dirs, names in os.walk(full):
+            rel.extend(os.path.relpath(os.path.join(cur, x), mod_path).replace(os.sep, "/") for x in names)
+    _has, files, images = split_option_files(rel)
+    o = Option(name, {}, files, images)
+    if o.kind != "option":
+        raise ValueError("no files: %s" % mod_path)
+    for r in o.loose:
+        with open(os.path.join(mod_path, r), "r+b"):     # PermissionError while a program holds it (see locked_files)
+            pass
+    storage = os.path.join(mod_path, OPTIONS_DIR)
+    base = os.path.join(storage, tag[:6], "001")
+    moved = []
+    try:
+        os.makedirs(base)
+        for r in o.loose:
+            _link(os.path.join(mod_path, r), os.path.join(base, r))
+        for r in rel:
+            if r not in o.loose:
+                os.rename(os.path.join(mod_path, r), os.path.join(base, r))
+                moved.append(r)
+        save_state(mod_path, {"enabled": [name], "applied": list(o.loose), "dirs": {"001": name}}, tag=tag[:6])
+    except BaseException:
+        for r in moved:
+            os.rename(os.path.join(base, r), os.path.join(mod_path, r))
+        shutil.rmtree(storage, ignore_errors=True)
+        raise
+
+
+def undo_first_option(mod_path, name):
+    """Take first_option back (adding the options after it failed): only the files of that option are left, at the
+    top of the mod, and the storage folder is removed."""
+    apply_options(mod_path, [name])
+    root = options_root(mod_path)
+    for o in scan_installed(mod_path):
+        if o.folder != name:
+            continue
+        base = os.path.join(root, o.dir)
+        for r in o.loose:
+            if not os.path.lexists(os.path.join(mod_path, r)):       # never remove the only copy
+                raise OSError("not put back: %s" % r)
+        for n in os.listdir(base):
+            if n not in o.loose and os.path.isfile(os.path.join(base, n)):
+                os.rename(os.path.join(base, n), os.path.join(mod_path, n))
+    shutil.rmtree(os.path.join(mod_path, OPTIONS_DIR), ignore_errors=True)
+
+
 def stash_added(mod_path, dest):
     """Copy the options added from other archives (option_sources) out of the mod into dest, before the mod is
     replaced (MO2 removes the whole folder). Returns [(source, [(option name, {relative path: copied file})],
@@ -2643,11 +2744,15 @@ def mod_paks(mod_path):
         root = options_root(mod_path)
         on = set(load_state(mod_path)["enabled"])
         table = option_names(mod_path)
+        sources = option_sources(mod_path)
         try:
-            folders = [f for f in os.listdir(root) if table.get(f, f) in on and os.path.isdir(os.path.join(root, f))]
+            folders = [f for f in os.listdir(root) if (sources or table.get(f, f) in on) and not is_extras(f)
+                       and os.path.isdir(os.path.join(root, f))]
         except OSError:
             folders = []
-        folders.sort(key=lambda f: option_order_key(table.get(f, f), _read_modinfo(os.path.join(root, f))))
+        infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in folders)
+        key = added_order_key(sources, [(table.get(f, f), i) for f, i in infos.items()])
+        folders = sorted((f for f in folders if table.get(f, f) in on), key=lambda f: key(table.get(f, f), infos[f]))
         k = 0
         for folder in folders:
             base = os.path.join(root, folder)

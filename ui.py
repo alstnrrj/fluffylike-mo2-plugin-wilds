@@ -592,6 +592,20 @@ def new_equipment_label():
     return label
 
 
+_new_equipment_mod = None       # name of the mod the line above was first shown for since MO2 started
+
+
+def tell_new_equipment(mod_name, spots, names):
+    """Whether to show new_equipment_label for this mod: once per MO2 run, as what to do is the same for every mod. It
+    stays with the mod it was first shown for, so it does not vanish while that mod is looked at."""
+    global _new_equipment_mod
+    key = mod_name.strip().lower()
+    if _new_equipment_mod not in (None, key) or not core.has_new_equipment(spots, names):
+        return False
+    _new_equipment_mod = key
+    return True
+
+
 def originals_fit(short, long):
     """Whether a line of long rows of text may take the place of one of short rows: no row more."""
     return long <= short
@@ -977,6 +991,7 @@ class OptionsDialog(QtWidgets.QDialog):
         self._saved_on = set(enabled)          # enabled in the mod now: their files are deployed, not deletable
         self._gone = set()                     # options deleted while the window is open
         self.deleted = []
+        self._mod_name = title
         # the window opened later from "Change options" has no name row
         self._title = (tr("Choose options - %s") if names is not None else tr("Change options - %s")) % title
         self.setWindowTitle(self._title)
@@ -1312,7 +1327,7 @@ class OptionsDialog(QtWidgets.QDialog):
             show_armors(self.hair, {s for s in spots if core.is_hair(s)}, *info, hairs=True)
             show_outfits(self.outfit, core.outfits_of_files(o.loose) if o.kind == "option" and self._armors else (),
                          info[0])
-            self.new_equipment.setVisible(core.has_new_equipment(spots, info[0]))
+            self.new_equipment.setVisible(tell_new_equipment(self._mod_name, spots, info[0]))
         except Exception:
             log_exc("armor line")
             self.armor.setVisible(False)

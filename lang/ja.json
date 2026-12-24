@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "オプションを追加するMODを選んでください。",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "このMODのファイルを別のプログラム(通常はゲーム)が使用しています。閉じてからもう一度お試しください。",
   "Delete this option": "このオプションを削除",
+  "Delete the selected options (%d)": "選択したオプションを削除 (%d)",
   "Delete all turned-off options (%d)": "オフのオプションをすべて削除 (%d)",
   "Change order": "順序を変更",
   "Up": "上へ",

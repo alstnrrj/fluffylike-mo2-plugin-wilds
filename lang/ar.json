@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "اختر المود الذي ستُضاف إليه الخيارات.",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "أحد ملفات هذا المود قيد الاستخدام من برنامج آخر (عادةً اللعبة). أغلقه وحاول مرة أخرى.",
   "Delete this option": "حذف هذا الخيار",
+  "Delete the selected options (%d)": "حذف الخيارات المحددة (%d)",
   "Delete all turned-off options (%d)": "حذف كل الخيارات المعطّلة (%d)",
   "Change order": "تغيير الترتيب",
   "Up": "لأعلى",

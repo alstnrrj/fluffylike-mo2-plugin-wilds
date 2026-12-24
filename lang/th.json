@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "เลือกม็อดที่จะเพิ่มตัวเลือก",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "ไฟล์ของม็อดนี้ถูกใช้งานโดยโปรแกรมอื่น (โดยปกติคือเกม) ปิดโปรแกรมนั้นแล้วลองอีกครั้ง",
   "Delete this option": "ลบตัวเลือกนี้",
+  "Delete the selected options (%d)": "ลบตัวเลือกที่เลือกไว้ (%d)",
   "Delete all turned-off options (%d)": "ลบตัวเลือกที่ปิดอยู่ทั้งหมด (%d)",
   "Change order": "เปลี่ยนลำดับ",
   "Up": "ขึ้น",

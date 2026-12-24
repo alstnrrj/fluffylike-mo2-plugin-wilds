@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "옵션을 넣을 모드를 고르세요.",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "이 모드의 파일을 게임 등 다른 프로그램이 쓰고 있습니다. 닫고 다시 해 보세요.",
   "Delete this option": "이 옵션 지우기",
+  "Delete the selected options (%d)": "고른 옵션 지우기 (%d)",
   "Delete all turned-off options (%d)": "꺼진 옵션 모두 지우기 (%d)",
   "Change order": "순서 옮기기",
   "Up": "위로",

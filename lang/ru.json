@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "Выберите мод, в который добавить варианты.",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "Файл этого мода используется другой программой (обычно игрой). Закройте её и попробуйте снова.",
   "Delete this option": "Удалить этот вариант",
+  "Delete the selected options (%d)": "Удалить выбранные варианты (%d)",
   "Delete all turned-off options (%d)": "Удалить все выключенные варианты (%d)",
   "Change order": "Изменить порядок",
   "Up": "Вверх",

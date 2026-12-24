@@ -1195,7 +1195,10 @@ class OptionsDialog(QtWidgets.QDialog):
                                (KEY_BOTTOM, lambda row: len(self._options) - 1
                                 if self._swap_with(row, 1) is not None else None)):
                 self._key(keys, lambda row, does=does: self._move(row, does(row)) if does(row) is not None else None)
-            self._key(KEY_DELETE, lambda row: self._delete([row]) if self._can_delete(row) else None, repeat=False)
+            self._key(KEY_DELETE, lambda row: self._delete([row]) if self._can_delete(row) else None, repeat=False,
+                      many=self._delete_options)
+            # Ctrl and Shift+click pick several options, to delete them at once
+            self.list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
         self._restore_geometry()
         self._show(None)
         self._update_warnings()
@@ -1456,9 +1459,15 @@ class OptionsDialog(QtWidgets.QDialog):
             self.added_count.setVisible(False)
 
     # ---- moving options (right-click or keys, when changing an installed mod; kept when the window ends with OK) ----
-    def _key(self, keys, does, repeat=True):
-        """Keys that work on the current row while the list has the focus."""
+    def _key(self, keys, does, repeat=True, many=None):
+        """Keys that work on the current row while the list has the focus. many: what they do with the rows when
+        several are picked; None: nothing."""
         def pressed():
+            rows = self._picked()
+            if len(rows) > 1:
+                if many is not None:
+                    many(rows)
+                return
             item = self.list.currentItem()
             if item is not None and not item.isHidden():
                 does(item.data(0, ROLE_INDEX))
@@ -1466,6 +1475,16 @@ class OptionsDialog(QtWidgets.QDialog):
         short.setContext(Qt.ShortcutContext.WidgetShortcut)
         short.setAutoRepeat(repeat)
         short.activated.connect(pressed)
+
+    def _picked(self):
+        """The rows picked in the list. Dividers cannot be, so the current one is none of them."""
+        rows = [it.data(0, ROLE_INDEX) for it in self.list.selectedItems()]
+        return sorted(i for i in rows if self._options[i].folder not in self._gone)
+
+    def _set_current(self, item):
+        """Make this the current row and the only picked one, also while Shift is held (it would add rows)."""
+        flags = QtCore.QItemSelectionModel.SelectionFlag
+        self.list.setCurrentItem(item, 0, flags.ClearAndSelect | flags.Rows)
 
     def _in_default_order(self):
         places = [o.place for o in self._options if o.folder not in self._gone]
@@ -1495,7 +1514,7 @@ class OptionsDialog(QtWidgets.QDialog):
                 self.list.addTopLevelItem(it)
                 it.setHidden(o.folder in self._gone)
             if cur is not None:
-                self.list.setCurrentItem(cur)
+                self._set_current(cur)
         finally:
             self.list.blockSignals(False)
         bar.setValue(at)
@@ -1527,7 +1546,9 @@ class OptionsDialog(QtWidgets.QDialog):
         above = self._swap_with(row, -1) if row is not None else None
         below = self._swap_with(row, 1) if row is not None else None
         order = menu.addMenu(tr("Change order"))
-        order.setEnabled(above is not None or below is not None)
+        picks = self._picked()
+        many = [i for i in picks if self._deletable(i)] if len(picks) > 1 else None     # None: one row, not several
+        order.setEnabled(many is None and (above is not None or below is not None))
         places = {}                 # menu entry -> the row to move to
         for text, keys, to, on in ((tr("Up"), KEY_UP, above, above), (tr("Down"), KEY_DOWN, below, below),
                                    (tr("To top"), KEY_TOP, 0, above),
@@ -1542,8 +1563,12 @@ class OptionsDialog(QtWidgets.QDialog):
         entry.setEnabled(home is not None)
         places[entry] = home
         menu.addSeparator()
-        one = menu.addAction(with_keys(tr("Delete this option"), KEY_DELETE))
-        one.setEnabled(row is not None and self._can_delete(row))
+        if many is None:
+            one = menu.addAction(with_keys(tr("Delete this option"), KEY_DELETE))
+            one.setEnabled(row is not None and self._can_delete(row))
+        else:
+            one = menu.addAction(with_keys(tr("Delete the selected options (%d)") % len(many), KEY_DELETE))
+            one.setEnabled(bool(many))
         every = menu.addAction(tr("Delete all turned-off options (%d)") % len(rows))
         every.setEnabled(bool(rows))
         picked = menu.exec(self.list.viewport().mapToGlobal(pos))
@@ -1552,11 +1577,18 @@ class OptionsDialog(QtWidgets.QDialog):
         if picked in places:
             self._move(row, places[picked])
         elif picked is one:
-            self._delete([row])
+            self._delete([row]) if many is None else self._delete_options(many)
         elif picked is every:
-            left = [o for o in self._options if o.folder not in self._gone]
-            empty = core.emptied_headers(left, [self._options[i].folder for i in rows])
-            self._delete(rows + [i for i, o in enumerate(self._options) if o.folder in empty])
+            self._delete_options(rows)
+
+    def _delete_options(self, rows):
+        """Delete the turned-off options of these rows, and the dividers left without an option."""
+        rows = [i for i in rows if self._deletable(i)]
+        if not rows:
+            return
+        left = [o for o in self._options if o.folder not in self._gone]
+        empty = core.emptied_headers(left, [self._options[i].folder for i in rows])
+        self._delete(rows + [i for i, o in enumerate(self._options) if o.folder in empty])
 
     def _can_delete(self, i):
         """Whether row i can be deleted by itself: a turned-off option or a divider."""
@@ -1596,8 +1628,8 @@ class OptionsDialog(QtWidgets.QDialog):
             near = self._swap_with(row, 1)
             near = self._swap_with(row, -1) if near is None else near
             cur = self.list.topLevelItem(near) if near is not None else None
-            if cur is not None:
-                self.list.setCurrentItem(cur)
+        if cur is not None:
+            self._set_current(cur)
         self._show(cur)
         self._update_warnings()
 

@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "请选择要添加选项的模组。",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "此模组的文件正被其他程序(通常是游戏)使用。请关闭后重试。",
   "Delete this option": "删除此选项",
+  "Delete the selected options (%d)": "删除所选选项 (%d)",
   "Delete all turned-off options (%d)": "删除所有已关闭的选项 (%d)",
   "Change order": "调整顺序",
   "Up": "上移",

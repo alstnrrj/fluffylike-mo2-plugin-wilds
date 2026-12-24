@@ -159,6 +159,7 @@
   "Pick the mod to add the options to.": "Escolha o mod ao qual adicionar as opções.",
   "A file of this mod is in use by another program (usually the game). Close it and try again.": "Um arquivo deste mod está em uso por outro programa (geralmente o jogo). Feche-o e tente novamente.",
   "Delete this option": "Excluir esta opção",
+  "Delete the selected options (%d)": "Excluir as opções selecionadas (%d)",
   "Delete all turned-off options (%d)": "Excluir todas as opções desativadas (%d)",
   "Change order": "Alterar ordem",
   "Up": "Para cima",

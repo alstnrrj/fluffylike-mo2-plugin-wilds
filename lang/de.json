@@ -313,5 +313,6 @@
   "Updated. Restart MO2 to use the new tables.": "Aktualisiert. Starten Sie MO2 neu, um die neuen Tabellen zu verwenden.",
   "Downloading...": "Wird heruntergeladen...",
   "Fluffylike: update equipment tables": "Fluffylike: Ausrüstungstabellen aktualisieren",
-  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Lädt die Namen und Dateilisten neuer Rüstungen, Waffen und Frisuren von GitHub herunter."
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Lädt die Namen und Dateilisten neuer Rüstungen, Waffen und Frisuren von GitHub herunter.",
+  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "Einige Ausrüstung fehlt in den Ausrüstungstabellen. Aktualisieren Sie die Tabellen über das Menü „Werkzeuge“."
 }

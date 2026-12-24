@@ -1051,6 +1051,24 @@ def equip_hash_table(path=None):
     return _equip_hashes[path]
 
 
+_known_equip = {}
+
+
+def has_new_equipment(spots, names):
+    """Whether one of these (equip_spots) is equipment the tables do not have yet: added to the game after they were
+    made. names: equip_display_names. Only where the player's equipment is: the hunter's armor and hair, and the
+    weapon folders with named weapons (so not kinsects). A model that has no name in the game but was in it already is in
+    equip_hashes.json."""
+    unnamed = [s for s in spots if s[0] not in names and (s[1] != HAIR or s[0][:3] in HAIR_BODIES)]
+    if not unnamed:
+        return False
+    path = table_path(EQUIP_HASHES)
+    if path not in _known_equip:
+        _known_equip[path] = {key for key, _body in equip_hash_table(path).values()}
+    folders = {k[:7] for k in names if k.startswith("it") and len(k) > 7}
+    return any(s[0] not in _known_equip[path] and (s[1] != WEAPON or s[0][:7] in folders) for s in unnamed)
+
+
 def pak_spots(pak_path, table=None):
     """The spots of the files in a mod pak whose paths are in the table (a pak keeps only their hashes). An unreadable
     pak gives none."""

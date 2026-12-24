@@ -313,5 +313,6 @@
   "Updated. Restart MO2 to use the new tables.": "업데이트했습니다. MO2를 다시 시작하면 적용됩니다.",
   "Downloading...": "받는 중...",
   "Fluffylike: update equipment tables": "Fluffylike: 장비 표 업데이트",
-  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "새 방어구·무기·머리 모양의 이름과 파일 목록을 GitHub에서 받는다."
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "새 방어구·무기·머리 모양의 이름과 파일 목록을 GitHub에서 받는다.",
+  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "장비 표에 없는 장비가 있습니다. 도구 메뉴에서 장비 표를 업데이트하세요."
 }

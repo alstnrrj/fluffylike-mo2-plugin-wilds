@@ -689,6 +689,8 @@ class PreviewTab(QtWidgets.QWidget):
         text.addWidget(self.armor)
         text.addWidget(self.weapon)
         text.addWidget(self.hair)
+        self.new_equipment = ui.new_equipment_label()
+        text.addWidget(self.new_equipment)
         text.addWidget(self.armor_warn)
         text.addWidget(self.added)
         text.addWidget(self.gone)
@@ -833,6 +835,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.hair_button.setVisible(False)
         self.weapon.setVisible(False)
         self.hair.setVisible(False)
+        self.new_equipment.setVisible(False)
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
         try:
@@ -877,6 +880,8 @@ class PreviewTab(QtWidgets.QWidget):
                 log_exc("preview hairstyles: originals")
                 hair_before = {}
             ui.show_armors(self.hair, hairs, names, {}, before=hair_before, hairs=True)
+            shown = [s for s in spots if not core.is_armor(s)] if core.is_essentials(path) else spots
+            self.new_equipment.setVisible(core.has_new_equipment(shown, names))
             over = preview_overlaps(mod.name(), spots)
             if over:
                 found = diagnose_instance._armors()[0]

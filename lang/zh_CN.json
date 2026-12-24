@@ -313,5 +313,6 @@
   "Updated. Restart MO2 to use the new tables.": "已更新。重新启动 MO2 后生效。",
   "Downloading...": "正在下载...",
   "Fluffylike: update equipment tables": "Fluffylike: 更新装备数据表",
-  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "从 GitHub 下载新防具、武器和发型的名称与文件列表。"
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "从 GitHub 下载新防具、武器和发型的名称与文件列表。",
+  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "有装备不在装备数据表中。请从工具菜单更新装备数据表。"
 }

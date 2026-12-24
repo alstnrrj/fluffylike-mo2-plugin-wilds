@@ -571,6 +571,15 @@ def show_armors(label, spots, names, others, weapons=False, before=None, hairs=F
     label.setVisible(True)
 
 
+def new_equipment_label():
+    """The line under the armor, weapon and hairstyle lines when the tables do not have one of them."""
+    label = QtWidgets.QLabel(tr("Some equipment is not in the equipment tables. Update them from the Tools menu."))
+    label.setWordWrap(True)
+    label.setStyleSheet("QLabel { color: %s; }" % NOTE_WARN)
+    label.setVisible(False)
+    return label
+
+
 def originals_fit(short, long):
     """Whether a line of long rows of text may take the place of one of short rows: no row more."""
     return long <= short
@@ -1064,6 +1073,8 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.addWidget(self.weapon)
         self.hair = armor_label()
         rl.addWidget(self.hair)
+        self.new_equipment = new_equipment_label()
+        rl.addWidget(self.new_equipment)
         rl.addWidget(desc_scroll)
         rl.addWidget(self.warn_scroll)
 
@@ -1274,6 +1285,7 @@ class OptionsDialog(QtWidgets.QDialog):
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
+            self.new_equipment.setVisible(False)
             return
         try:
             spots = (core.equip_spots_of_files(o.loose, self._hair_mod) if o.kind == "option" and self._armors
@@ -1283,11 +1295,13 @@ class OptionsDialog(QtWidgets.QDialog):
             show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True,
                         shared=core.weapon_shared(o.loose) if o.kind == "option" and self._armors else ())
             show_armors(self.hair, {s for s in spots if core.is_hair(s)}, *info, hairs=True)
+            self.new_equipment.setVisible(core.has_new_equipment(spots, info[0]))
         except Exception:
             log_exc("armor line")
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
+            self.new_equipment.setVisible(False)
         path = o.image
         fallback = False
         if not path and self._cover is not None:

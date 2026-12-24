@@ -313,5 +313,6 @@
   "Updated. Restart MO2 to use the new tables.": "تم التحديث. أعد تشغيل MO2 لاستخدام الجداول الجديدة.",
   "Downloading...": "جارٍ التنزيل...",
   "Fluffylike: update equipment tables": "Fluffylike: تحديث جداول العتاد",
-  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "ينزّل من GitHub أسماء الدروع والأسلحة وتسريحات الشعر الجديدة وقوائم ملفاتها."
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "ينزّل من GitHub أسماء الدروع والأسلحة وتسريحات الشعر الجديدة وقوائم ملفاتها.",
+  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "بعض العتاد غير موجود في جداول العتاد. حدّث الجداول من قائمة الأدوات."
 }

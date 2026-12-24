@@ -313,5 +313,6 @@
   "Updated. Restart MO2 to use the new tables.": "Actualizado. Reinicia MO2 para usar las tablas nuevas.",
   "Downloading...": "Descargando...",
   "Fluffylike: update equipment tables": "Fluffylike: actualizar las tablas de equipo",
-  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Descarga de GitHub los nombres y las listas de archivos de las armaduras, armas y peinados nuevos."
+  "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Descarga de GitHub los nombres y las listas de archivos de las armaduras, armas y peinados nuevos.",
+  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "Hay equipo que no está en las tablas de equipo. Actualízalas desde el menú Herramientas."
 }

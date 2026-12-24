@@ -214,6 +214,7 @@
   "Data": "Dane",
   "Files inside a pak cannot be moved": "Plików wewnątrz pak nie można przenieść",
   "No model file, so it cannot be moved": "Brak pliku modelu, więc nie można przenieść",
+  "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "Ten mod nie zawiera modelu tego pancerza, a jedynie pliki towarzyszące, takie jak fizyka. Przenieś pancerz, który ma model, a potrzebne pliki zostaną przeniesione razem z nim.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Stary plik fizyki (.chain2.13). W obecnej wersji gry fizyka może nie działać.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mod Mangie zaleca się przenosić narzędziami do modów Mangie.",
   "same physics": "ta sama fizyka",

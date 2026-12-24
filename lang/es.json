@@ -214,6 +214,7 @@
   "Data": "Datos",
   "Files inside a pak cannot be moved": "Los archivos dentro de un pak no se pueden mover",
   "No model file, so it cannot be moved": "No hay archivo de modelo, así que no se puede mover",
+  "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "Este mod no tiene un modelo para esta armadura, solo archivos que lo acompañan, como la física. Mueve la armadura que tiene el modelo y los archivos que necesita se moverán con ella.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Archivo de físicas antiguo (.chain2.13). Puede que las físicas no funcionen en el juego actual.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Para un mod de Mangie se recomienda moverlo con las herramientas para mods de Mangie.",
   "same physics": "mismas físicas",

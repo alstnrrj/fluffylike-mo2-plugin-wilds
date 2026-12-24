@@ -214,6 +214,7 @@
   "Data": "Daten",
   "Files inside a pak cannot be moved": "Dateien in einer pak können nicht verschoben werden",
   "No model file, so it cannot be moved": "Keine Modelldatei, daher nicht verschiebbar",
+  "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "Diese Mod enthält kein Modell für diese Rüstung, sondern nur zugehörige Dateien wie Physik. Verschieben Sie die Rüstung mit dem Modell, dann werden die benötigten Dateien mit verschoben.",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "Alte Physikdatei (.chain2.13). Im aktuellen Spiel funktioniert die Physik möglicherweise nicht.",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Für eine Mangie-Mod wird das Verschieben mit den Mangie-Mod-Werkzeugen empfohlen.",
   "same physics": "gleiche Physik",

@@ -214,6 +214,7 @@
   "Data": "数据",
   "Files inside a pak cannot be moved": "pak 内的文件无法移动",
   "No model file, so it cannot be moved": "没有模型文件，无法移动",
+  "This mod has no model for this armor, only files that go with one, such as physics. Move the armor that has the model, and the files it needs move along.": "此模组没有该防具的模型，只有物理等附属文件。移动有模型的防具时，所需文件会一起移动。",
   "Old physics file (.chain2.13). Physics may not work in the current game.": "旧的物理文件(.chain2.13)。在当前游戏中可能没有物理效果。",
   "For a Mangie mod, moving it with the Mangie mod tools is recommended.": "Mangie 的模组建议使用 Mangie 模组工具来移动。",
   "same physics": "物理效果相同",

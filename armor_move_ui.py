@@ -424,13 +424,17 @@ class ArmorMoveDialog(QtWidgets.QDialog):
                 elif col == 1:      # the armor's name: the armor line's blue
                     item.setForeground(ui.name_brush())
                 self.table.setItem(row, col, item)
-            fixed = tr("Files inside a pak cannot be moved") if not line.movable else ""
-            if not fixed and line.key not in self._undo_rows and line.key not in self._back_to \
+            fixed, why = "", ""
+            if not line.movable:
+                fixed, why = tr("Files inside a pak cannot be moved"), warning_tip(IN_PAK)
+            elif line.key not in self._undo_rows and line.key not in self._back_to \
                     and armor_move.rides_along(sc, line):
                 fixed = tr("No model file, so it cannot be moved")
+                why = tr("This mod has no model for this armor, only files that go with one, such as physics. Move the "
+                         "armor that has the model, and the files it needs move along.")
             if fixed:
                 item = QtWidgets.QTableWidgetItem(fixed)
-                item.setToolTip(fixed)
+                item.setToolTip(why)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 self.table.setItem(row, 4, item)
                 continue

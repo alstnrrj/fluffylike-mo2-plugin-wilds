@@ -374,8 +374,9 @@ ARMOR_GREY = "#909090"      # the other mods that change the same armor, and how
 MOVED_COLOR = "#8fd16a"     # light green: an armor, weapon or hairstyle that was moved here (what it was: ArmorLabel)
 
 
-# the colours of the parts of a line of a "move" window's list: the name, what is only to know, what may break
-PART_NAME, PART_INFO, PART_WARN = ARMOR_COLOR, ARMOR_GREY, NOTE_WARN
+# the colours of the parts of a line of a "move" window's list: the name, what is only to know, what may break,
+# what fits
+PART_NAME, PART_INFO, PART_WARN, PART_GOOD = ARMOR_COLOR, ARMOR_GREY, NOTE_WARN, MOVED_COLOR
 
 
 PART_DOT = " \u00b7 "       # between the parts of a list line; a row's label has two spaces (ROW_GAP)

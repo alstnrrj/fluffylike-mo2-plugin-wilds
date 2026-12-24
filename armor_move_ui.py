@@ -131,7 +131,7 @@ SAME_HAIR_KEY = "armor_move_same_hair_only"         # the hair check box's, the 
 
 def target_parts(armor, names, info, body=None):
     """[(text, colour)] of a line of the "Move to" list: the armor (ui.PART_NAME), what differs from the row's own
-    armor (ui.PART_WARN), what is only to know (ui.PART_INFO). body: see target_text."""
+    armor (ui.PART_WARN), the same physics (ui.PART_GOOD), what is only to know (ui.PART_INFO). body: see target_text."""
     name = names.get(armor)
     parts = [("%s  %s" % (armor, core.with_body(name, body)) if name else armor, ui.PART_NAME)]
     if armor in armor_move.INNERWEAR:
@@ -139,7 +139,7 @@ def target_parts(armor, names, info, body=None):
     if info.get("missing"):
         parts.append((tr("no piece: %s") % ", ".join(info["missing"]), ui.PART_WARN))
     if info["physics"] == armor_move.PHYSICS_SAME:
-        parts.append((tr("same physics"), ui.PART_INFO))
+        parts.append((tr("same physics"), ui.PART_GOOD))
     elif info["physics"] == armor_move.PHYSICS_CLOTH:
         parts.append((tr("different cloth physics"), ui.PART_WARN))
     elif info["physics"] == armor_move.PHYSICS_OFF:

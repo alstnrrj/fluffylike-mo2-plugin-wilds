@@ -51,6 +51,7 @@ _DATA = "reframework/data/"
 _VERSION = re.compile(r"\.\d+$")
 _EDITED = re.compile(r"\.(pfb|user|mdf2)\.\d+$")
 _TEXT = re.compile(rb"(?:[A-Za-z0-9_.\-/@]\x00){8,}")
+_PART_NAME = re.compile(r"((?:ch|mh)0([23]))_\d{3}_\d{3}(\d)$", re.I)
 _AVP_NAME = re.compile(r"^\d{3}_\d{3}_avp\.user(\.\d+)?$")
 _MALE_AVP = re.compile(r"^gamedesign/equip/_prefab/armor/male/(\d{3})/(\d{3})/(\d{3})_(\d{3})_avp\.user$")
 
@@ -760,8 +761,8 @@ def edits(sc, op, data):
     mod's own files that move with the same row; of a json under reframework/data, the row's part names.
     Paths of game files and of other armors stay. A female avp that pointed to the male avp of its own old
     number points to the one of the new number, even when the mod has no such file (the game's avp do the same).
-    The object name in a prefab ("ch03_008_0012") stays, except when the row has reframework/data files: the scripts
-    look for those by that name."""
+    The name of the part's object in a prefab ("ch03_008_0012", "mh03_..." by Mangie) gets the new number whatever
+    number it had: scripts look for the reframework/data files of a part by that name."""
     f, line, new = op.f, sc.lines[op.line], tuple(op.new.split("_"))
     out = []
     if f.area == "data":
@@ -786,12 +787,14 @@ def edits(sc, op, data):
                 after = renumber(plain, f.nums, new)
         if after is not None and after != plain and len(after) == len(plain):
             out.append((at + 2 * (len(text) - len(plain)), after.encode("utf-16le")))
-    if f.area == "prefab" and any(g.area == "data" and op.line in g.lines for g in sc.files.values()):
-        name = f.key.rpartition("/")[2].partition(".")[0]
+    if f.area == "prefab" and f.piece and f.piece != "avp":
         for m in _TEXT.finditer(data):
             text = m.group().decode("utf-16le")
-            if text.lower() == name:
-                out.append((m.start(), renumber(text, f.nums, new).encode("utf-16le")))
+            name = _PART_NAME.match(text)
+            if name and name.group(2) == ("3" if f.body == "F" else "2") and name.group(3) == f.piece:
+                after = "%s_%s_%s%s" % ((name.group(1),) + new + (f.piece,))
+                if after != text:
+                    out.append((m.start(), after.encode("utf-16le")))
     return out
 
 

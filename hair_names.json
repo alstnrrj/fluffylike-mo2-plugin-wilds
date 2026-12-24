@@ -484,6 +484,319 @@
    "zh_TW": "阿伊達"
   }
  },
+ "outfits": {
+  "000": {
+   "names": {
+    "0000": {
+     "ar": "زي المساعدة",
+     "de": "Feldexpertenkleidung",
+     "en": "Handler's Outfit",
+     "es": "Ropa de encargado",
+     "es_419": "Ropa de encargada",
+     "fr": "Tenue d'Assistante",
+     "it": "Vestiti da assistente",
+     "ja": "編纂者の衣装",
+     "ko": "편집자의 의상",
+     "pl": "Strój przewodniczki",
+     "pt_BR": "Traje de Assistente",
+     "ru": "Костюм проводника",
+     "th": "ชุดผู้ดูแล",
+     "zh_CN": "编辑者服装",
+     "zh_TW": "編輯者服裝"
+    },
+    "0001": {
+     "ar": "معطف الكاتب",
+     "de": "Schreibermantel",
+     "en": "Scrivener's Coat",
+     "es": "Abrigo de amanuense",
+     "es_419": "Abrigo de escribano",
+     "fr": "Manteau de scribe",
+     "it": "Cappotto da scriba",
+     "ja": "書士隊のコート",
+     "ko": "서사대의 코트",
+     "pl": "Płaszcz skryby",
+     "pt_BR": "Casaco de Escrivã",
+     "ru": "Плащ писца",
+     "th": "ชุดคลุมอาลักษณ์",
+     "zh_CN": "书记队大衣",
+     "zh_TW": "書記隊大衣"
+    },
+    "0070": {
+     "ar": "كيمونو زهر الربيع",
+     "de": "Frühlingsblüten-Kimono",
+     "en": "Spring Blossom Kimono",
+     "es": "Kimono floral de primavera",
+     "es_419": "Kimono de primavera",
+     "fr": "Kimono de printemps",
+     "it": "Kimono fiori di primavera",
+     "ja": "花舞う春の袴",
+     "ko": "꽃이 흩날리는 봄의 하카마",
+     "pl": "Kimono Wios. Kwiecia",
+     "pt_BR": "Kimono da Primavera",
+     "ru": "Кимоно весенних цветов",
+     "th": "ฮากามะดอกไม้วสันต์",
+     "zh_CN": "花舞春之袴",
+     "zh_TW": "花舞春下裳"
+    },
+    "0071": {
+     "ar": "بونشو صيفي",
+     "de": "Sommerponcho",
+     "en": "Summer Poncho",
+     "es": "Poncho veraniego",
+     "es_419": "Poncho de verano",
+     "fr": "Poncho estival",
+     "it": "Poncho estivo",
+     "ja": "熱気高まる夏のポンチョ",
+     "ko": "뜨거운 여름의 판초",
+     "pl": "Letnie ponczo",
+     "pt_BR": "Poncho de Verão",
+     "ru": "Летнее пончо",
+     "th": "ปอนโชฤดูร้อน",
+     "zh_CN": "热浪炙夏斗篷",
+     "zh_TW": "暑氣沸騰夏日斗篷"
+    },
+    "0072": {
+     "ar": "ساحرة الخريف",
+     "de": "Herbst-Hexe",
+     "en": "Autumn Witch",
+     "es": "Bruja otoñal",
+     "es_419": "Bruja otoñal",
+     "fr": "Sorcière d'automne",
+     "it": "Strega autunnale",
+     "ja": "不思議な秋夜のウィッチ",
+     "ko": "이상한 가을밤의 마녀",
+     "pl": "Jesienna wiedźma",
+     "pt_BR": "Bruxa Outonal",
+     "ru": "Осенняя ведьма",
+     "th": "แม่มดฤดูใบไม้ร่วง",
+     "zh_CN": "奇幻秋夜女巫装",
+     "zh_TW": "不可思議秋夜女巫"
+    },
+    "0073": {
+     "ar": "فستان سيكريت الريشي",
+     "de": "Saikrii-Federkleid",
+     "en": "Featherskirt Seikret Dress",
+     "es": "Seikret resplandeciente",
+     "es_419": "Seikret resplandeciente",
+     "fr": "Plumes de Seikret",
+     "it": "Costume Piumaseikret",
+     "ja": "尾羽スカート煌めくセクレトドレス",
+     "ko": "찬란한 깃털의 세크레트 드레스",
+     "pl": "Pierzasta spódnica Seikreta",
+     "pt_BR": "Plumas de Seikret",
+     "ru": "Костюм сейкрета с юбкой",
+     "th": "ชุดเดรสกระโปรงขนเซย์เคร็ท",
+     "zh_CN": "闪耀尾羽鹭鹰龙裙",
+     "zh_TW": "閃耀尾毛裙襬鷺鷹龍裙"
+    },
+    "0074": {
+     "ar": "لجنة العالم الجديد",
+     "de": "Kommissionskleidung",
+     "en": "New World Commission",
+     "es": "Comisión del Nuevo Mundo",
+     "es_419": "Comisión del Nuevo Mundo",
+     "fr": "Commission Nouveau Monde",
+     "it": "Comm. del Nuovo Mondo",
+     "ja": "新大陸調査団の衣装",
+     "ko": "신대륙 조사단의 의상",
+     "pl": "Komisja Nowego Świata",
+     "pt_BR": "Comissão do Novo Mundo",
+     "ru": "Экспедиция в Новый Cвет",
+     "th": "ชุดปฏิบัติภารกิจสำรวจโลกใหม่",
+     "zh_CN": "新大陆调查团服装",
+     "zh_TW": "新大陸調查團服裝"
+    },
+    "0075": {
+     "ar": "زي Chun-Li - ‏SF6",
+     "de": "Chun-Li (SF6)",
+     "en": "Chun-Li Outfit - SF6",
+     "es": "Traje de Chun-Li (SF6)",
+     "es_419": "Atuendo de Chun-Li - SF6",
+     "fr": "Chun-Li (SF6)",
+     "it": "Completo di Chun-Li - SF6",
+     "ja": "春麗コスチューム【ＳＦ６】",
+     "ko": "춘리 코스튬 【SF6】",
+     "pl": "Strój Chun-Li – SF6",
+     "pt_BR": "Chun-Li (SF6)",
+     "ru": "Костюм Chun-Li — SF6",
+     "th": "ชุดของชุนหลี - SF6",
+     "zh_CN": "春丽套装【SF6】",
+     "zh_TW": "春麗服裝【SF6】"
+    },
+    "0076": {
+     "ar": "زي Cammy - ‏SF6",
+     "de": "Cammy (SF6)",
+     "en": "Cammy Outfit - SF6",
+     "es": "Traje de Cammy (SF6)",
+     "es_419": "Atuendo de Cammy - SF6",
+     "fr": "Cammy (SF6)",
+     "it": "Completo di Cammy - SF6",
+     "ja": "キャミィコスチューム【ＳＦ６】",
+     "ko": "캐미 코스튬 【SF6】",
+     "pl": "Strój Cammy – SF6",
+     "pt_BR": "Cammy (SF6)",
+     "ru": "Костюм Cammy — SF6",
+     "th": "ชุดของแคมมี่ - SF6",
+     "zh_CN": "嘉米套装【SF6】",
+     "zh_TW": "嘉米服裝【SF6】"
+    }
+   },
+   "npc": "500"
+  },
+  "001": {
+   "npc": "501"
+  },
+  "004": {
+   "names": {
+    "0000": {
+     "ar": "زيّ الحدّادة",
+     "de": "Arbeitskleidung",
+     "en": "Smithy's Outfit",
+     "es": "Atuendo de la forja",
+     "es_419": "Atuendo de herrero",
+     "fr": "Tenue de forge",
+     "it": "Vestiti da fabbro",
+     "ja": "加工屋の衣装",
+     "ko": "가공점 의상",
+     "pl": "Strój kowala",
+     "pt_BR": "Roupa de Ferreira",
+     "ru": "Костюм кузнеца",
+     "th": "ชุดช่างตีเหล็ก",
+     "zh_CN": "工匠装",
+     "zh_TW": "工匠的服裝"
+    },
+    "0072": {
+     "ar": "بدلة عمل صيفية",
+     "de": "Sommer-Einteiler",
+     "en": "Summer Coveralls",
+     "es": "Mono veraniego",
+     "es_419": "Overol de verano",
+     "fr": "Combinaison estivale",
+     "it": "Tuta estiva",
+     "ja": "熱気湧く夏のツナギ",
+     "ko": "열기 넘치는 여름 점프슈트",
+     "pl": "Letni kombinezon",
+     "pt_BR": "Macacão de Verão",
+     "ru": "Летний комбинезон",
+     "th": "ชุดหมีฤดูร้อน",
+     "zh_CN": "热涌炙夏连体工装",
+     "zh_TW": "暑氣滾滾夏日工衣"
+    },
+    "0073": {
+     "ar": "فستان سيكريت أكاباني",
+     "de": "Saikrii-Federkleid",
+     "en": "Redveil Seikret Dress",
+     "es": "Seikret velirrojo",
+     "es_419": "Seikret velirrojo",
+     "fr": "Plumes de Seikret",
+     "it": "Costume Piumaseikret",
+     "ja": "赤羽ベール際立つセクレトドレス",
+     "ko": "붉은 깃털의 세크레트 드레스",
+     "pl": "Czerwona kita Seikreta",
+     "pt_BR": "Plumas de Seikret",
+     "ru": "Костюм краснопёрого сейкрета",
+     "th": "ชุดเดรสผ้าคลุมแดงเซย์เคร็ท",
+     "zh_CN": "亮丽红冠鹭鹰龙裙",
+     "zh_TW": "亮麗紅羽頭飾鷺鷹龍裙"
+    }
+   },
+   "npc": "505"
+  },
+  "005": {
+   "npc": "507"
+  },
+  "006": {
+   "npc": "507"
+  },
+  "008": {
+   "npc": "508"
+  },
+  "009": {
+   "npc": "509"
+  },
+  "010": {
+   "names": {
+    "0000": {
+     "ar": "زي المساعدة",
+     "de": "Feldexpertenkleidung",
+     "en": "Handler's Outfit",
+     "es": "Ropa de encargado",
+     "es_419": "Ropa de encargada",
+     "fr": "Tenue d'Assistant",
+     "it": "Vestiti da assistente",
+     "ja": "編纂者の衣装",
+     "ko": "편집자의 의상",
+     "pl": "Strój przewodniczki",
+     "pt_BR": "Traje de Assistente",
+     "ru": "Костюм проводника",
+     "th": "ชุดผู้ดูแล",
+     "zh_CN": "编辑者服装",
+     "zh_TW": "編輯者服裝"
+    },
+    "0071": {
+     "ar": "قبعة صيفية",
+     "de": "Strohhut",
+     "en": "Summer Hat",
+     "es": "Sombrero veraniego",
+     "es_419": "Sombrero de verano",
+     "fr": "Chapeau de paille",
+     "it": "Sole e mare",
+     "ja": "熱気流す麦わら帽子",
+     "ko": "더위를 식히는 밀짚모자",
+     "pl": "Letni kapelusz",
+     "pt_BR": "Chapéu de Verão",
+     "ru": "Летняя шляпа",
+     "th": "ชุดฤดูร้อน",
+     "zh_CN": "炙夏清凉草帽",
+     "zh_TW": "暑氣全消清涼草帽"
+    },
+    "0072": {
+     "ar": "ثيريان الخريف",
+     "de": "Herbst-Therianthrop",
+     "en": "Autumn Therian",
+     "es": "Therian otoñal",
+     "es_419": "Therian otoñal",
+     "fr": "Thérian d'automne",
+     "it": "Theria autunnale",
+     "ja": "風変わりな秋月のセリアン",
+     "ko": "기묘한 가을밤의 수인",
+     "pl": "Jesienny therian",
+     "pt_BR": "Therian Outonal",
+     "ru": "Осенний териан",
+     "th": "เธเรียนฤดูใบไม้ร่วง",
+     "zh_CN": "别样秋月兽人装",
+     "zh_TW": "奇幻變身秋月獸人"
+    },
+    "0073": {
+     "ar": "بدلة سيكريت التاجية",
+     "de": "Saikrii-Federkleid",
+     "en": "Crestcollar Seikret Suit",
+     "es": "Seikret brillante",
+     "es_419": "Seikret brillante",
+     "fr": "Plumes de Seikret",
+     "it": "Costume Piumaseikret",
+     "ja": "羽毛カラー眩いセクレトスーツ",
+     "ko": "눈부신 깃털의 세크레트 슈트",
+     "pl": "Pierzasty kożuch Seikreta",
+     "pt_BR": "Plumas de Seikret",
+     "ru": "Костюм сейкрета с воротником",
+     "th": "สูทแผงคอเซย์เคร็ท",
+     "zh_CN": "夺目毛领鹭鹰龙装",
+     "zh_TW": "奪目衣領鷺鷹龍全身衣"
+    }
+   },
+   "npc": "510"
+  },
+  "011": {
+   "npc": "511"
+  },
+  "017": {
+   "npc": "517"
+  },
+  "018": {
+   "npc": "513"
+  }
+ },
  "prefabs": {
   "000/0001": [
    "art/model/character/ch01/000/0/001/ch01_000_0001.chain2",

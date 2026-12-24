@@ -528,7 +528,7 @@ def hair_texts():
     return tr("No. %d"), tr("NPC %s"), tr("Model %s"), tr('%s "%s"')
 
 
-def armor_html(items, rest, weapons=False, hairs=False, originals=False):
+def armor_html(items, rest, weapons=False, hairs=False, originals=False, title=None):
     """The armor line: "Armor files: Conga (F-F) · also changed by Turbo, ..." (items, rest from core.armor_line);
     the weapon line ("Weapon files: ...") with weapons, the hairstyle line ("Hairstyles: No. 30 (F)") with hairs. An
     armor, weapon or hairstyle that was moved is in MOVED_COLOR; what it was follows in grey with originals (ArmorLabel
@@ -544,7 +544,7 @@ def armor_html(items, rest, weapons=False, hairs=False, originals=False):
         parts.append(part)
     if rest:
         parts.append('<span style="color:%s">%s</span>' % (ARMOR_GREY, html_escape(tr("and %d more") % rest)))
-    title = tr("Hairstyles: %s") if hairs else tr("Weapon files: %s") if weapons else tr("Armor files: %s")
+    title = title or (tr("Hairstyles: %s") if hairs else tr("Weapon files: %s") if weapons else tr("Armor files: %s"))
     return html_escape(title % "\x00").replace("\x00", ", ".join(parts))
 
 
@@ -569,6 +569,18 @@ def show_armors(label, spots, names, others, weapons=False, before=None, hairs=F
     label.setToolTip(armor_tip(core.armor_line(spots, names, others, len(spots), group=False, before=before)[0]
                                + more))
     label.setVisible(True)
+
+
+def show_outfits(label, outfits, names):
+    """Fill the line of the characters' outfits ("NPC outfits: Alma "...""); hidden when there are none to name."""
+    names = core.outfit_labels(outfits, names)
+    if names:
+        shown = [(n, []) for n in names]
+        html = armor_html(shown[:core.ARMOR_LINE_MOST], max(len(shown) - core.ARMOR_LINE_MOST, 0),
+                          title=tr("NPC outfits: %s"))
+        label.set_line(html, html)
+        label.setToolTip(armor_tip(shown))
+    label.setVisible(bool(names))
 
 
 def new_equipment_label():
@@ -1073,6 +1085,8 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.addWidget(self.weapon)
         self.hair = armor_label()
         rl.addWidget(self.hair)
+        self.outfit = armor_label()
+        rl.addWidget(self.outfit)
         self.new_equipment = new_equipment_label()
         rl.addWidget(self.new_equipment)
         rl.addWidget(desc_scroll)
@@ -1285,6 +1299,7 @@ class OptionsDialog(QtWidgets.QDialog):
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
+            self.outfit.setVisible(False)
             self.new_equipment.setVisible(False)
             return
         try:
@@ -1295,12 +1310,15 @@ class OptionsDialog(QtWidgets.QDialog):
             show_armors(self.weapon, {s for s in spots if core.is_weapon(s)}, *info, weapons=True,
                         shared=core.weapon_shared(o.loose) if o.kind == "option" and self._armors else ())
             show_armors(self.hair, {s for s in spots if core.is_hair(s)}, *info, hairs=True)
+            show_outfits(self.outfit, core.outfits_of_files(o.loose) if o.kind == "option" and self._armors else (),
+                         info[0])
             self.new_equipment.setVisible(core.has_new_equipment(spots, info[0]))
         except Exception:
             log_exc("armor line")
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
+            self.outfit.setVisible(False)
             self.new_equipment.setVisible(False)
         path = o.image
         fallback = False

@@ -171,6 +171,7 @@ def remember_mod(path):
         core.installed_identity(path)
         core.equip_spots(path)
         core.weapon_shared_of_mod(path)
+        core.outfits_of_mod(path)
         seen = {}               # the option folders are read once for the three
         for key, module in (("armor", armor_move), ("weapon", weapon_move), ("hair", hair_move)):
             core.remembered(path, key, lambda m=module: m.can_move(path, seen=seen))
@@ -679,6 +680,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.hair_button.clicked.connect(self._on_hair_button)
         self.weapon = ui.armor_label()          # and the weapons
         self.hair = ui.armor_label()            # and the hairstyles
+        self.outfit = ui.armor_label()          # and the characters' outfits
         # the other enabled mods that change the same armors: a line each (amber), with a button to turn its alert
         # off or on
         self.armor_warn = QtWidgets.QWidget()
@@ -689,6 +691,7 @@ class PreviewTab(QtWidgets.QWidget):
         text.addWidget(self.armor)
         text.addWidget(self.weapon)
         text.addWidget(self.hair)
+        text.addWidget(self.outfit)
         self.new_equipment = ui.new_equipment_label()
         text.addWidget(self.new_equipment)
         text.addWidget(self.armor_warn)
@@ -835,6 +838,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.hair_button.setVisible(False)
         self.weapon.setVisible(False)
         self.hair.setVisible(False)
+        self.outfit.setVisible(False)
         self.new_equipment.setVisible(False)
         self.armor_warn.setVisible(False)
         self._clear_armor_rows()
@@ -850,7 +854,8 @@ class PreviewTab(QtWidgets.QWidget):
             path = mod.absolutePath()
             spots = core.equip_spots(path)
             shared = core.weapon_shared_of_mod(path)
-            if not spots and not shared:
+            outfits = set() if core.is_essentials(path) else core.outfits_of_mod(path)
+            if not spots and not shared and not outfits:
                 return
             organizer = self._owner._organizer
             lang = equip_names_language(organizer)
@@ -880,6 +885,7 @@ class PreviewTab(QtWidgets.QWidget):
                 log_exc("preview hairstyles: originals")
                 hair_before = {}
             ui.show_armors(self.hair, hairs, names, {}, before=hair_before, hairs=True)
+            ui.show_outfits(self.outfit, outfits, names)
             shown = [s for s in spots if not core.is_armor(s)] if core.is_essentials(path) else spots
             self.new_equipment.setVisible(core.has_new_equipment(shown, names))
             over = preview_overlaps(mod.name(), spots)

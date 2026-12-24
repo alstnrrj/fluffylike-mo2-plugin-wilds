@@ -967,6 +967,48 @@ def is_armor(spot):
     return spot[1] not in (WEAPON, HAIR)
 
 
+# --- non-player characters' outfits: the body models art/model/character/ch04/0/04/00/72 (ch04_004_0072: the character
+# 004, the outfit 0072). Only shown, for the characters in hair_names.json: they are no spots, so the overlap warning
+# and the "Move" windows do not know them.
+_OUTFIT_MODEL = re.compile(r"/character/ch04/(\d)/(\d{2})/(\d{2})/(\d{2})/", re.I)
+
+
+# the physics of the cloak for the cold (0050): Gemma's and Nata's cloaks use Werner's, so they do not tell whose it is
+_OUTFIT_CLOAK_PHYSICS = re.compile(r"/ch04/\d/\d{2}/00/50/[^/]*\.(?:chain2?|clsp|jcns)\.", re.I)
+
+
+def outfits_of_files(files):
+    """{"004/0072"}: the characters' outfits these file paths change."""
+    files = ("/" + f.replace("\\", "/") for f in files)
+    found = (_OUTFIT_MODEL.search(f) for f in files if not _OUTFIT_CLOAK_PHYSICS.search(f))
+    return {"%s%s/%s%s" % m.groups() for m in found if m}
+
+
+def outfits_of_mod(mod_path):
+    """outfits_of_files of the loose files at the top of a mod. Paks are not read. Remembered for an option mod."""
+    def look():
+        out = set()
+        for dp, fn in walk_files(os.path.join(mod_path, "natives")):
+            if _OUTFIT_MODEL.search(dp.replace("\\", "/") + "/"):
+                out |= outfits_of_files(dp + "/" + n for n in fn)
+        return [[key, ""] for key in sorted(out)]
+    return {key for key, _nothing in remembered(mod_path, "outfits", look)}
+
+
+def outfit_labels(outfits, names):
+    """['Alma "Scrivener's Coat"', "Nata"]: the shown names of these outfits, in the order of their numbers (names:
+    equip_display_names). A model without a name (a part of the outfits) gives the character alone, and only when no
+    outfit of the character is named. Characters the table does not have are left out."""
+    out = []
+    people = sorted({key[:3] for key in outfits})
+    for person in people:
+        named = [names["outfit/" + key] for key in sorted(outfits) if key[:3] == person and "outfit/" + key in names]
+        if not named and "outfit/" + person in names:
+            named = [names["outfit/" + person]]
+        out.extend(named)
+    return out
+
+
 def has_hair(files):
     """Whether these file paths have a hairstyle (a hair model or prefab): a hair mod."""
     return any(hair_of_path(f) for f in files)
@@ -1402,7 +1444,7 @@ def hair_labels(texts=None, path=None, lang="en"):
     a DLC hairstyle's name in that language (English if it has none there): 'No. 46 "Hero's Topknot"'; a non-player
     character's hair "NPC 524" (with its variant: "NPC 900-3"), with the character's name when the table has it:
     'NPC 500-1 "Alma"' (also kept as "npc/500", for variants the table does not list); one the editor does not show
-    "Model 0999".
+    "Model 0999". The characters' outfits (outfit_labels) too: "outfit/000": "Alma", "outfit/000/0070": with its name.
     texts: the texts of HAIR_TEXTS in the language shown (the first three alone still do). The body (M/F) is added by
     hair_label."""
     texts = tuple(texts or HAIR_TEXTS)
@@ -1415,13 +1457,25 @@ def hair_labels(texts=None, path=None, lang="en"):
         dlc = dlc if isinstance(dlc, dict) else {}
         npc = table.get("npc")
         npc = npc if isinstance(npc, dict) else {}
+        outfits = table.get("outfits")
+        outfits = outfits if isinstance(outfits, dict) else {}
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
-        items, dlc, npc = [], {}, {}
+        items, dlc, npc, outfits = [], {}, {}, {}
     for number, entry in npc.items():
         name = entry.get(lang) or entry.get("en") if isinstance(entry, dict) else None
         if isinstance(name, str) and name:
             out["npc/" + number] = name
     joined = texts[3] if len(texts) > 3 else HAIR_TEXTS[3]
+    for person, entry in outfits.items():
+        who = out.get("npc/%s" % entry.get("npc")) if isinstance(entry, dict) else None
+        if not who:
+            continue
+        out["outfit/" + person] = who
+        own = entry.get("names")
+        for number, name in (own if isinstance(own, dict) else {}).items():
+            name = name.get(lang) or name.get("en") if isinstance(name, dict) else None
+            if isinstance(name, str) and name:
+                out["outfit/%s/%s" % (person, number)] = joined % (who, name)
     for key, number in items:
         if not isinstance(key, str) or not re.match(r"^\d{3}/\d{4}$", key):
             continue

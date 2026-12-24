@@ -2076,6 +2076,7 @@ def _first_image(folder):
 
 
 PREVIEW = "preview"             # in the state file: the name of the image the user chose for the preview tab
+NO_PREVIEW = "none"             # that entry when the user chose to show no image
 PREVIEW_PREFIX = "_preview_"    # that image, next to the state file: _preview_<tag>.<ext>
 
 
@@ -2086,6 +2087,11 @@ def preview_image(mod_path):
         return None
     path = os.path.join(options_root(mod_path), name)
     return path if os.path.isfile(path) else None
+
+
+def preview_hidden(mod_path):
+    """Whether the user chose to show no image for this mod (set_preview with NO_PREVIEW)."""
+    return load_state(mod_path).get(PREVIEW) == NO_PREVIEW
 
 
 def can_set_preview(mod_path):
@@ -2111,14 +2117,17 @@ def _remove_preview(mod_path):
 def set_preview(mod_path, src):
     """Use the image src in the preview tab: put next to the state file and listed there. An image of the mod itself
     is a hard link (no space; it stays when its option is deleted), any other a copy (it may be on another drive, and
-    editing the original must not change it). src None: back to the mod's own image."""
+    editing the original must not change it). src None: back to the mod's own image; NO_PREVIEW: no image, only noted
+    in the state file."""
     if not can_set_preview(mod_path):
         raise ValueError("no state file: %s" % mod_path)
     root = options_root(mod_path)
     state = load_state(mod_path)
-    if src is None:
+    if src is None or src == NO_PREVIEW:
         _remove_preview(mod_path)
         state.pop(PREVIEW, None)
+        if src:
+            state[PREVIEW] = NO_PREVIEW
         _write_state(mod_path, state)
         return
     name = PREVIEW_PREFIX + _state_tag(mod_path)[:6] + os.path.splitext(src)[1].lower()
@@ -2142,7 +2151,10 @@ def set_preview(mod_path, src):
 
 
 def read_preview(mod_path):
-    """(extension, content) of the chosen preview image, to put into the mod that replaces this one, or None."""
+    """(extension, content) of the chosen preview image, to put into the mod that replaces this one, NO_PREVIEW,
+    or None."""
+    if preview_hidden(mod_path):
+        return NO_PREVIEW
     path = preview_image(mod_path)
     if path is None:
         return None
@@ -2152,6 +2164,9 @@ def read_preview(mod_path):
 
 def restore_preview(mod_path, kept):
     """Put the image from read_preview into the (newly installed) mod."""
+    if kept == NO_PREVIEW:
+        set_preview(mod_path, NO_PREVIEW)
+        return
     ext, data = kept
     tmp = os.path.join(options_root(mod_path), "flk_kept_preview" + ext)
     try:
@@ -2232,7 +2247,7 @@ def mod_preview(mod_path):
             out["version"] = src.info.get("version", "").strip()
             out["author"] = src.info.get("author", "").strip()
         out["own_image"] = out["image"]
-        out["image"] = preview_image(mod_path) or out["image"]
+        out["image"] = None if preview_hidden(mod_path) else preview_image(mod_path) or out["image"]
         return out
     # plain mod: look for a top-level modinfo.ini and image (else in a folder one level down)
     info = {}

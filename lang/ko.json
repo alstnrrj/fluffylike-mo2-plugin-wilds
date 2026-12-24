@@ -30,7 +30,7 @@
   "Right-click: change image": "오른쪽 클릭: 이미지 변경",
   "Choose a file": "파일에서 선택",
   "The image is copied into the mod. The original file can be deleted.": "고른 그림을 모드 안에 복사합니다. 원래 파일은 지워도 됩니다.",
-  "Original image": "기본 이미지로",
+  "Original image": "원래 이미지로",
   "Images": "이미지",
   "This file cannot be read as an image.": "이미지로 읽을 수 없는 파일입니다.",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "이미지를 변경하지 못했습니다. 플러그인 폴더의 fluffylike.log를 확인하세요.",

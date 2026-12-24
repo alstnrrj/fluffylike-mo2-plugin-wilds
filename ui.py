@@ -1424,8 +1424,9 @@ class ImageDialog(QtWidgets.QDialog):
 
     def __init__(self, name, images, now, own, changed, parent=None):
         """images: core.mod_images. now: the image the tab shows. own: the mod's own one. changed: now was chosen by
-        the user."""
+        the user. Fluffylike's own picture (no image) comes last, unless the mod has no image anyway."""
         super().__init__(parent)
+        images = list(images) + ([(core.NO_PREVIEW, tr("No image"))] if own else [])
         self.setWindowTitle(tr("Change image - %s") % name)
         self._images, self._now, self._own = images, now, own
         self._picked = None         # None: as it is; "": the mod's own image; else a path
@@ -1443,7 +1444,7 @@ class ImageDialog(QtWidgets.QDialog):
             it.setToolTip(text)
             it.setData(ROLE_INDEX, i)
             self.list.addItem(it)
-            if start is None and now and core.same_content(path, now):
+            if start is None and self._is_now(path):
                 start = it
         self.image = ImageView()
         split = QtWidgets.QSplitter(Qt.Orientation.Horizontal)
@@ -1495,14 +1496,21 @@ class ImageDialog(QtWidgets.QDialog):
     def stop(self):
         self._timer.stop()
 
+    def _is_now(self, path):
+        """Whether path (NO_PREVIEW: no image) is what the tab shows."""
+        if path == core.NO_PREVIEW:
+            return not self._now
+        return bool(self._now) and core.same_content(path, self._now)
+
     def _show(self, path):
+        path = None if path == core.NO_PREVIEW else path
         self.image.set_image(path, empty_icon=None if path else empty_image_pixmap())
 
     def _on_item(self, item):
         if item is None:
             return
         path = self._images[item.data(ROLE_INDEX)][0]
-        self._picked = None if self._now and core.same_content(path, self._now) else path
+        self._picked = None if self._is_now(path) else path
         self._show(path)
 
     def _unselect(self):
@@ -1536,12 +1544,18 @@ class ImageDialog(QtWidgets.QDialog):
             return
         i, self._next = self._next, self._next + 1
         try:
-            reader = QtGui.QImageReader(self._images[i][0])
-            reader.setDecideFormatFromContent(True)
-            size, dpr = reader.size(), self.devicePixelRatioF()
-            if size.isValid():
-                reader.setScaledSize(size.scaled(self.THUMB * dpr, Qt.AspectRatioMode.KeepAspectRatio))
-            img = reader.read()
+            dpr = self.devicePixelRatioF()
+            if self._images[i][0] == core.NO_PREVIEW:
+                own = empty_image_pixmap()
+                img = QtGui.QImage() if own is None else own.toImage().scaled(
+                    self.THUMB * dpr, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            else:
+                reader = QtGui.QImageReader(self._images[i][0])
+                reader.setDecideFormatFromContent(True)
+                size = reader.size()
+                if size.isValid():
+                    reader.setScaledSize(size.scaled(self.THUMB * dpr, Qt.AspectRatioMode.KeepAspectRatio))
+                img = reader.read()
             if img.isNull():
                 self.list.item(i).setText(tr("No image"))
                 return

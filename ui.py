@@ -1002,6 +1002,7 @@ class OptionsDialog(QtWidgets.QDialog):
         self._mod_path = mod_path
         self._saved_on = set(enabled)          # enabled in the mod now: their files are deployed, not deletable
         self._gone = set()                     # options deleted while the window is open
+        self._order_before = [o.folder for o in options if o.kind != "skip"]
         self.deleted = []
         self._mod_name = title
         # the window opened later from "Change options" has no name row
@@ -1204,6 +1205,13 @@ class OptionsDialog(QtWidgets.QDialog):
         """Whether to delete again the options deleted from the replaced mod (the check box was on)."""
         return bool(self._again_names and self.again_box.isChecked())
 
+    def order(self):
+        """The options (names) in the order the user moved them into, [] for the default order. None if not moved."""
+        names = [o.folder for o in self._options]
+        if names == self._order_before:
+            return None
+        return [] if self._in_default_order() else names
+
     def enabled(self):
         out = []
         for i in range(self.list.topLevelItemCount()):
@@ -1306,7 +1314,7 @@ class OptionsDialog(QtWidgets.QDialog):
             except Exception:
                 log_exc("deleted options")
                 gone = set()
-            names = sorted((o.folder for o in self._options if o.kind == "option" and o.folder in gone),
+            names = sorted((o.folder for o in self._options if o.kind in ("option", "header") and o.folder in gone),
                            key=core.natural_key)
         key = ("+" if adding else "") + existing if existing else None
         if key != self._again_for:
@@ -1426,7 +1434,52 @@ class OptionsDialog(QtWidgets.QDialog):
         else:
             self.added_count.setVisible(False)
 
-    # ---- deleting turned-off options (right-click, when changing an installed mod) ----
+    # ---- moving options (right-click, when changing an installed mod; kept when the window ends with OK) ----
+    def _in_default_order(self):
+        places = [o.place for o in self._options]
+        return places == sorted(places)
+
+    def _swap_with(self, i, step):
+        """The row that row i changes places with when moved up (step -1) or down (1), over deleted rows; or None."""
+        i += step
+        while 0 <= i < len(self._options):
+            if self._options[i].folder not in self._gone:
+                return i
+            i += step
+        return None
+
+    def _reorder(self, options):
+        """Show the rows in the order of options (the same ones)."""
+        bar = self.list.verticalScrollBar()
+        at, cur = bar.value(), self.list.currentItem()
+        self.list.blockSignals(True)
+        try:
+            items = dict((o.folder, it) for o, it in zip(self._options, [
+                self.list.takeTopLevelItem(0) for _ in range(self.list.topLevelItemCount())]))
+            self._options = list(options)
+            for i, o in enumerate(self._options):
+                it = items[o.folder]
+                it.setData(0, ROLE_INDEX, i)
+                self.list.addTopLevelItem(it)
+                it.setHidden(o.folder in self._gone)
+            if cur is not None:
+                self.list.setCurrentItem(cur)
+        finally:
+            self.list.blockSignals(False)
+        bar.setValue(at)
+        rank = dict((o.folder, i) for i, o in enumerate(self._options))
+        self._groups = [sorted(g, key=lambda o: rank[o.folder]) for g in self._groups]
+        self.list.viewport().update()
+        self._update_warnings()
+
+    def _move(self, i, step):
+        options = list(self._options)
+        j = self._swap_with(i, step)
+        options.insert(j, options.pop(i))
+        self._reorder(options)
+        self.list.scrollToItem(self.list.topLevelItem(j))
+
+    # ---- deleting turned-off options and dividers (right-click, when changing an installed mod) ----
     def _deletable(self, i):
         """Whether row i is an option that is off in the mod and in the window, so its folder can be deleted."""
         o = self._options[i]
@@ -1436,22 +1489,39 @@ class OptionsDialog(QtWidgets.QDialog):
     def _menu(self, pos):
         item = self.list.itemAt(pos)
         rows = [i for i in range(self.list.topLevelItemCount()) if self._deletable(i)]
+        row = item.data(0, ROLE_INDEX) if item is not None else None
         menu = QtWidgets.QMenu(self)
+        up = menu.addAction(tr("Move up"))
+        up.setEnabled(row is not None and self._swap_with(row, -1) is not None)
+        down = menu.addAction(tr("Move down"))
+        down.setEnabled(row is not None and self._swap_with(row, 1) is not None)
+        default = menu.addAction(tr("Default order"))
+        default.setEnabled(not self._in_default_order())
+        menu.addSeparator()
         one = menu.addAction(tr("Delete this option"))
-        one.setEnabled(item is not None and self._deletable(item.data(0, ROLE_INDEX)))
+        one.setEnabled(row is not None and (self._options[row].kind == "header" or self._deletable(row)))
         every = menu.addAction(tr("Delete all turned-off options (%d)") % len(rows))
         every.setEnabled(bool(rows))
         picked = menu.exec(self.list.viewport().mapToGlobal(pos))
-        if picked is one:
-            self._delete([item.data(0, ROLE_INDEX)])
+        if picked is up:
+            self._move(row, -1)
+        elif picked is down:
+            self._move(row, 1)
+        elif picked is default:
+            self._reorder(sorted(self._options, key=lambda o: o.place))
+        elif picked is one:
+            self._delete([row])
         elif picked is every:
-            self._delete(rows)
+            left = [o for o in self._options if o.folder not in self._gone]
+            empty = core.emptied_headers(left, [self._options[i].folder for i in rows])
+            self._delete(rows + [i for i, o in enumerate(self._options) if o.folder in empty])
 
     def _delete(self, rows):
         names = [self._options[i].folder for i in rows]
-        size = core.options_size(self._mod_path, names) / (1024.0 * 1024.0)
+        size = "%.1f" % (core.options_size(self._mod_path, names) / (1024.0 * 1024.0))
         shown = [self._options[i].name for i in rows[:10]] + (["…"] if len(rows) > 10 else [])
-        text = "%s\n\n%s\n\n%s" % (tr("Delete these options to free %.1f MB?") % size, "\n".join(shown),
+        text = "%s\n\n%s\n\n%s" % (tr("Delete these options?") + (" (%s MB)" % size if size != "0.0" else ""),
+                                   "\n".join(shown),
                                    tr("To use them again, install this mod again."))
         if QtWidgets.QMessageBox.question(self, "Fluffylike", text) != QtWidgets.QMessageBox.StandardButton.Yes:
             return

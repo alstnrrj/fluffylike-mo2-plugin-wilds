@@ -65,6 +65,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._plain = False         # a mod without options is being installed (made a mod with one option at the end)
         self._carry = None          # (deleted options of the replaced mod, delete them again) for after installing
         self._preview = None        # chosen preview image of the replaced mod (core.read_preview), for the new one
+        self._order = []            # the user's option order in the replaced mod (core.saved_order), for the new one
         self._current_name = None   # name of the installed mod MO2 says this archive belongs to
         self._nexus_id = 0          # Nexus id of the archive being installed (0 if none)
         self._file_name = None      # Nexus file name of the archive, from the .meta file MO2 writes next to it
@@ -132,6 +133,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._plain = False
         self._carry = None
         self._preview = None
+        self._order = []
         self._current_name = None
         self._file_name = None
         self._archive_file = os.path.basename(str(archive or ""))
@@ -222,6 +224,16 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             log_exc("read preview image")
         return None
 
+    def _read_order(self, mod_name):
+        """The user's option order in the installed mod about to be replaced, [] if none were moved."""
+        try:
+            mod = self._organizer.modList().getMod(mod_name)
+            if mod is not None and core.is_managed(mod.absolutePath()):
+                return core.saved_order(core.load_state(mod.absolutePath()))
+        except Exception:
+            log_exc("read option order")
+        return []
+
     def _moved_gear(self, mod_name):
         """armor_move.changed of an installed mod."""
         mod = self._organizer.modList().getMod(mod_name)
@@ -297,6 +309,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         version, self._version = self._version, None
         carry, self._carry = self._carry, None
         preview, self._preview = self._preview, None
+        order, self._order = self._order, []
         plain, self._plain = self._plain, False
         if new_mod is None or result != mobase.InstallResult.SUCCESS:
             return
@@ -333,6 +346,12 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 self._keep_put_back = True
                 log("keep: put back", sum(len(o) for _s, o, _c in keep), "options | enabled", restored)
                 pending = list(pending) + [n for n in restored if n not in pending]
+            if order:
+                try:
+                    core.set_order(path, order)
+                    log("option order carried over", core.saved_order(core.load_state(path)))
+                except Exception:
+                    log_exc("carry option order")
             rep = core.apply_options(path, pending)
             if carry:
                 try:        # only a record and a clean-up: the installation itself is done
@@ -961,6 +980,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             log("add: delete again", self._add_again)
         if replace:
             self._preview = self._read_preview(replace)
+            self._order = self._read_order(replace)
             # read now: MO2 removes the old mod folder before the new version is put in place
             old = self._deleted_of(replace)
             if old:
@@ -991,6 +1011,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             return False
         if replace:
             self._preview = self._read_preview(replace)
+            self._order = self._read_order(replace)
         if keep and not self._stash_added(keep):
             return False
         self._set_name(name, chosen)
@@ -1104,6 +1125,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 log("deleted options: name changed, not carried", self._carry[0])
                 self._carry = None
             self._preview = self._read_preview(replace) if replace else None
+            self._order = self._read_order(replace) if replace else []
             if replace:
                 self._answer_replace()
             else:

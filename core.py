@@ -206,6 +206,7 @@ class Option(object):
     def __init__(self, folder, info, files, image_names):
         self.folder = folder                  # option folder name (key for sorting and saving)
         self.dir = folder                     # its folder inside mo2_options (a short storage name, see storage_names)
+        self.place = 0                        # its place in the default order, also when the user moved options
         self.info = info
         self.image = None                     # real path of the image to show, if any
         self.pak_paths = {}                   # pak relative path -> real path (for reading the TOC)
@@ -434,8 +435,39 @@ def added_order_key(sources, infos):
     return lambda folder, info: place[folder]
 
 
+ORDER = "order"         # in the state file: the option names in the user's order; only when options were moved
+
+
+def saved_order(state):
+    """The user's order of the options (names) in a state, [] if none were moved."""
+    names = state.get(ORDER)
+    return [n for n in names if isinstance(n, str) and n] if isinstance(names, list) else []
+
+
+def merge_order(saved, default, sources):
+    """The options (names) in the user's order. default: all of them in the default order. Names in saved that are no
+    options are passed over. An option not in saved (new in an update) goes right below the one above it in the default
+    order, one added from another file (sources: option_sources) to the bottom, so it wins as added ones do."""
+    known = set(default)
+    out = [n for n in dict.fromkeys(saved) if n in known]
+    if not out:
+        return list(default)
+    have = set(out)
+    last = None
+    for n in default:
+        if n not in have:
+            if n in sources:
+                out.append(n)
+            else:
+                out.insert(0 if last is None else out.index(last) + 1, n)
+        last = n
+    return out
+
+
 def pick_cover(options):
-    """Option to use as the mod cover: a fake cover option, else the first option with an image."""
+    """Option to use as the mod cover: a fake cover option, else the first option with an image (in the default order:
+    moving options is for the files they share and does not change the image)."""
+    options = sorted(options, key=lambda o: o.place)
     for o in options:
         if o.is_cover and o.image:
             return o
@@ -1616,7 +1648,8 @@ def _top_files(base, filled):
 
 
 def scan_installed(mod_path, top_only=False):
-    """Options of an installed mod, in list order (added_order_key). Empty list if the mod is not managed.
+    """Options of an installed mod, in list order: the user's if options were moved (set_order), else added_order_key.
+    Empty list if the mod is not managed.
     top_only: the folders in the option folders are not gone through (_top_files), so the loose files are not
     listed. For the preview tab and the menu."""
     root = options_root(mod_path)
@@ -1647,8 +1680,32 @@ def scan_installed(mod_path, top_only=False):
             o.image = os.path.join(base, o.image_name)
         o.pak_paths = {p: os.path.join(base, p) for p in o.paks}
         options.append(o)
-    key = added_order_key(option_sources(mod_path), [(o.folder, o.info) for o in options])
-    return sorted(options, key=lambda o: key(o.folder, o.info))
+    sources = option_sources(mod_path)
+    key = added_order_key(sources, [(o.folder, o.info) for o in options])
+    options.sort(key=lambda o: key(o.folder, o.info))
+    for i, o in enumerate(options):
+        o.place = i
+    saved = saved_order(load_state(mod_path))
+    if saved:
+        by = dict((o.folder, o) for o in options)
+        options = [by[n] for n in merge_order(saved, [o.folder for o in options], sources)]
+    return options
+
+
+def set_order(mod_path, names):
+    """Keep the user's order of the options (names) in the state file; the default order (or no names) is not kept.
+    Also used after a mod was installed again, with the saved_order of the version it replaced. The files are put in
+    place anew by apply_options."""
+    state = load_state(mod_path)
+    if not names and ORDER not in state:
+        return
+    state.pop(ORDER, None)
+    options = sorted(scan_installed(mod_path, top_only=True), key=lambda o: o.place)
+    default = [o.folder for o in options]
+    order = merge_order(names, default, option_sources(mod_path))
+    if order != default:
+        state[ORDER] = order
+    save_state(mod_path, state)
 
 
 def installed_options(mod_path):
@@ -2462,7 +2519,7 @@ def mod_preview(mod_path):
         src = cover
         if cover is None or not cover.is_cover:
             # without a dedicated cover option, prefer the image of an enabled option
-            src = next((o for o in on if o.image), cover)
+            src = next((o for o in sorted(on, key=lambda o: o.place) if o.image), cover)
         if src is None and len(real) == 1:
             src = real[0]
         if src is not None:
@@ -2741,9 +2798,25 @@ def locked_added(mod_path, source):
 
 
 def _deletable(mod_path, names):
-    """[(option name, storage folder)] of names that are options of the mod and turned off."""
+    """[(option name, storage folder)] of names that are options of the mod and turned off, or dividers."""
     want = set(names) - set(load_state(mod_path)["enabled"])
-    return [(o.folder, o.dir) for o in scan_installed(mod_path) if o.kind == "option" and o.folder in want]
+    return [(o.folder, o.dir) for o in scan_installed(mod_path)
+            if o.kind in ("option", "header") and o.folder in want]
+
+
+def emptied_headers(options, names):
+    """Names of the dividers left without an option below them (up to the next divider) once the options called names
+    are deleted. A divider that has none now (a title line) is not one of them. options: in list order."""
+    gone, out = set(names), []
+    header, rows = None, []
+    for o in list(options) + [None]:
+        if o is not None and o.kind == "option":
+            rows.append(o.folder)
+        elif o is None or o.kind == "header":
+            if header is not None and rows and gone.issuperset(rows):
+                out.append(header)
+            header, rows = o.folder if o is not None else None, []
+    return out
 
 
 def options_size(mod_path, names):
@@ -2773,7 +2846,8 @@ def _clear_readonly(func, path, _exc):
 def delete_options(mod_path, names):
     """Delete the storage folders of these options to free space. Returns (deleted names, locked names).
 
-    Only options that are turned off are deleted: an enabled option's files are deployed at the top of the mod.
+    Only options that are turned off, and dividers, are deleted: an enabled option's files are deployed at the top of
+    the mod.
     Each folder is first renamed and renamed back (as locked_added) to find files the running game holds; if any
     is held, nothing is deleted. Their names are listed in the state ("deleted"; to get them back the mod is
     installed again) and their sources forgotten. The folder table ("dirs") keeps their rows, so add_options does
@@ -2852,7 +2926,7 @@ def carry_deleted(mod_path, old, again=False):
     that are not options of the new version stay listed. With again, the new version's options of those names that
     are turned off are deleted (delete_options), so they are listed too. Returns the names deleted."""
     names = [x for x in old if isinstance(x, str) and x]
-    present = set(o.folder for o in scan_installed(mod_path) if o.kind == "option")
+    present = set(o.folder for o in scan_installed(mod_path) if o.kind in ("option", "header"))
     state = load_state(mod_path)
     state["deleted"] = sorted(set(n for n in names if n not in present), key=natural_key)
     save_state(mod_path, state)
@@ -3256,7 +3330,8 @@ def look_paks(mod_path):
     last = 0
     if is_managed(mod_path):
         root = options_root(mod_path)
-        on = set(load_state(mod_path)["enabled"])
+        state = load_state(mod_path)
+        on = set(state["enabled"])
         table = option_names(mod_path)
         try:
             with os.scandir(root) as entries:
@@ -3283,6 +3358,9 @@ def look_paks(mod_path):
             infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in folders)
             key = added_order_key(sources, [(table.get(f, f), i) for f, i in infos.items()])
             order.sort(key=lambda f: key(table.get(f, f), infos[f]))
+            if saved_order(state):
+                default = sorted((table.get(f, f) for f in infos), key=lambda n: key(n, None))
+                order.sort(key=lambda f, at=merge_order(saved_order(state), default, sources): at.index(table.get(f, f)))
         for k, f in enumerate(order, 1):
             paks += [(os.path.join(root, f, n), k, n) for n in have[f]]
         last = len(order) + 1

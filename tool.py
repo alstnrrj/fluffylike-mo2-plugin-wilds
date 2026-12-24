@@ -1652,6 +1652,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             # take the values out first, then delete the window (otherwise it stays until MO2 closes)
             ok = run_dialog(dlg)
             enabled = dlg.enabled() if ok else None
+            order = dlg.order() if ok else None
             deleted = list(dlg.deleted)
             dlg.deleteLater()
             if deleted:
@@ -1663,6 +1664,9 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                     self._refresh_later()
                 return False
             try:
+                if order is not None:
+                    core.set_order(path, order)
+                    log("options moved", name, order or "default order")
                 rep = core.apply_options(path, enabled)
             except Exception:
                 # part of the files changed (the state lists what is really there): MO2 still has to be told

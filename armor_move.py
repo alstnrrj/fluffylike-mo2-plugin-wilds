@@ -759,7 +759,9 @@ def edits(sc, op, data):
     """[(byte offset, new bytes)] for the texts inside a file that follows a row to a new armor: the paths of the
     mod's own files that move with the same row; of a json under reframework/data, the row's part names.
     Paths of game files and of other armors stay. A female avp that pointed to the male avp of its own old
-    number points to the one of the new number, even when the mod has no such file (the game's avp do the same)."""
+    number points to the one of the new number, even when the mod has no such file (the game's avp do the same).
+    The object name in a prefab ("ch03_008_0012") stays, except when the row has reframework/data files: the scripts
+    look for those by that name."""
     f, line, new = op.f, sc.lines[op.line], tuple(op.new.split("_"))
     out = []
     if f.area == "data":
@@ -784,6 +786,12 @@ def edits(sc, op, data):
                 after = renumber(plain, f.nums, new)
         if after is not None and after != plain and len(after) == len(plain):
             out.append((at + 2 * (len(text) - len(plain)), after.encode("utf-16le")))
+    if f.area == "prefab" and any(g.area == "data" and op.line in g.lines for g in sc.files.values()):
+        name = f.key.rpartition("/")[2].partition(".")[0]
+        for m in _TEXT.finditer(data):
+            text = m.group().decode("utf-16le")
+            if text.lower() == name:
+                out.append((m.start(), renumber(text, f.nums, new).encode("utf-16le")))
     return out
 
 

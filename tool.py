@@ -215,9 +215,10 @@ def armor_overlap_text(found, names):
         "If an overlap is on purpose, select that mod in the Preview tab and click 'Turn off alert'.")
 
 
-def pak_plan(organizer, failed=None):
-    """[(real pak path, name shown inside pak_mods)]. If a failed list is given, the mods left out as unreadable go there."""
-    return core.plan_pak_mappings(active_mod_paths(organizer), failed)
+def pak_plan(organizer, failed=None, numbered=None):
+    """[(real pak path, name shown inside pak_mods)]. If a failed list is given, the mods left out as unreadable go
+    there; if a numbered list is given, the mods with numbered paks (core.plan_pak_mappings)."""
+    return core.plan_pak_mappings(active_mod_paths(organizer), failed, numbered)
 
 
 def _read_pak_limit(organizer):
@@ -281,12 +282,15 @@ def empty_image(organizer):
     return pix if pix is not None else game_icon(organizer)
 
 
-def pak_status(organizer):
+def pak_status(organizer, numbered=None):
     """(pak count, names of the mods left out as unreadable). The count includes the paks mods hold in pak_mods
-    (core.pak_mods_paks)."""
+    (core.pak_mods_paks). If a numbered list is given, what numbered_pak_mods returns is added to it."""
     _read_pak_limit(organizer)
     failed = []
-    plan = pak_plan(organizer, failed)
+    odd = []
+    plan = pak_plan(organizer, failed, odd)
+    if numbered is not None:
+        numbered += [(os.path.basename(p.rstrip("\\/")), names) for p, names in odd]
     count = len(plan) + len(core.pak_mods_paks(active_mod_paths(organizer)))
     return count, [os.path.basename(p.rstrip("\\/")) for p, _why in failed]
 
@@ -1869,7 +1873,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
     def __init__(self):
         super().__init__()
         self._organizer = None
-        self._cached = None            # (time measured, (pak count, mods left out))
+        self._cached = None            # (time measured, (pak count, mods left out), numbered_pak_mods)
         self._armor = None             # armor_status, kept until something changes
         global diagnose_instance
         diagnose_instance = self
@@ -1931,12 +1935,13 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         now = time.monotonic()
         if self._cached is not None and now - self._cached[0] < 2.0:
             return self._cached[1]
+        numbered = []
         try:
-            value = pak_status(self._organizer)
+            value = pak_status(self._organizer, numbered)
         except Exception:
             log_exc("diagnose")
             value = (0, [])
-        self._cached = (now, value)
+        self._cached = (now, value, numbered)
         return value
 
     def _count(self):
@@ -2017,11 +2022,9 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             return []
 
     def _numbered(self):
-        try:
-            return numbered_pak_mods(self._organizer)
-        except Exception:
-            log_exc("diagnose numbered")
-            return []
+        """numbered_pak_mods, from the same look into the mods as _status."""
+        self._status()
+        return self._cached[2]
 
     def shortDescription(self, key):
         if key == PROBLEM_ARMOR_OVERLAP:

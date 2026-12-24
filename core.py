@@ -3134,16 +3134,6 @@ def longest_option_path(mod_path, options):
     return best
 
 
-def _has_content(base, names):
-    """Whether an option folder (its top-level names) holds files to install, as Option.kind == 'option':
-    anything other than modinfo.ini and top-level images."""
-    for n in names:
-        low = n.lower()
-        if os.path.isdir(os.path.join(base, n)) or (low != "modinfo.ini" and not low.endswith(IMAGE_EXTS)):
-            return True
-    return False
-
-
 def _pak_dirs(mod_path):
     """Folders whose top-level paks are the mod's paks: [(folder, prefix shown before the name)].
     The mod folder itself, and for a managed mod every option folder (enabled or not). A folder without paks
@@ -3169,14 +3159,7 @@ def _numbered_mod_pak(folder, name):
 def numbered_paks(mod_path):
     """Numbered mod paks of the mod (re_chunk_000...patch_NNN.pak), by name. For a managed mod they are shown
     as 'option folder\\name'."""
-    out = []
-    for folder, prefix in _pak_dirs(mod_path):
-        try:
-            names = sorted(os.listdir(folder), key=natural_key)
-        except OSError:
-            continue
-        out += [prefix + n for n in names if _numbered_mod_pak(folder, n)]
-    return out
+    return look_paks(mod_path)[1]
 
 
 def game_folder_mod_paks(game_dir):
@@ -3223,48 +3206,63 @@ def top_paks(mod_path):
                    and os.path.isfile(os.path.join(mod_path, n))), key=natural_key)
 
 
+def look_paks(mod_path):
+    """(mod_paks, numbered_paks) of one mod, from one look into its folders.
+
+    This runs for every enabled mod each time the warnings are worked out. So each option folder is listed once, only
+    its top level, and modinfo.ini is read only when two or more enabled options have paks (it sets their order).
+    """
+    paks, numbered = [], []
+    last = 0
+    if is_managed(mod_path):
+        root = options_root(mod_path)
+        on = set(load_state(mod_path)["enabled"])
+        table = option_names(mod_path)
+        try:
+            with os.scandir(root) as entries:
+                folders = sorted((e.name for e in entries if not is_extras(e.name) and e.is_dir()), key=natural_key)
+        except OSError:
+            folders = []
+        have = {}                           # enabled option folder -> its paks
+        for f in folders:
+            base = os.path.join(root, f)
+            try:
+                with os.scandir(base) as entries:
+                    names = sorted((e.name for e in entries if e.name.lower().endswith(".pak") and e.is_file()),
+                                   key=natural_key)
+            except OSError:
+                continue
+            numbered += [table.get(f, f) + "\\" + n for n in names if _numbered_mod_pak(base, n)]
+            names = [n for n in names if not is_numbered_pak_name(n)]
+            if names and table.get(f, f) in on:
+                have[f] = names
+        order = list(have)
+        if len(order) > 1:
+            sources = option_sources(mod_path)
+            # the bundle names of all the mod's options place the added ones (added_order_key)
+            infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in (folders if sources else order))
+            key = added_order_key(sources, [(table.get(f, f), i) for f, i in infos.items()])
+            order.sort(key=lambda f: key(table.get(f, f), infos[f]))
+        for k, f in enumerate(order, 1):
+            paks += [(os.path.join(root, f, n), k, n) for n in have[f]]
+        last = len(order) + 1
+    try:
+        names = sorted(os.listdir(mod_path), key=natural_key)
+    except OSError:
+        names = []
+    numbered += [n for n in names if _numbered_mod_pak(mod_path, n)]
+    return paks + [(os.path.join(mod_path, n), last, n) for n in top_paks(mod_path)], numbered
+
+
 def mod_paks(mod_path):
     """Paks of one mod to send to pak_mods: [(real path, option order, original name)].
 
     A managed mod gives the paks of its enabled options, then those at its top (put there by hand: they win); any
-    other mod gives its top-level paks.
+    other mod gives its top-level paks. The option order counts only the options with paks.
     Names the game reads directly (re_chunk_000...patch_NNN.pak) are skipped, at the top of a plain mod and in
     options alike (they are renamed at install or by the warning's fix).
     """
-    out = []
-    if is_managed(mod_path):
-        # Only the enabled option folders, and only their top level, are read: this runs for every mod each time
-        # the warnings are worked out. Same result as enabled_options() and Option.paks, without reading every
-        # file and modinfo.ini of every option.
-        root = options_root(mod_path)
-        on = set(load_state(mod_path)["enabled"])
-        table = option_names(mod_path)
-        sources = option_sources(mod_path)
-        try:
-            folders = [f for f in os.listdir(root) if (sources or table.get(f, f) in on) and not is_extras(f)
-                       and os.path.isdir(os.path.join(root, f))]
-        except OSError:
-            folders = []
-        infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in folders)
-        key = added_order_key(sources, [(table.get(f, f), i) for f, i in infos.items()])
-        folders = sorted((f for f in folders if table.get(f, f) in on), key=lambda f: key(table.get(f, f), infos[f]))
-        k = 0
-        for folder in folders:
-            base = os.path.join(root, folder)
-            try:
-                names = os.listdir(base)
-            except OSError:
-                continue
-            if not _has_content(base, names):
-                continue                    # image or divider only: not an option that can be on
-            k += 1
-            for p in sorted((n for n in names if n.lower().endswith(".pak") and not is_numbered_pak_name(n)
-                             and os.path.isfile(os.path.join(base, n))), key=natural_key):
-                out.append((os.path.join(base, p), k, p))
-        last = k + 1
-    else:
-        last = 0
-    return out + [(os.path.join(mod_path, n), last, n) for n in top_paks(mod_path)]
+    return look_paks(mod_path)[0]
 
 
 def exe_icon(path):
@@ -3369,22 +3367,25 @@ def pak_target_name(mod_index, opt_index, pak_index, name):
     return "%03d_%03d_%02d_%s.pak" % (mod_index, opt_index, pak_index, stem)
 
 
-def plan_pak_mappings(mod_paths, failed=None):
+def plan_pak_mappings(mod_paths, failed=None, numbered=None):
     """Active mod folders ordered from lowest priority -> [(real path, name inside pak_mods)].
 
     A later (higher priority) mod gets a later name, so it is read later and wins.
     If reading one mod fails, only that mod is left out (so one mod does not drop them all).
     If a failed list is given, the left-out mods are added to it as (folder, error text).
+    If a numbered list is given, the mods with numbered paks are added to it as (folder, numbered_paks).
     """
     out = []
     idx = 0
     for mp in mod_paths:
         try:
-            paks = mod_paks(mp)
+            paks, odd = look_paks(mp)
         except Exception as e:
             if failed is not None:
                 failed.append((mp, "%s: %s" % (type(e).__name__, e)))
             continue
+        if odd and numbered is not None:
+            numbered.append((mp, odd))
         if not paks:
             continue
         idx += 1

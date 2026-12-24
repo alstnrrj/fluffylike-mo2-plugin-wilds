@@ -1212,8 +1212,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
                                  % ", ".join(EQUIP_LANGUAGES), "auto"),
             mobase.PluginSetting("map_paks", "Make mod paks appear in the pak_mods folder", True),
             mobase.PluginSetting("map_re_data", "Gather the mods' reframework\\data files into one folder and make it "
-                                 "appear as the game's reframework\\data. Files mods make under natives while the game "
-                                 "runs are kept in fluffylike_natives instead of overwrite", True),
+                                 "appear as the game's reframework\\data. New natives files in overwrite are moved to "
+                                 "fluffylike_natives and shown to the game from there", True),
             mobase.PluginSetting("map_ref_settings", "Keep REFramework's own settings (menu key and so on) in "
                                  "fluffylike_ref, shared by every profile, and make them appear in the game folder. Its logs and crash "
                                  "dumps are kept in fluffylike_ref\\logs instead of overwrite",
@@ -2035,7 +2035,7 @@ class ReDataDialog(QtWidgets.QDialog):
 
         # mod data: reframework\data of script mods
         box, self.data_path, self.data_count = self._folder_box(
-            lay, tr("Mod data"), tr("Settings and presets of REFramework script mods (reframework\\data). Gathered from the active mods when the game starts"),
+            lay, tr("Mod data"), tr("Settings and presets of REFramework script mods (reframework\\data). Gathered from the active mods; what the game saves stays here too"),
             self._merged)
         self.sep_label = QtWidgets.QLabel()
         self.sep_label.setWordWrap(True)
@@ -2051,7 +2051,7 @@ class ReDataDialog(QtWidgets.QDialog):
 
         # files script mods made under natives while the game ran
         self.made_box, self.made_path, self.made_count = self._folder_box(
-            lay, tr("Files made by the game"), tr("Files script mods made while the game ran (natives). Moved here from overwrite"),
+            lay, tr("natives files"), tr("New game files that appeared in overwrite (natives), moved here"),
             self._made)
 
         # REFramework's own settings (re2_fw_config.txt ...)

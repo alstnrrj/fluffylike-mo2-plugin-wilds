@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "เปิดโฟลเดอร์ข้อมูลได้จาก Tools ที่ด้านบนของ MO2 > %s",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "ม็อดที่เปิดอยู่มี pak %d ไฟล์ pak ที่เกิน %d อาจไม่ถูกนำไปใช้ในเกม ลดม็อดหรือตัวเลือกที่มี pak",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "ติดตั้ง REFramework nightly ล่าสุดจาก GitHub เป็นม็อด และย้อนกลับเป็นเวอร์ชันก่อนหน้าได้",
-  "Fluffylike: REFramework install or update": "Fluffylike: ติดตั้งหรืออัปเดต REFramework",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: อัปเดต REFramework และรายการอุปกรณ์",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework และรายการอุปกรณ์",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "ติดตั้ง REFramework nightly ล่าสุดจาก GitHub หรือย้อนกลับเป็นเวอร์ชันก่อนหน้า",
   "Checking GitHub...": "กำลังตรวจสอบ GitHub...",
   "Install": "ติดตั้ง",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "อาวุธเดิมมีการเคลื่อนไหวเฉพาะ แต่อาวุธที่เลือกไม่ใช้ รูปร่างหรือแสงที่เปลี่ยนตอนชักอาวุธอาจหายไปหรือค้างอยู่",
   "%s shared effects": "เอฟเฟกต์ร่วม: %s",
   "%s shared sound": "เสียงร่วม: %s",
-  "Fluffylike: equipment tables": "Fluffylike: ตารางอุปกรณ์",
+  "Equipment list": "รายการอุปกรณ์",
   "Update": "อัปเดต",
-  "⬆ New tables are available": "⬆ มีตารางใหม่",
-  "The new tables need a newer version of Fluffylike.": "ตารางใหม่ต้องใช้ Fluffylike เวอร์ชันที่ใหม่กว่า",
-  "Updated. Restart MO2 to use the new tables.": "อัปเดตแล้ว เริ่ม MO2 ใหม่เพื่อใช้ตารางใหม่",
+  "⬆ A new equipment list is available": "⬆ มีรายการอุปกรณ์ใหม่",
+  "The new equipment list needs a newer version of Fluffylike.": "รายการอุปกรณ์ใหม่ต้องใช้ Fluffylike เวอร์ชันที่ใหม่กว่า",
+  "Updated. Restart MO2 to use the new equipment list.": "อัปเดตแล้ว เริ่ม MO2 ใหม่เพื่อใช้รายการอุปกรณ์ใหม่",
   "Downloading...": "กำลังดาวน์โหลด...",
-  "Fluffylike: update equipment tables": "Fluffylike: อัปเดตตารางอุปกรณ์",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "ดาวน์โหลดชื่อและรายการไฟล์ของชุดเกราะ อาวุธ และทรงผมใหม่จาก GitHub",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "มีอุปกรณ์บางชิ้นไม่อยู่ในตารางอุปกรณ์ อัปเดตตารางได้จากเมนูเครื่องมือ"
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "มีอุปกรณ์บางชิ้นที่ไม่ทราบชื่อ อัปเดตรายการอุปกรณ์ได้จากเมนูเครื่องมือ"
 }

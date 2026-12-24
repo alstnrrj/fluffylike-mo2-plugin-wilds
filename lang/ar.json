@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "يمكنك فتح مجلد البيانات من قائمة Tools أعلى MO2 > %s.",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "تحتوي المودات المفعّلة على %d من ملفات pak، لذا قد لا تُطبَّق ملفات pak بعد %d على اللعبة. قلّل المودات أو الخيارات التي تحتوي على ملفات pak.",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "يثبّت أحدث إصدار nightly من REFramework من GitHub كمود، ويمكنه إرجاع الإصدار السابق.",
-  "Fluffylike: REFramework install or update": "Fluffylike: تثبيت REFramework أو تحديثه",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: تحديث REFramework وقائمة العتاد",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework وقائمة العتاد",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "يثبّت أحدث إصدار nightly من REFramework من GitHub، أو يُرجع الإصدار السابق.",
   "Checking GitHub...": "جارٍ التحقق من GitHub...",
   "Install": "تثبيت",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "للسلاح الأصلي حركة خاصة لا يستخدمها السلاح المختار. الأشكال أو الأضواء التي تتغير عند السحب قد تختفي أو تبقى مضاءة.",
   "%s shared effects": "مؤثرات مشتركة: %s",
   "%s shared sound": "صوت مشترك: %s",
-  "Fluffylike: equipment tables": "Fluffylike: جداول العتاد",
+  "Equipment list": "قائمة العتاد",
   "Update": "تحديث",
-  "⬆ New tables are available": "⬆ تتوفر جداول جديدة",
-  "The new tables need a newer version of Fluffylike.": "تتطلب الجداول الجديدة إصدارًا أحدث من Fluffylike.",
-  "Updated. Restart MO2 to use the new tables.": "تم التحديث. أعد تشغيل MO2 لاستخدام الجداول الجديدة.",
+  "⬆ A new equipment list is available": "⬆ تتوفر قائمة عتاد جديدة",
+  "The new equipment list needs a newer version of Fluffylike.": "تتطلب قائمة العتاد الجديدة إصدارًا أحدث من Fluffylike.",
+  "Updated. Restart MO2 to use the new equipment list.": "تم التحديث. أعد تشغيل MO2 لاستخدام قائمة العتاد الجديدة.",
   "Downloading...": "جارٍ التنزيل...",
-  "Fluffylike: update equipment tables": "Fluffylike: تحديث جداول العتاد",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "ينزّل من GitHub أسماء الدروع والأسلحة وتسريحات الشعر الجديدة وقوائم ملفاتها.",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "بعض العتاد غير موجود في جداول العتاد. حدّث الجداول من قائمة الأدوات."
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "بعض العتاد غير معروف الاسم. حدّث قائمة العتاد من قائمة الأدوات."
 }

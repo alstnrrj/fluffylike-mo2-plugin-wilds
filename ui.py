@@ -585,7 +585,7 @@ def show_outfits(label, outfits, names):
 
 def new_equipment_label():
     """The line under the armor, weapon and hairstyle lines when the tables do not have one of them."""
-    label = QtWidgets.QLabel(tr("Some equipment is not in the equipment tables. Update them from the Tools menu."))
+    label = QtWidgets.QLabel(tr("Some equipment has no known name. Update the equipment list from the Tools menu."))
     label.setWordWrap(True)
     label.setStyleSheet("QLabel { color: %s; }" % NOTE_WARN)
     label.setVisible(False)

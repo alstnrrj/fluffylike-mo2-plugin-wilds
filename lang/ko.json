@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "데이터 폴더는 MO2 상단의 도구 → %s에서 열 수 있습니다.",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "켜 둔 모드 pak이 %d개라, %d개를 넘는 pak은 게임에 적용되지 않을 수 있습니다. pak이 든 모드나 옵션을 줄여 주세요.",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "GitHub의 최신 REFramework 나이틀리를 모드로 설치하고, 이전 버전으로 되돌릴 수 있습니다.",
-  "Fluffylike: REFramework install or update": "Fluffylike: REFramework 설치·업데이트",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: REFramework·장비 목록 업데이트",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework·장비 목록",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "GitHub의 최신 REFramework 나이틀리를 설치하거나 이전 버전으로 되돌린다.",
   "Checking GitHub...": "GitHub을 확인하는 중...",
   "Install": "설치",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "기존 무기는 전용 동작을 쓰지만 고른 무기는 그 동작을 쓰지 않습니다. 발도할 때 바뀌는 모양이나 빛이 사라지거나 계속 켜질 수 있습니다.",
   "%s shared effects": "%s 공용 이펙트",
   "%s shared sound": "%s 공용 사운드",
-  "Fluffylike: equipment tables": "Fluffylike: 장비 표",
+  "Equipment list": "장비 목록",
   "Update": "업데이트",
-  "⬆ New tables are available": "⬆ 새 장비 표가 있습니다",
-  "The new tables need a newer version of Fluffylike.": "새 장비 표를 쓰려면 새 버전의 Fluffylike가 필요합니다.",
-  "Updated. Restart MO2 to use the new tables.": "업데이트했습니다. MO2를 다시 시작하면 적용됩니다.",
+  "⬆ A new equipment list is available": "⬆ 새 장비 목록이 있습니다",
+  "The new equipment list needs a newer version of Fluffylike.": "새 장비 목록을 쓰려면 새 버전의 Fluffylike가 필요합니다.",
+  "Updated. Restart MO2 to use the new equipment list.": "업데이트했습니다. MO2를 다시 시작하면 적용됩니다.",
   "Downloading...": "받는 중...",
-  "Fluffylike: update equipment tables": "Fluffylike: 장비 표 업데이트",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "새 방어구·무기·머리 모양의 이름과 파일 목록을 GitHub에서 받는다.",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "장비 표에 없는 장비가 있습니다. 도구 메뉴에서 장비 표를 업데이트하세요."
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "이름을 알 수 없는 장비가 있습니다. 도구 메뉴에서 장비 목록을 업데이트하세요."
 }

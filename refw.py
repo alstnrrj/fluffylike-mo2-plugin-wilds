@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""The 'REFramework install or update' entry in the tools menu: installs the latest REFramework nightly from GitHub
-into an MO2 mod, keeps the previous version and can put it back."""
+"""The update entry in the tools menu: installs the latest REFramework nightly from GitHub into an MO2 mod, keeps the
+previous version and can put it back. Its window also updates the equipment list (tables_ui.py)."""
 import datetime
 import json
 import os
@@ -235,9 +235,12 @@ class RefDialog(QtWidgets.QDialog):
         self._known = {}            # commit -> nightly number
         self._latest = None         # (number, commit, url)
         self._current = None        # nightly number of the installed dll
-        self.setWindowTitle(tr("Fluffylike: REFramework"))
+        self.setWindowTitle(tr("Fluffylike: REFramework and equipment list"))
         self.setMinimumWidth(460)
-        lay = QtWidgets.QVBoxLayout(self)
+        whole = QtWidgets.QVBoxLayout(self)
+        box = QtWidgets.QGroupBox("REFramework")
+        whole.addWidget(box)
+        lay = QtWidgets.QVBoxLayout(box)
         # one bold status line, then the versions lined up in a grid, then a note about the game folder
         self.status = QtWidgets.QLabel(tr("Checking GitHub..."))
         font = self.status.font()
@@ -272,8 +275,14 @@ class RefDialog(QtWidgets.QDialog):
         row.addWidget(self.install_btn)
         row.addWidget(self.revert_btn)
         row.addStretch(1)
-        row.addWidget(close_btn)
         lay.addLayout(row)
+        from .tables_ui import TablesPanel      # not at the top: it takes fetch from this module
+        self.tables = TablesPanel()
+        whole.addWidget(self.tables)
+        row = QtWidgets.QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(close_btn)
+        whole.addLayout(row)
         self.install_btn.setEnabled(False)
         self.revert_btn.setVisible(False)
         QtCore.QTimer.singleShot(0, self.check)
@@ -287,6 +296,7 @@ class RefDialog(QtWidgets.QDialog):
             log_exc("reframework: check latest")
             self._latest = None
         self.show_state()
+        self.tables.check()
 
     def _in_game_folder(self):
         """Whether a dinput8.dll sits in the real game folder (put there by hand, outside MO2)."""
@@ -522,7 +532,7 @@ class RefDialog(QtWidgets.QDialog):
 
 
 class FluffylikeRefTool(mobase.IPluginTool):
-    """The 'REFramework install or update' entry in the tools menu."""
+    """The entry in the tools menu that installs and updates REFramework and updates the equipment list."""
 
     def __init__(self, main_tool):
         super().__init__()
@@ -561,10 +571,12 @@ class FluffylikeRefTool(mobase.IPluginTool):
         return wilds_only()
 
     def displayName(self):
-        return tr("Fluffylike: REFramework install or update")
+        return tr("Fluffylike: update REFramework and equipment list")
 
     def tooltip(self):
-        return tr("Installs the latest REFramework nightly from GitHub, or puts the previous version back.")
+        return tr("Installs the latest REFramework nightly from GitHub, or puts the previous version back.") \
+            + " " \
+            + tr("Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.")
 
     def icon(self):
         return QtGui.QIcon()

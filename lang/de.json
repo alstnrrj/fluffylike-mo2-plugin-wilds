@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "Sie können den Datenordner oben in MO2 über Werkzeuge > %s öffnen.",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "Die aktivierten Mods haben %d Paks, daher werden Paks über %d hinaus im Spiel eventuell nicht angewendet. Reduzieren Sie die Mods oder Optionen, die Paks enthalten.",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "Installiert den neuesten REFramework-Nightly-Build von GitHub in eine Mod und kann die vorherige Version wiederherstellen.",
-  "Fluffylike: REFramework install or update": "Fluffylike: REFramework installieren oder aktualisieren",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: REFramework und Ausrüstungsliste aktualisieren",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework und Ausrüstungsliste",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "Installiert den neuesten REFramework-Nightly-Build von GitHub oder stellt die vorherige Version wieder her.",
   "Checking GitHub...": "GitHub wird geprüft...",
   "Install": "Installieren",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "Die ursprüngliche Waffe hat eine eigene Bewegung, die die gewählte Waffe nicht nutzt. Formen oder Lichter, die sich beim Ziehen ändern, können fehlen oder an bleiben.",
   "%s shared effects": "Gemeinsame Effekte: %s",
   "%s shared sound": "Gemeinsamer Sound: %s",
-  "Fluffylike: equipment tables": "Fluffylike: Ausrüstungstabellen",
+  "Equipment list": "Ausrüstungsliste",
   "Update": "Aktualisieren",
-  "⬆ New tables are available": "⬆ Neue Tabellen sind verfügbar",
-  "The new tables need a newer version of Fluffylike.": "Die neuen Tabellen benötigen eine neuere Version von Fluffylike.",
-  "Updated. Restart MO2 to use the new tables.": "Aktualisiert. Starten Sie MO2 neu, um die neuen Tabellen zu verwenden.",
+  "⬆ A new equipment list is available": "⬆ Eine neue Ausrüstungsliste ist verfügbar",
+  "The new equipment list needs a newer version of Fluffylike.": "Die neue Ausrüstungsliste benötigt eine neuere Version von Fluffylike.",
+  "Updated. Restart MO2 to use the new equipment list.": "Aktualisiert. Starten Sie MO2 neu, um die neue Ausrüstungsliste zu verwenden.",
   "Downloading...": "Wird heruntergeladen...",
-  "Fluffylike: update equipment tables": "Fluffylike: Ausrüstungstabellen aktualisieren",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Lädt die Namen und Dateilisten neuer Rüstungen, Waffen und Frisuren von GitHub herunter.",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "Einige Ausrüstung fehlt in den Ausrüstungstabellen. Aktualisieren Sie die Tabellen über das Menü „Werkzeuge“."
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "Der Name einiger Ausrüstung ist nicht bekannt. Aktualisieren Sie die Ausrüstungsliste über das Menü „Werkzeuge“."
 }

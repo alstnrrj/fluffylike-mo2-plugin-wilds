@@ -1,26 +1,25 @@
 # -*- coding: utf-8 -*-
-"""The 'update equipment tables' entry in the tools menu: gets newer equipment tables (tables.py) from GitHub, so that
-equipment a game update added needs no new version of the plugin. GitHub is read only while its window is open."""
-import mobase
-from PyQt6 import QtCore, QtGui, QtWidgets
+"""The equipment list part of the update window (refw.RefDialog): gets newer equipment tables (tables.py) from GitHub,
+so that equipment a game update added needs no new version of the plugin. GitHub is read only while the window is
+open. The user sees "equipment list"; the code and the branch on GitHub say tables."""
+from PyQt6 import QtWidgets
 
-from . import i18n, tables
-from .common import AUTHOR, MASTER_NAME, VERSION, log, log_exc, wilds_only
+from . import tables
+from .common import log, log_exc
 from .i18n import tr
 from .refw import Cancelled, fetch
-from .ui import run_dialog
 
 # the branch "tables" of the plugin's public repository holds the info file and the zip (dev\build_tables.py)
 URL = "https://raw.githubusercontent.com/alstnrrj/fluffylike-mo2-plugin-wilds/tables/"
 ZIP = "tables.zip"
 
 
-class TablesDialog(QtWidgets.QDialog):
+class TablesPanel(QtWidgets.QGroupBox):
+    """check() is called by the window, after its own check."""
+
     def __init__(self, parent=None):
-        super().__init__(parent)
+        super().__init__(tr("Equipment list"), parent)
         self._info = None           # the info file on GitHub
-        self.setWindowTitle(tr("Fluffylike: equipment tables"))
-        self.setMinimumWidth(420)
         lay = QtWidgets.QVBoxLayout(self)
         self.status = QtWidgets.QLabel(tr("Checking GitHub..."))
         font = self.status.font()
@@ -41,19 +40,17 @@ class TablesDialog(QtWidgets.QDialog):
         self.get_btn = QtWidgets.QPushButton(tr("Update"))
         self.get_btn.clicked.connect(self.download)
         self.get_btn.setEnabled(False)
-        close_btn = QtWidgets.QPushButton(tr("Close"))
-        close_btn.clicked.connect(self.accept)
         row.addWidget(self.get_btn)
         row.addStretch(1)
-        row.addWidget(close_btn)
         lay.addLayout(row)
-        QtCore.QTimer.singleShot(0, self.check)
 
     def _open(self, *_a):
-        """Closing the window stops the download (fetch's progress)."""
+        """Closing the window stops the download (fetch's progress). So does installing REFramework, which hides it."""
         return self.isVisible()
 
     def check(self):
+        if not self._open():
+            return
         try:
             self._info = tables.parse_info(fetch(URL + tables.INFO, self._open))
         except Cancelled:
@@ -70,9 +67,10 @@ class TablesDialog(QtWidgets.QDialog):
             text = tr("Could not check GitHub. Check fluffylike.log in the plugin folder.")
         elif self._info["date"] > ready:
             can = new = self._info["format"] == tables.FORMAT
-            text = tr("⬆ New tables are available") if new else tr("The new tables need a newer version of Fluffylike.")
+            text = tr("⬆ A new equipment list is available") if new else tr(
+                "The new equipment list needs a newer version of Fluffylike.")
         elif tables.restart_needed():
-            text = tr("Updated. Restart MO2 to use the new tables.")
+            text = tr("Updated. Restart MO2 to use the new equipment list.")
         else:
             text = tr("✔ Up to date")
             can = self._info["date"] == ready and self._info["format"] == tables.FORMAT
@@ -96,59 +94,3 @@ class TablesDialog(QtWidgets.QDialog):
             self.get_btn.setEnabled(True)
             return
         self.show_state()
-
-
-class FluffylikeTablesTool(mobase.IPluginTool):
-    """The 'update equipment tables' entry in the tools menu."""
-
-    def __init__(self):
-        super().__init__()
-        self._parent = None
-
-    def init(self, organizer):
-        i18n.init(organizer)
-        return True
-
-    def name(self):
-        return "Fluffylike Equipment Tables"
-
-    def master(self):
-        return MASTER_NAME
-
-    def localizedName(self):
-        return "Fluffylike Equipment Tables"     # plugin names stay English everywhere; descriptions are translated
-
-    def author(self):
-        return AUTHOR
-
-    def description(self):
-        return self.tooltip()
-
-    def version(self):
-        return mobase.VersionInfo(*VERSION)
-
-    def settings(self):
-        return []
-
-    def requirements(self):
-        return wilds_only()
-
-    def displayName(self):
-        return tr("Fluffylike: update equipment tables")
-
-    def tooltip(self):
-        return tr("Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.")
-
-    def icon(self):
-        return QtGui.QIcon()
-
-    def setParentWidget(self, widget):
-        self._parent = widget
-
-    def display(self):
-        try:
-            dlg = TablesDialog(self._parent)
-            run_dialog(dlg)
-            dlg.deleteLater()
-        except Exception:
-            log_exc("tables tool")

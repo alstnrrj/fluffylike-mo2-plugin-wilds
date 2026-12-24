@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "データフォルダーはMO2上部のツール → %sから開けます。",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "有効なModのpakが%d個あるため、%d個を超えるpakはゲームに適用されないことがあります。pakを含むModやオプションを減らしてください。",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "GitHubの最新REFramework nightlyをModとしてインストールし、以前のバージョンに戻すこともできる。",
-  "Fluffylike: REFramework install or update": "Fluffylike: REFrameworkのインストール・更新",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: REFramework・装備リストの更新",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework・装備リスト",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "GitHubの最新REFramework nightlyをインストールするか、以前のバージョンに戻す。",
   "Checking GitHub...": "GitHubを確認中...",
   "Install": "インストール",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "元の武器は専用モーションを使いますが、選んだ武器は使いません。抜刀時に変わる形や光が消えたり、点いたままになることがあります。",
   "%s shared effects": "%s共通エフェクト",
   "%s shared sound": "%s共通サウンド",
-  "Fluffylike: equipment tables": "Fluffylike: 装備データ",
+  "Equipment list": "装備リスト",
   "Update": "更新",
-  "⬆ New tables are available": "⬆ 新しい装備データがあります",
-  "The new tables need a newer version of Fluffylike.": "新しい装備データを使うには、新しいバージョンのFluffylikeが必要です。",
-  "Updated. Restart MO2 to use the new tables.": "更新しました。MO2を再起動すると適用されます。",
+  "⬆ A new equipment list is available": "⬆ 新しい装備リストがあります",
+  "The new equipment list needs a newer version of Fluffylike.": "新しい装備リストを使うには、新しいバージョンのFluffylikeが必要です。",
+  "Updated. Restart MO2 to use the new equipment list.": "更新しました。MO2を再起動すると適用されます。",
   "Downloading...": "ダウンロード中...",
-  "Fluffylike: update equipment tables": "Fluffylike: 装備データの更新",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "新しい防具・武器・髪型の名前とファイル一覧をGitHubからダウンロードする。",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "装備データにない装備があります。ツールメニューから装備データを更新してください。"
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "名前が不明な装備があります。ツールメニューから装備リストを更新してください。"
 }

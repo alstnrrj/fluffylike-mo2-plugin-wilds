@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "Puedes abrir la carpeta de datos desde Herramientas (arriba en MO2) > %s.",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "Los mods activados tienen %d paks, así que puede que los paks que superen %d no se apliquen al juego. Reduce los mods u opciones que contienen paks.",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "Instala en un mod la última versión nightly de REFramework desde GitHub y puede restaurar la versión anterior.",
-  "Fluffylike: REFramework install or update": "Fluffylike: instalar o actualizar REFramework",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: actualizar REFramework y la lista de equipo",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework y lista de equipo",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "Instala la última versión nightly de REFramework desde GitHub o restaura la versión anterior.",
   "Checking GitHub...": "Comprobando GitHub...",
   "Install": "Instalar",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "El arma original tiene un movimiento propio que el arma elegida no usa. Las formas o luces que cambian al desenvainar pueden perderse o quedar encendidas.",
   "%s shared effects": "Efectos comunes: %s",
   "%s shared sound": "Sonido común: %s",
-  "Fluffylike: equipment tables": "Fluffylike: tablas de equipo",
+  "Equipment list": "Lista de equipo",
   "Update": "Actualizar",
-  "⬆ New tables are available": "⬆ Hay tablas nuevas disponibles",
-  "The new tables need a newer version of Fluffylike.": "Las tablas nuevas necesitan una versión más reciente de Fluffylike.",
-  "Updated. Restart MO2 to use the new tables.": "Actualizado. Reinicia MO2 para usar las tablas nuevas.",
+  "⬆ A new equipment list is available": "⬆ Hay una nueva lista de equipo disponible",
+  "The new equipment list needs a newer version of Fluffylike.": "La nueva lista de equipo necesita una versión más reciente de Fluffylike.",
+  "Updated. Restart MO2 to use the new equipment list.": "Actualizado. Reinicia MO2 para usar la nueva lista de equipo.",
   "Downloading...": "Descargando...",
-  "Fluffylike: update equipment tables": "Fluffylike: actualizar las tablas de equipo",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "Descarga de GitHub los nombres y las listas de archivos de las armaduras, armas y peinados nuevos.",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "Hay equipo que no está en las tablas de equipo. Actualízalas desde el menú Herramientas."
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "No se conoce el nombre de parte del equipo. Actualiza la lista de equipo desde el menú Herramientas."
 }

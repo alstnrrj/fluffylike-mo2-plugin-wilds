@@ -84,7 +84,8 @@
   "You can open the data folder from Tools at the top of MO2 > %s.": "可以從 MO2 上方的 工具 → %s 開啟資料資料夾。",
   "The enabled mods have %d paks, so paks beyond %d may not be applied to the game. Reduce the mods or options that contain paks.": "已啟用的模組 pak 共 %d 個,超過 %d 個的 pak 可能不會套用到遊戲。請減少含有 pak 的模組或選項。",
   "Installs the latest REFramework nightly from GitHub into a mod, and can put the previous version back.": "從 GitHub 將最新的 REFramework nightly 安裝為模組,也可以還原到先前的版本。",
-  "Fluffylike: REFramework install or update": "Fluffylike: REFramework 安裝或更新",
+  "Fluffylike: update REFramework and equipment list": "Fluffylike: 更新 REFramework 和裝備清單",
+  "Fluffylike: REFramework and equipment list": "Fluffylike: REFramework 和裝備清單",
   "Installs the latest REFramework nightly from GitHub, or puts the previous version back.": "從 GitHub 安裝最新的 REFramework nightly,或還原到先前的版本。",
   "Checking GitHub...": "正在檢查 GitHub...",
   "Install": "安裝",
@@ -307,13 +308,12 @@
   "The original weapon has a motion of its own and the weapon picked does not use it. Shapes or lights that change when drawn may be lost or stay on.": "原武器使用專用動作，而所選武器不使用。拔刀時變化的外形或光效可能消失或一直亮著。",
   "%s shared effects": "%s通用特效",
   "%s shared sound": "%s通用音效",
-  "Fluffylike: equipment tables": "Fluffylike: 裝備資料表",
+  "Equipment list": "裝備清單",
   "Update": "更新",
-  "⬆ New tables are available": "⬆ 有新的裝備資料表",
-  "The new tables need a newer version of Fluffylike.": "新的裝備資料表需要更新版本的 Fluffylike。",
-  "Updated. Restart MO2 to use the new tables.": "已更新。重新啟動 MO2 後生效。",
+  "⬆ A new equipment list is available": "⬆ 有新的裝備清單",
+  "The new equipment list needs a newer version of Fluffylike.": "新的裝備清單需要更新版本的 Fluffylike。",
+  "Updated. Restart MO2 to use the new equipment list.": "已更新。重新啟動 MO2 後生效。",
   "Downloading...": "正在下載...",
-  "Fluffylike: update equipment tables": "Fluffylike: 更新裝備資料表",
   "Downloads the names and file lists of new armor, weapons and hairstyles from GitHub.": "從 GitHub 下載新防具、武器和髮型的名稱與檔案清單。",
-  "Some equipment is not in the equipment tables. Update them from the Tools menu.": "有裝備不在裝備資料表中。請從工具選單更新裝備資料表。"
+  "Some equipment has no known name. Update the equipment list from the Tools menu.": "有裝備的名稱未知。請從工具選單更新裝備清單。"
 }

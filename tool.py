@@ -661,6 +661,10 @@ class PreviewTab(QtWidgets.QWidget):
         self.desc.setWordWrap(True)
         self.desc.setTextFormat(Qt.TextFormat.PlainText)
         self.desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.by = QtWidgets.QLabel()            # version and author, a little apart from the description
+        self.by.setWordWrap(True)
+        self.by.setTextFormat(Qt.TextFormat.RichText)
+        self.by.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.button = QtWidgets.QPushButton(tr("Change options"))    # MO2's own button, as in the options window
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.button.clicked.connect(self._on_button)
@@ -668,10 +672,11 @@ class PreviewTab(QtWidgets.QWidget):
         lay.addWidget(self.image, 1)
         lay.addWidget(self.title)
         self.added = QtWidgets.QLabel()        # options added from other files: one line, the names on hover
-        self.gone = ui.faint_label(self)         # options deleted from this mod (right under the "+ Added" lines)
+        self.gone = ui.faint_label(self)         # options deleted from this mod (right of the "+ Added" ones)
         text = QtWidgets.QVBoxLayout()
         text.setSpacing(0)
         text.addWidget(self.desc)
+        text.addWidget(self.by)
         self.armor = ui.armor_label()           # the armors this mod's files change (blue)
         self.move_button = QtWidgets.QPushButton(tr("Move armor"))     # to the right of "Change options"
         self.move_button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -699,8 +704,12 @@ class PreviewTab(QtWidgets.QWidget):
         self.new_equipment = ui.new_equipment_label()
         text.addWidget(self.new_equipment)
         text.addWidget(self.armor_warn)
-        text.addWidget(self.added)
-        text.addWidget(self.gone)
+        counts = QtWidgets.QHBoxLayout()        # a hidden label takes no room, as with the buttons below
+        counts.setSpacing(12)
+        counts.addWidget(self.added)
+        counts.addWidget(self.gone)
+        counts.addStretch(1)
+        text.addLayout(counts)
         lay.addLayout(text)
         buttons = QtWidgets.QHBoxLayout()       # a hidden button takes no room: the other one sits at the left
         buttons.addWidget(self.button)
@@ -771,6 +780,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.image.setToolTip("")
             self.title.setText("")
             self.desc.setText("")
+            self.by.setVisible(False)
             self.added.setVisible(False)
             self.gone.setVisible(False)
             self.button.setVisible(False)
@@ -791,12 +801,12 @@ class PreviewTab(QtWidgets.QWidget):
         self._can_image = bool(info["managed"] and core.can_set_preview(mod.absolutePath()))
         self.image.setToolTip(tr("Right-click: change image") if self._can_image else "")
         self.title.setText(mod.name())
-        lines = [info["description"]] if info["description"] else []
-        extra = [tr(label) % info[k] for k, label in (("version", "Version %s"), ("author", "Author %s")) if info[k]]
-        if extra:
-            lines.append(" · ".join(extra))
-        self.desc.setText("\n".join(lines))
-        self.desc.setVisible(bool(lines))
+        self.desc.setText(info["description"] or "")
+        self.desc.setVisible(bool(info["description"]))
+        by = ui.by_html(info["version"], info["author"])
+        self.by.setText(by)
+        self.by.setContentsMargins(0, 6 if info["description"] else 0, 0, 0)
+        self.by.setVisible(bool(by))
         self._show_armors(mod)
         groups = core.added_names(mod.absolutePath()) if info["managed"] else []
         n = sum(len(names) for _s, names in groups)

@@ -3,6 +3,7 @@
 import html
 import os
 import tempfile
+import threading
 import time
 
 import mobase
@@ -27,11 +28,67 @@ class _MenuWatcher(QtCore.QObject):
 
     def eventFilter(self, obj, ev):
         try:
-            if ev.type() == QtCore.QEvent.Type.Show and isinstance(obj, QtWidgets.QMenu):
+            kind = ev.type()
+            if kind == QtCore.QEvent.Type.Show and isinstance(obj, QtWidgets.QMenu):
                 self._owner.on_menu_show(obj)
+            elif kind in WINDOW_EVENTS and obj is self._owner._main_window:
+                window_event(obj, kind)
         except Exception:
             log_exc("menu filter")
         return False
+
+
+# MO2 asks for the alerts in a thread of its own. Closed while that runs, MO2 takes apart what the check still reads and
+# crashes (seen 2026-12-24), so the check stops as soon as the window begins to close.
+WINDOW_EVENTS = (QtCore.QEvent.Type.Close, QtCore.QEvent.Type.Hide, QtCore.QEvent.Type.Show)
+CLOSE_REFUSED_WAIT = 1000       # ms until a window that is still there counts as not closing
+_closing = None                 # while MO2's window closes or is hidden: the id of its main thread
+
+
+class MO2Closing(BaseException):
+    """Ends an alert check. Not an Exception, so that the handlers inside the check let it through."""
+
+
+def window_event(window, kind):
+    """MO2's main window is closing, hidden or shown (told in the main thread)."""
+    global _closing
+    if kind == QtCore.QEvent.Type.Show:
+        window_stays()
+        return
+    if kind == QtCore.QEvent.Type.Hide and window.isVisible():
+        return                                  # only minimized
+    _closing = threading.get_ident()
+    log("window closing or hidden: alert checks stop")
+    if kind == QtCore.QEvent.Type.Close:        # the user can still refuse, such as while a download runs
+        later(CLOSE_REFUSED_WAIT, lambda: window_stays() if window.isVisible() else None)
+
+
+def window_stays():
+    """The window did not close, or is back: the alerts are checked again."""
+    global _closing
+    if _closing is not None:
+        _closing = None
+        pak_changed()
+
+
+def stop_if_closing():
+    """In the alert check's thread: end the check once MO2 closes. The main thread (starting the game) goes on."""
+    if _closing is not None and threading.get_ident() != _closing:
+        raise MO2Closing()
+
+
+def until_closing(nothing):
+    """For what MO2 asks of the alert plugin: `nothing` is answered when MO2 closes meanwhile."""
+    def wrap(fn):
+        def run(*args):
+            try:
+                stop_if_closing()
+                return fn(*args)
+            except MO2Closing:
+                log("alert check stopped: MO2 is closing")
+                return nothing()
+        return run
+    return wrap
 
 
 LIST_BUSY_WAIT = 0.3        # seconds until MO2's mod list is read again (active_mod_paths)
@@ -52,6 +109,7 @@ def _active_mod_paths(organizer):
     ml = organizer.modList()
     out = []
     for name in ml.allModsByProfilePriority():
+        stop_if_closing()
         if not (ml.state(name) & mobase.ModState.ACTIVE):
             continue
         mod = ml.getMod(name)
@@ -1908,6 +1966,8 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         diagnose_instance = self
 
     def init(self, organizer):
+        global _closing
+        _closing = None             # another instance was opened: its window is new
         self._organizer = organizer
         i18n.init(organizer)
         # recompute the warnings on everything that may change the pak count
@@ -1988,6 +2048,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             log_exc("diagnose re data")
             return False
 
+    @until_closing(list)
     def activeProblems(self):
         n, failed = self._status()
         out = []
@@ -1995,14 +2056,18 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             out.append(PROBLEM_TOO_MANY)
         if failed:
             out.append(PROBLEM_UNREADABLE)
+        stop_if_closing()
         if self._game_re_data_blocks():
             out.append(PROBLEM_GAME_RE_DATA)
         if self._numbered():
             out.append(PROBLEM_NUMBERED_PAK)
+        stop_if_closing()
         if self._others():
             out.append(PROBLEM_OTHER_INSTALLER)
+        stop_if_closing()
         if self._game_paks():
             out.append(PROBLEM_GAME_FOLDER_PAK)
+        stop_if_closing()
         if self._armors_alerted()[0]:
             out.append(PROBLEM_ARMOR_OVERLAP)
         return out
@@ -2057,6 +2122,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
         self._status()
         return self._cached[2]
 
+    @until_closing(str)
     def shortDescription(self, key):
         if key == PROBLEM_ARMOR_OVERLAP:
             return tr("Mods that overlap on the same gear: %d") % len(self._armors_alerted()[0])
@@ -2072,6 +2138,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             return tr("Mods whose paks were left out because they could not be read: %d") % len(self._status()[1])
         return tr("Mod paks enabled: %d (limit %d)") % (self._count(), core.pak_limit())
 
+    @until_closing(str)
     def fullDescription(self, key):
         if key == PROBLEM_ARMOR_OVERLAP:
             found, names = self._armors_alerted()

@@ -350,6 +350,7 @@ def _game_uses(f, owners):
 def can_move(mod_path, seen=None):
     """Whether "Move armor" is offered for a mod: it has armor files the game uses, and is not Mangie's
     Essentials (fixes for many armors). A mod of hair adjust files only, or textures only, has nothing to move.
+    Also while a change can be put back: the files may be at an armor that does not use them.
     Only file paths are read (seen: see _walk)."""
     try:
         if core.is_managed(mod_path) and core.is_essentials(mod_path):
@@ -363,7 +364,7 @@ def can_move(mod_path, seen=None):
                     return True
     except OSError:
         pass
-    return False
+    return bool(history(mod_path))
 
 
 def _assign(armor_files, refs):

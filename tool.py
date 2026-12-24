@@ -780,6 +780,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.hair_button.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
+            self.outfit.setVisible(False)
             self.new_equipment.setVisible(False)
             self.armor_warn.setVisible(False)
             return

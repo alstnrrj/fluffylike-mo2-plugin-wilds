@@ -31,8 +31,8 @@ EXTRAS_DIR = "_extras"           # 0.1.0 name of the folder for the archive's fi
 EXTRAS_SUFFIX = "-extras"        # 0.2.0 name: <tag[:6]>-extras
 EXTRAS_NESTED = "extras"         # its name inside the tag folder
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp")
-PAK_LIMIT = 87                   # mod pak limit found by testing (up to patch 102 with official patch 15; same for Nexus build 01240 and nightly 01473)
-PAK_WARN = 80
+PAK_LAST = 102                   # highest patch number the game loads, found by testing (same for Nexus build 01240 and nightly 01473)
+PAK_WARN_BEFORE = 7              # the warning starts this many paks before the limit
 
 
 # ---------------------------------------------------------------- name sorting
@@ -2931,7 +2931,28 @@ def restore_added(mod_path, stash):
 
 _PATCH_NAME = re.compile(r"^re_chunk_000.*\.patch_\d+\.pak$", re.I)
 _PATCH_NUMBER = re.compile(r"\.patch_(\d+)\.pak$", re.I)
+# the names REFramework goes by (IntegrityCheckBypass::scan_patch_files_count) to number the mod paks after them
+_SUB_PATCH = re.compile(r"^re_chunk_\d+\.pak\.sub_\d+\.pak\.patch_(\d+)\.pak$")
+_pak_limit = [PAK_LAST - 15]        # until the game folder is read: official patch 15 (2026-12)
 PAK_FLAG_LOCKED = 0x8       # 'TOC locked' flag in the pak header. On for the game's official paks, off for mod paks
+
+
+def read_pak_limit(game_dir):
+    """Work out how many mod paks the game loads (pak_limit): REFramework numbers them from the highest patch number in
+    the game folder on, so each official patch takes one away. A mod pak put there by hand under such a name counts
+    too, as REFramework does not tell them apart. Without such a name the limit stays as it was."""
+    numbers = [int(m.group(1)) for m in map(_SUB_PATCH.match, os.listdir(game_dir)) if m]
+    if numbers:
+        _pak_limit[0] = max(PAK_LAST - max(numbers), 0)
+
+
+def pak_limit():
+    return _pak_limit[0]
+
+
+def pak_warn():
+    """The number of mod paks from which the user is warned."""
+    return max(pak_limit() - PAK_WARN_BEFORE, 1)
 
 
 def is_numbered_pak_name(name):

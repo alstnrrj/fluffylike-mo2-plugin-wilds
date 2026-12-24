@@ -219,9 +219,18 @@ def pak_plan(organizer, failed=None):
     return core.plan_pak_mappings(active_mod_paths(organizer), failed)
 
 
+def _read_pak_limit(organizer):
+    """Before paks are counted: the game may have been updated while MO2 was open."""
+    try:
+        core.read_pak_limit(game_dir(organizer))
+    except Exception:
+        log_exc("pak limit")
+
+
 def other_paks(organizer, name):
     """Paks the enabled mods other than this one send to pak_mods (name: the mod whose options are being chosen, or
     None). Its current paks are left out when it is enabled, since the chosen options replace them."""
+    _read_pak_limit(organizer)
     n = len(pak_plan(organizer))
     ml = organizer.modList()
     own = None
@@ -274,6 +283,7 @@ def empty_image(organizer):
 def pak_status(organizer):
     """(pak count, names of the mods left out as unreadable). The count includes the paks mods hold in pak_mods
     (core.pak_mods_paks)."""
+    _read_pak_limit(organizer)
     failed = []
     plan = pak_plan(organizer, failed)
     count = len(plan) + len(core.pak_mods_paks(active_mod_paths(organizer)))
@@ -585,13 +595,13 @@ def too_many_text(count):
     return (tr("The enabled mods have %d paks in total. In testing, only up to %d mod paks were loaded. "
                "Paks beyond that are not loaded (with older REFramework the game crashed during startup). "
                "The limit may differ between setups. Reduce the mods or options that contain paks.")
-            % (count, core.PAK_LIMIT))
+            % (count, core.pak_limit()))
 
 
 def too_many_short(count):
     """Short text of the pak-limit window (the warning keeps the long text)."""
     return (tr("The enabled mods have %d paks, so paks beyond %d may not be applied to the game. "
-               "Reduce the mods or options that contain paks.") % (count, core.PAK_LIMIT))
+               "Reduce the mods or options that contain paks.") % (count, core.pak_limit()))
 
 
 def import_re_data(organizer):
@@ -1185,7 +1195,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         """Just before the game starts: if more paks are enabled than are loaded, say so. Returns False when the
         user chose not to run. Asks again only when the count goes above the one the user was last told about."""
         count, _failed = pak_status(self._organizer)
-        if count <= core.PAK_LIMIT:
+        if count <= core.pak_limit():
             return True
         try:
             told = int(self._organizer.persistent(self.name(), SKIP_TOO_MANY_KEY, 0) or 0)
@@ -1889,7 +1899,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
                    "numbered pak names, mod paks in the game folder, a separate reframework\\data, mods that could "
                    "not be read, plugins that do not work with Fluffylike, and enabled mods that change the same armor, "
                    "weapon or hairstyle.")
-                % (core.PAK_WARN, core.PAK_LIMIT))
+                % (core.pak_warn(), core.pak_limit()))
 
     def version(self):
         return mobase.VersionInfo(*VERSION)
@@ -1934,7 +1944,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
     def activeProblems(self):
         n, failed = self._status()
         out = []
-        if n >= core.PAK_WARN:
+        if n >= core.pak_warn():
             out.append(PROBLEM_TOO_MANY)
         if failed:
             out.append(PROBLEM_UNREADABLE)
@@ -2015,7 +2025,7 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             return tr("A separate reframework\\data exists, so the REFramework data of mods may not be read")
         if key == PROBLEM_UNREADABLE:
             return tr("Mods whose paks were left out because they could not be read: %d") % len(self._status()[1])
-        return tr("Mod paks enabled: %d (limit %d)") % (self._count(), core.PAK_LIMIT)
+        return tr("Mod paks enabled: %d (limit %d)") % (self._count(), core.pak_limit())
 
     def fullDescription(self, key):
         if key == PROBLEM_ARMOR_OVERLAP:

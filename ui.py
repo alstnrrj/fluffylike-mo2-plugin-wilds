@@ -1339,9 +1339,9 @@ class OptionsDialog(QtWidgets.QDialog):
                             % (len(picked), picked[-1].name, ", ".join(o.name for o in picked)))
         paks = sum(len(o.paks) for o in self._options if o.folder in on)
         total = self._other_paks + paks
-        if paks and total >= core.PAK_WARN:
+        if paks and total >= core.pak_warn():
             msgs.append(tr("⚠ Paks enabled in total: %d. Paks beyond %d are not loaded.")
-                        % (total, core.PAK_LIMIT))
+                        % (total, core.pak_limit()))
         self.warn.setText("\n".join(msgs))
         self.warn_scroll.setVisible(bool(msgs))
         self._fit_warn()

@@ -2236,6 +2236,23 @@ def mod_images(mod_path):
     return out
 
 
+def _image_below(mod_path):
+    """The first image in a folder one level down in the mod."""
+    try:
+        subs = sorted(os.listdir(mod_path), key=natural_key)
+    except OSError:
+        subs = []
+    for n in subs:
+        if n.lower() in ("natives", "reframework") + OPTIONS_DIRS:
+            continue
+        sub = os.path.join(mod_path, n)
+        if os.path.isdir(sub):
+            image = _first_image(sub)
+            if image:
+                return image
+    return None
+
+
 def mod_preview(mod_path):
     """Information for the preview pane next to the mod list.
 
@@ -2265,6 +2282,8 @@ def mod_preview(mod_path):
             out["description"] = src.description
             out["version"] = src.info.get("version", "").strip()
             out["author"] = src.info.get("author", "").strip()
+        if out["image"] is None and len(real) == 1:      # a mod installed without options (first_option), as below
+            out["image"] = _image_below(mod_path)
         out["own_image"] = out["image"]
         out["image"] = None if preview_hidden(mod_path) else preview_image(mod_path) or out["image"]
         return out
@@ -2281,18 +2300,7 @@ def mod_preview(mod_path):
     else:
         out["image"] = _first_image(mod_path)
         if out["image"] is None:
-            try:
-                subs = sorted(os.listdir(mod_path), key=natural_key)
-            except OSError:
-                subs = []
-            for n in subs:
-                if n.lower() in ("natives", "reframework") + OPTIONS_DIRS:
-                    continue
-                sub = os.path.join(mod_path, n)
-                if os.path.isdir(sub):
-                    out["image"] = _first_image(sub)
-                    if out["image"]:
-                        break
+            out["image"] = _image_below(mod_path)
     out["title"] = info.get("name", "").strip()
     out["description"] = info.get("description", "").replace("\\n", "\n").strip()
     out["version"] = info.get("version", "").strip()
@@ -2757,12 +2765,12 @@ def _own_top(mod_path):
 
 def can_add_to(mod_path):
     """Whether options can be added to an installed mod: any mod Fluffylike installed with options, and any other
-    that has files (first_option). Not one with a dll at its top (REFramework itself): the game loads that at its
-    start, and it is no mod to add options to."""
+    that has files (first_option). Not REFramework itself (dinput8.dll at its top): the REFramework window replaces
+    that file in place, and options applied later would bring the old one back from the option folder."""
     if is_managed(mod_path):
         return True
     names = _own_top(mod_path)
-    return bool(names) and not any(n.lower().endswith(".dll") for n in names)
+    return bool(names) and not any(n.lower() == REF_DLL for n in names)
 
 
 def _link(src, dst):

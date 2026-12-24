@@ -62,6 +62,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._store = None          # (state tag, {storage folder: option folder name}) of the options being installed
         self._version = None        # version read from the archive's modinfo.ini, when MO2 has none
         self._new_version = ""      # version of the archive being installed (MO2's, else modinfo.ini's), for showing
+        self._plain = False         # a mod without options is being installed (made a mod with one option at the end)
         self._carry = None          # (deleted options of the replaced mod, delete them again) for after installing
         self._preview = None        # chosen preview image of the replaced mod (core.read_preview), for the new one
         self._current_name = None   # name of the installed mod MO2 says this archive belongs to
@@ -128,6 +129,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         self._store = None
         self._version = None
         self._new_version = ""
+        self._plain = False
         self._carry = None
         self._preview = None
         self._current_name = None
@@ -295,6 +297,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         version, self._version = self._version, None
         carry, self._carry = self._carry, None
         preview, self._preview = self._preview, None
+        plain, self._plain = self._plain, False
         if new_mod is None or result != mobase.InstallResult.SUCCESS:
             return
         if version:
@@ -304,9 +307,9 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             except Exception:
                 log_exc("onInstallationEnd version")
         if pending is None:
-            if not keep:
-                return
-            pending = []        # a mod without options, installed over one with added options that are kept
+            if not keep and not plain:
+                return          # not installed by this plugin
+            pending = []        # a mod without options
         name = None
         try:
             path = new_mod.absolutePath()
@@ -317,6 +320,10 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 state = core.load_state(path)
                 state["dirs"] = table
                 core.save_state(path, state, tag=tag)
+            if plain and not keep:
+                if not self._plain_to_option(path, name):
+                    return
+                pending = [name]
             if keep:
                 self._keep_tried = True
                 if not core.is_managed(path):
@@ -361,6 +368,19 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 self._parentWidget(), "Fluffylike",
                 tr("The options could not be put in place. Check fluffylike.log in the plugin folder, "
                    "then try Change options.")))
+
+    def _plain_to_option(self, path, name):
+        """Make a mod just installed without options one with a single option holding its files (core.first_option), so
+        it has a state file like any other. False if it stays as it is: REFramework itself, or this failed."""
+        if core.is_managed(path) or not core.can_add_to(path):
+            log("installed plain, left as it is", name)
+            return False
+        try:
+            core.first_option(path, name, core.new_state_tag(core.used_tags(self._organizer.modsPath())))
+            return True
+        except Exception:
+            log_exc("plain mod to an option (left as it is)")
+            return False
 
     def _set_version(self, name, version):
         """Put the modinfo.ini version in the version field when MO2 did not know one (it puts in a date then,
@@ -1162,6 +1182,7 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                     if not self._ask_name(name, roots[0]):
                         return mobase.InstallResult.CANCELED
                     log("install plain", str(name), "root", repr(roots[0]))
+                    self._plain = True
                     if not roots[0]:
                         self._strip_numbered(tree)
                         self._drop_states(tree)

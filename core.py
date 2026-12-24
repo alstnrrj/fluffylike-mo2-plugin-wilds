@@ -387,6 +387,17 @@ def sort_options(options):
     return sorted(options, key=lambda o: key(o.folder, o.info))
 
 
+def _bundle(info):
+    return (info.get("nameasbundle") or "").strip().lower()
+
+
+def late_options(sources, infos):
+    """Names of the options that come after the mod's own: those added from other files (sources: option_sources)
+    without a bundle name of the mod's own options. infos: [(folder, info)] of all the mod's options."""
+    own = set(_bundle(i) for f, i in infos if f not in sources) - {""}
+    return set(f for f, i in infos if f in sources and _bundle(i) not in own)
+
+
 def added_order_key(sources, infos):
     """key(folder, info) for list order, the order of the sub-menus of Fluffy Mod Manager in one list: the main mod
     or cover (other options have its name as their bundle name) first, an option with AddonFor right below the option
@@ -395,16 +406,14 @@ def added_order_key(sources, infos):
     share whatever their names are. An added option with a bundle name of the mod's own options is ordered with them,
     as its author meant.
     infos: [(folder, info)] of all the mod's options, the ones turned off included."""
-    def bundle(info):
-        return (info.get("nameasbundle") or "").strip().lower()
-    own = set(bundle(i) for f, i in infos if f not in sources) - {""}
-    bundles = set(bundle(i) for f, i in infos) - {""}
-    late = dict((f, f in sources and bundle(i) not in own) for f, i in infos)
+    bundles = set(_bundle(i) for f, i in infos) - {""}
+    last = late_options(sources, infos)
+    late = dict((f, f in last) for f, i in infos)
 
     def level_key(row):
         folder, info = row
         name = _option_name(folder, info)
-        main = name in bundles and bundle(info) in ("", name)
+        main = name in bundles and _bundle(info) in ("", name)
         return (late[folder], not main) + option_order_key(folder, info)
 
     rows = sorted(infos, key=level_key)
@@ -444,10 +453,10 @@ def saved_order(state):
     return [n for n in names if isinstance(n, str) and n] if isinstance(names, list) else []
 
 
-def merge_order(saved, default, sources):
+def merge_order(saved, default, late):
     """The options (names) in the user's order. default: all of them in the default order. Names in saved that are no
-    options are passed over. An option not in saved (new in an update) goes right below the one above it in the default
-    order, one added from another file (sources: option_sources) to the bottom, so it wins as added ones do."""
+    options are passed over. An option not in saved (new in an update, or added with the mod's bundle name) goes right
+    below the one above it in the default order, one of late (late_options) to the bottom, so it wins as those do."""
     known = set(default)
     out = [n for n in dict.fromkeys(saved) if n in known]
     if not out:
@@ -456,7 +465,7 @@ def merge_order(saved, default, sources):
     last = None
     for n in default:
         if n not in have:
-            if n in sources:
+            if n in late:
                 out.append(n)
             else:
                 out.insert(0 if last is None else out.index(last) + 1, n)
@@ -1688,7 +1697,8 @@ def scan_installed(mod_path, top_only=False):
     saved = saved_order(load_state(mod_path))
     if saved:
         by = dict((o.folder, o) for o in options)
-        options = [by[n] for n in merge_order(saved, [o.folder for o in options], sources)]
+        options = [by[n] for n in merge_order(saved, [o.folder for o in options],
+                                              late_options(sources, [(o.folder, o.info) for o in options]))]
     return options
 
 
@@ -1702,7 +1712,7 @@ def set_order(mod_path, names):
     state.pop(ORDER, None)
     options = sorted(scan_installed(mod_path, top_only=True), key=lambda o: o.place)
     default = [o.folder for o in options]
-    order = merge_order(names, default, option_sources(mod_path))
+    order = merge_order(names, default, late_options(option_sources(mod_path), [(o.folder, o.info) for o in options]))
     if order != default:
         state[ORDER] = order
     save_state(mod_path, state)
@@ -3356,11 +3366,13 @@ def look_paks(mod_path):
             sources = option_sources(mod_path)
             # the options without paks and the ones turned off count too: they can be the main mod (added_order_key)
             infos = dict((f, _read_modinfo(os.path.join(root, f))) for f in folders)
-            key = added_order_key(sources, [(table.get(f, f), i) for f, i in infos.items()])
+            named = [(table.get(f, f), i) for f, i in infos.items()]
+            key = added_order_key(sources, named)
             order.sort(key=lambda f: key(table.get(f, f), infos[f]))
             if saved_order(state):
-                default = sorted((table.get(f, f) for f in infos), key=lambda n: key(n, None))
-                order.sort(key=lambda f, at=merge_order(saved_order(state), default, sources): at.index(table.get(f, f)))
+                default = sorted((n for n, _i in named), key=lambda n: key(n, None))
+                at = merge_order(saved_order(state), default, late_options(sources, named))
+                order.sort(key=lambda f: at.index(table.get(f, f)))
         for k, f in enumerate(order, 1):
             paks += [(os.path.join(root, f, n), k, n) for n in have[f]]
         last = len(order) + 1

@@ -6,7 +6,7 @@ import os
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from . import core
-from .common import log_exc
+from .common import log, log_exc
 from .i18n import tr
 
 Qt = QtCore.Qt
@@ -71,6 +71,18 @@ def show_deleted(label, names, text):
     label.setText(text % len(names) if names else "")
     label.setToolTip("\n".join(list(names) + ["", tr("To use them again, install this mod again.")]) if names else "")
     label.setVisible(bool(names))
+
+
+def tell_broken(parent, mod_path):
+    """Whether the mod's state file cannot be read (core.broken_state); then the user is told, and nothing in the mod
+    may be changed."""
+    broken = core.broken_state(mod_path)
+    if not broken:
+        return False
+    log("state file cannot be read", broken[0], "|", broken[1])
+    QtWidgets.QMessageBox.warning(parent, "Fluffylike", tr("%s cannot be read. Install the mod again.")
+                                  % os.path.basename(broken[0]))
+    return True
 
 
 def tell_skipped(parent, skipped):

@@ -33,6 +33,7 @@
   "Original image": "恢復原圖片",
   "Images": "圖片",
   "This file cannot be read as an image.": "無法將此檔案作為圖片讀取。",
+  "%s cannot be read. Install the mod again.": "無法讀取 %s。請重新安裝此模組。",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "無法變更圖片。請查看外掛資料夾中的 fluffylike.log。",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "安裝後仍可變更 Fluffy 格式模組的選項，顯示模組預覽分頁，並在遊戲啟動時讓模組的 pak 出現在 pak_mods 資料夾中。REFramework 模組資料和 REFramework 設定放在所有設定檔共用的資料夾中，並在遊戲的啟動項目中強制載入 REFramework。",
   "Fluffylike: open preview tab": "Fluffylike: 開啟預覽分頁",

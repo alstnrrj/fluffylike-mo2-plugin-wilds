@@ -33,6 +33,7 @@
   "Original image": "원래 이미지로",
   "Images": "이미지",
   "This file cannot be read as an image.": "이미지로 읽을 수 없는 파일입니다.",
+  "%s cannot be read. Install the mod again.": "%s 파일을 읽을 수 없습니다. 모드를 다시 설치하세요.",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "이미지를 변경하지 못했습니다. 플러그인 폴더의 fluffylike.log를 확인하세요.",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "플러피 형식 모드의 옵션을 설치 뒤에도 바꾸고, 모드 미리 보기 탭을 보여 주고, 게임을 켤 때 모드 pak을 pak_mods 폴더로 보이게 합니다. REFramework 모드 데이터와 REFramework 설정은 모든 프로필이 같이 쓰는 폴더에 두고, 게임 실행 항목에 REFramework가 꼭 불러와지게 넣습니다.",
   "Fluffylike: open preview tab": "Fluffylike: 미리 보기 탭 열기",

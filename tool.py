@@ -1599,6 +1599,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
     def change_options(self, mod):
         try:
             path = mod.absolutePath()
+            if ui.tell_broken(self._main_window, path):
+                return False
             if core.locked_files(path):
                 # the running game holds deployed files: changing now would leave files behind
                 QtWidgets.QMessageBox.warning(self._main_window, "Fluffylike", tr("A file of this mod is in use by another program (usually the game). Close it and try again."))
@@ -1673,6 +1675,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         shows the mod again in the preview tab (its armor line, the overlaps)."""
         try:
             path = mod.absolutePath()
+            if ui.tell_broken(self._main_window, path):
+                return False
             name = mod.name()
             paths = active_mod_paths(self._organizer)
             extra = core.armor_list_names(paths)
@@ -1717,6 +1721,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         """The "Move weapon" window of a mod, like move_armor."""
         try:
             path = mod.absolutePath()
+            if ui.tell_broken(self._main_window, path):
+                return False
             name = mod.name()
             names = core.weapon_display_names(equip_names_language(self._organizer))
             english = core.weapon_display_names("en")       # the search finds the English names too
@@ -1755,6 +1761,8 @@ class FluffylikeTool(mobase.IPluginTool, mobase.IPluginFileMapper):
         """The "Move hairstyle" window of a mod, like move_armor."""
         try:
             path = mod.absolutePath()
+            if ui.tell_broken(self._main_window, path):
+                return False
             name = mod.name()
             names = core.equip_display_names(equip_names_language(self._organizer), None, ui.hair_texts())
             others = armor_others(self._organizer, name)

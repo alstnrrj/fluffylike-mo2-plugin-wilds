@@ -17,7 +17,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from . import armor_move, core, i18n
 from .common import AUTHOR, MASTER_NAME, VERSION, log, log_exc, tell_changed, wilds_only
 from .i18n import tr
-from .ui import NameDialog, OptionsDialog, run_dialog, tell_skipped
+from .ui import NameDialog, OptionsDialog, run_dialog, tell_broken, tell_skipped
 
 
 NOTIFY_DELAY_MS = 500       # interval for checking whether MO2 can be told that the mod content changed after install
@@ -661,6 +661,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
         if mod is None:
             return mobase.InstallResult.FAILED
         path = mod.absolutePath()
+        if tell_broken(self._parentWidget(), path):
+            return mobase.InstallResult.CANCELED
         plain = not core.is_managed(path)
         if plain and any(armor_move.history(path, s) for s in armor_move.STORES + (armor_move.WEAPON,)):
             # their records are kept in another place in a mod with options, and name the files where they are now

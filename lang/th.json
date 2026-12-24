@@ -33,6 +33,7 @@
   "Original image": "รูปภาพเดิม",
   "Images": "รูปภาพ",
   "This file cannot be read as an image.": "อ่านไฟล์นี้เป็นรูปภาพไม่ได้",
+  "%s cannot be read. Install the mod again.": "อ่าน %s ไม่ได้ โปรดติดตั้งม็อดใหม่",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "เปลี่ยนรูปภาพไม่ได้ ตรวจสอบ fluffylike.log ในโฟลเดอร์ปลั๊กอิน",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "เปลี่ยนตัวเลือกของม็อดรูปแบบ Fluffy ได้หลังติดตั้ง แสดงแท็บตัวอย่างม็อด และทำให้ไฟล์ pak ของม็อดปรากฏในโฟลเดอร์ pak_mods เมื่อเปิดเกม เก็บข้อมูลม็อด REFramework และการตั้งค่า REFramework ไว้ในโฟลเดอร์ที่ทุกโปรไฟล์ใช้ร่วมกัน และเพิ่ม REFramework ลงในรายการโหลดบังคับของไฟล์รันเกม",
   "Fluffylike: open preview tab": "Fluffylike: เปิดแท็บตัวอย่าง",

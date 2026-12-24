@@ -33,6 +33,7 @@
   "Original image": "Immagine originale",
   "Images": "Immagini",
   "This file cannot be read as an image.": "Impossibile leggere questo file come immagine.",
+  "%s cannot be read. Install the mod again.": "Impossibile leggere %s. Reinstalla la mod.",
   "The image could not be changed. Check fluffylike.log in the plugin folder.": "Impossibile cambiare l'immagine. Controlla fluffylike.log nella cartella del plugin.",
   "Changes the options of Fluffy layout mods after installation, shows a mod preview tab, and makes mod paks appear in the pak_mods folder when the game starts. Keeps REFramework mod data and REFramework settings in folders shared by every profile, and adds REFramework to the forced load list of the game's executable.": "Modifica le opzioni delle mod in formato Fluffy dopo l'installazione, mostra una scheda di anteprima delle mod e fa comparire i pak delle mod nella cartella pak_mods all'avvio del gioco. Conserva i dati delle mod REFramework e le impostazioni di REFramework in cartelle condivise da tutti i profili, e aggiunge REFramework all'elenco di caricamento forzato dell'eseguibile del gioco.",
   "Fluffylike: open preview tab": "Fluffylike: apri scheda anteprima",

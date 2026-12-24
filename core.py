@@ -1646,6 +1646,22 @@ def load_state(mod_path):
     return st
 
 
+def broken_state(mod_path):
+    """(path, reason) when the mod has a state file that cannot be read (edited by hand, damaged), else None; also
+    None for a mod without one. Nothing may be changed in such a mod: which files were deployed is not known, so they
+    would stay in the game next to the new ones, and what could be repaired by hand would be written over."""
+    path = state_path(mod_path)
+    if path is None:
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return None if isinstance(json.load(f), dict) else (path, "not a table")
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as e:
+        return path, str(e)
+
+
 def save_state(mod_path, state, tag=None):
     """Write the state file. tag names a new one (_state_<tag>.json); an existing one keeps its name.
     What was remembered of the mod's files (remembered) is left out: every change the plugin makes to them ends
@@ -1719,6 +1735,9 @@ def _write_state(mod_path, state, tag=None):
     path = state_path(mod_path, create=True, tag=tag)
     if path is None:
         raise OSError("options folder missing: %s" % options_root(mod_path))
+    broken = broken_state(mod_path)
+    if broken:
+        raise OSError("not written over, it cannot be read: %s (%s)" % broken)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=1)

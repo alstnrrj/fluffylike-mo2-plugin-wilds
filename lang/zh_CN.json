@@ -27,6 +27,7 @@
   "Select a mod to see its image": "选择模组即可显示图片",
   "Change image": "更改图片",
   "Change image - %s": "更改图片 - %s",
+  "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "请选择在预览标签页中显示的图片。可以使用模组中的图片或其他图片文件。",
   "Right-click: change image": "右键单击: 更改图片",
   "Choose a file": "从文件选择",
   "The image is copied into the mod. The original file can be deleted.": "所选图片会复制到模组内。原文件可以删除。",

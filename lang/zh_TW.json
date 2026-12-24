@@ -27,6 +27,7 @@
   "Select a mod to see its image": "選擇模組即可顯示圖片",
   "Change image": "變更圖片",
   "Change image - %s": "變更圖片 - %s",
+  "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "請選擇在預覽分頁中顯示的圖片。可以使用模組中的圖片或其他圖片檔案。",
   "Right-click: change image": "按右鍵: 變更圖片",
   "Choose a file": "從檔案選擇",
   "The image is copied into the mod. The original file can be deleted.": "所選圖片會複製到模組內。原檔案可以刪除。",

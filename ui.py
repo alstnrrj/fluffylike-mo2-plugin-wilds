@@ -1531,7 +1531,11 @@ class ImageDialog(QtWidgets.QDialog):
         bottom.addWidget(back)
         bottom.addStretch(1)
         bottom.addWidget(buttons)
+        about = QtWidgets.QLabel(tr("Choose the image shown in the Preview tab. You can use an image in the mod or "
+                                    "another image file."))
+        about.setWordWrap(True)
         lay = QtWidgets.QVBoxLayout(self)
+        lay.addWidget(about)
         lay.addWidget(split, 1)
         lay.addLayout(bottom)
         self.resize(1100, 700)

@@ -27,6 +27,7 @@
   "Select a mod to see its image": "Modを選ぶと画像が表示されます",
   "Change image": "画像を変更",
   "Change image - %s": "画像を変更 - %s",
+  "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "プレビュータブに表示する画像を選んでください。Modに入っている画像や、ほかの画像ファイルを使えます。",
   "Right-click: change image": "右クリック: 画像を変更",
   "Choose a file": "ファイルから選択",
   "The image is copied into the mod. The original file can be deleted.": "選んだ画像をMOD内にコピーします。元のファイルは削除してもかまいません。",

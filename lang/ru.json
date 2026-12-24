@@ -27,6 +27,7 @@
   "Select a mod to see its image": "Выберите мод, чтобы увидеть его изображение",
   "Change image": "Изменить изображение",
   "Change image - %s": "Изменить изображение - %s",
+  "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "Выберите изображение для вкладки «Предпросмотр». Можно использовать изображение из мода или другой файл изображения.",
   "Right-click: change image": "Правый щелчок: изменить изображение",
   "Choose a file": "Выбрать файл",
   "The image is copied into the mod. The original file can be deleted.": "Изображение копируется в мод. Исходный файл можно удалить.",

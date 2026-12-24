@@ -232,6 +232,12 @@ class HairMoveDialog(QtWidgets.QDialog):
     def _confirm(self, text):
         return QtWidgets.QMessageBox.question(self, "Fluffylike", text) == QtWidgets.QMessageBox.StandardButton.Yes
 
+    def _after_stop(self):
+        """A change stopped before it began: the picks stay, unless rows were already put back in the same press."""
+        if self._undone:
+            self._told()
+            self.fill()
+
     def _told(self):
         self.changed = True
         if self._on_changed is not None:
@@ -241,16 +247,19 @@ class HairMoveDialog(QtWidgets.QDialog):
                 log_exc("hair move: tell")
 
     def _do(self, what, fn):
+        self._undone = False        # _apply's job put rows back before it stopped
         try:
             rep = self._wait(fn)
         except armor_move.InUse:
             log("hair move:", what, self._name, "in use")
             QtWidgets.QMessageBox.warning(self, "Fluffylike",
                                           tr("The game is using the files. Close the game and try again."))
+            self._after_stop()
             return
         except armor_move.OtherMoves:
             log("hair move:", what, self._name, "armor moves first")
             QtWidgets.QMessageBox.warning(self, "Fluffylike", tr("Put the moved armor of this mod back first."))
+            self._after_stop()
             return
         except Exception:
             log_exc("hair move: " + what)
@@ -291,6 +300,7 @@ class HairMoveDialog(QtWidgets.QDialog):
 
         def job():
             rep = hair_move.undo_lines(path, backs, work) or {"moved": 0, "deploy": None}
+            self._undone = True
             if moves:
                 sc = hair_move.scan(path)
                 plans = hair_move.plan(sc, moves)

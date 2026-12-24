@@ -366,6 +366,12 @@ class WeaponMoveDialog(QtWidgets.QDialog):
     def _confirm(self, text):
         return QtWidgets.QMessageBox.question(self, "Fluffylike", text) == QtWidgets.QMessageBox.StandardButton.Yes
 
+    def _after_stop(self):
+        """A change stopped before it began: the picks stay, unless rows were already put back in the same press."""
+        if self._undone:
+            self._told()
+            self.fill()
+
     def _told(self):
         self.changed = True
         if self._on_changed is not None:
@@ -375,12 +381,14 @@ class WeaponMoveDialog(QtWidgets.QDialog):
                 log_exc("weapon move: tell")
 
     def _do(self, what, fn):
+        self._undone = False        # _apply's job put rows back before it stopped
         try:
             rep = self._wait(fn)
         except armor_move.InUse:
             log("weapon move:", what, self._name, "in use")
             QtWidgets.QMessageBox.warning(self, "Fluffylike",
                                           tr("The game is using the files. Close the game and try again."))
+            self._after_stop()
             return
         except Exception:
             log_exc("weapon move: " + what)
@@ -421,6 +429,7 @@ class WeaponMoveDialog(QtWidgets.QDialog):
 
         def job():
             rep = weapon_move.undo_lines(path, backs, work) or {"moved": 0, "deploy": None}
+            self._undone = True
             if moves:
                 sc = weapon_move.scan(path)
                 plans = weapon_move.plan(sc, moves)

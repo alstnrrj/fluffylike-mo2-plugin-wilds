@@ -2055,6 +2055,25 @@ def _prune_empty_dirs(mod_path, rel_dirs):
             d = d.rpartition("/")[0]
 
 
+def remove_empty_tree(path):
+    """Remove a folder that holds nothing but empty folders. Returns whether it was removed. A folder with any file, or
+    a link to another place (at the top or inside), is left as it is. Only os.rmdir is used, so no file can be lost."""
+    def is_link(p):
+        return bool(getattr(os.lstat(p), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+    if not os.path.isdir(path) or is_link(path):
+        return False
+    found = [path]
+    for d in found:                     # grows while it is read: parents before what is in them
+        for e in os.scandir(d):
+            if is_link(e.path) or not e.is_dir():
+                return False
+            found.append(e.path)
+    for d in reversed(found):
+        os.rmdir(d)
+    return True
+
+
 def inside_mod(mod_path, rel):
     """Full path of a state-file entry, or None when it points outside the mod folder or into mo2_options
     (a broken or foreign state file must never make us remove other files)."""

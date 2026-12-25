@@ -1500,6 +1500,13 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             merged, dst = re_data_paths(self._organizer)
             rep = core.sync_re_data(active_mod_paths(self._organizer), merged)
             log("mappings: re data", rep, "->", dst, "| merged", merged)
+            # a real data folder in the game folder, even an empty one, makes REFramework look for presets there only
+            # (script mods then fail to start); one with files is reported instead (PROBLEM_GAME_RE_DATA)
+            try:
+                if core.remove_empty_tree(dst):
+                    log("mappings: empty reframework\\data removed from the game folder")
+            except OSError:
+                log_exc("remove empty re data")
             if os.path.isdir(dst):
                 log("mappings: reframework\\data really exists in the game folder; the gathered folder may be ignored")
             return [mobase.Mapping(merged, dst, True, True)]

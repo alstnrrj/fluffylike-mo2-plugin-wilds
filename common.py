@@ -10,7 +10,7 @@ GAME_SHORT_NAME = "monsterhunterwilds"
 GAME_NAME = "Monster Hunter: Wilds"      # GameName of the MO2 game plugin (used in requirements)
 MASTER_NAME = "Fluffylike"               # name of the main plugin (the tool). The others attach to it through master()
 AUTHOR = "alstn"
-VERSION = (0, 3, 1)
+VERSION = (0, 3, 2)
 
 
 LOG_MAX_BYTES = 256 * 1024          # when the log file grows past this,

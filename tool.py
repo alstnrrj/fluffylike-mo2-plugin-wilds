@@ -1121,7 +1121,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         Read from the files: no profile is open."""
         try:
             on = self._organizer.pluginSetting(self.name(), "map_ref_settings")
-            log("start: map_paks", repr(self._organizer.pluginSetting(self.name(), "map_paks")),
+            log("start: Fluffylike", ".".join(map(str, VERSION)),
+                "map_paks", repr(self._organizer.pluginSetting(self.name(), "map_paks")),
                 "map_re_data", repr(self._organizer.pluginSetting(self.name(), "map_re_data")),
                 "map_ref_settings", repr(on))      # read in init(): shows whether MO2 has the settings loaded yet
             info = read_mo2_instance(self._organizer)

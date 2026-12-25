@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import datetime
 import os
+import re
 import traceback
 
 PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -36,11 +37,22 @@ def trim_log():
         pass
 
 
+# the folder after Users in a path: this user's (it may hold an apostrophe or a space, or end the path), or another name
+# that a path goes on from, such as the short form in TEMP (LONGNA~1)
+_USER = re.compile(r"""([a-z]:[\\/]+Users[\\/]+)(?:%s(?=[\\/'"\s,)\]]|$)|[^\\/:*?"<>|'\r\n]+(?=[\\/]))"""
+                   % re.escape(os.path.basename(os.path.expanduser("~")) or "user"), re.I)
+
+
+def hide_user(text):
+    """The text with the Windows user name in paths written as user: people paste the log into public bug reports."""
+    return _USER.sub(r"\1user", text)
+
+
 def log(*a):
     try:
+        text = hide_user(" ".join(str(x) for x in a))
         with open(LOG_PATH, "a", encoding="utf-8") as f:
-            f.write(datetime.datetime.now().strftime("%m-%d %H:%M:%S ")
-                    + " ".join(str(x) for x in a) + "\n")
+            f.write(datetime.datetime.now().strftime("%m-%d %H:%M:%S ") + text + "\n")
     except OSError:
         pass
 

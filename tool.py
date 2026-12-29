@@ -17,6 +17,7 @@ from .ui import ImageView, OptionsDialog, run_dialog, tell_skipped
 
 Qt = QtCore.Qt
 GAME_EXE = "MonsterHunterWilds.exe"
+KEY_PREVIEW = "F3"              # opens the preview tab, and goes back to the tab before it
 
 
 class _MenuWatcher(QtCore.QObject):
@@ -1019,6 +1020,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         self._storage_moved = ([], [])          # (moved, failed) when MO2 started: told once the window is up
         self._preview = None
         self._tabs = None
+        self._tab_before = None         # the last open tab other than the preview tab (KEY_PREVIEW goes back to it)
         self._preview_stale = False     # the selection or the mods changed while another tab was open
         self._watcher = _MenuWatcher(self)
         self._restart_needed = set()      # profiles given the force-load entry after MO2 had opened them
@@ -1553,10 +1555,15 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                 self._preview = PreviewTab(self, self._tabs)
                 self._tabs.addTab(self._preview, tr("Preview"))
                 log("preview tab added at", self._tabs.indexOf(self._preview), "in", self._tabs.objectName())
+                self._tabs.setTabToolTip(self._tabs.indexOf(self._preview), KEY_PREVIEW)
+                self._tab_before = self._tabs.currentWidget()
                 # MO2 restores the tab it was closed on, but this one did not exist yet then: remember it ourselves
                 if ui.load_preview_tab():
                     self._tabs.setCurrentWidget(self._preview)
                 self._tabs.currentChanged.connect(lambda _i: self._on_tab())
+                short = QtGui.QShortcut(QtGui.QKeySequence(KEY_PREVIEW), main_window)   # not in MO2's other windows
+                short.setAutoRepeat(False)
+                short.activated.connect(self._toggle_preview)
             self._mod_list.selectionModel().currentChanged.connect(lambda cur, _prev: self._on_current(cur))
             self._mod_list.clicked.connect(self._on_current)
             self._on_current(self._mod_list.currentIndex())
@@ -1578,12 +1585,26 @@ class FluffylikeTool(mobase.IPluginFileMapper):
     def _on_tab(self):
         try:
             is_open = self._tabs.currentWidget() is self._preview
+            if not is_open:
+                self._tab_before = self._tabs.currentWidget()
             ui.save_preview_tab(is_open)
             if is_open and self._preview_stale:
                 self._preview_stale = False
                 self._preview.show_mod(self.current_mod(), force=True)
         except Exception:
             log_exc("preview tab")
+
+    def _toggle_preview(self):
+        """KEY_PREVIEW: open the preview tab, or go back to the tab that was open before it."""
+        try:
+            if self._tabs.currentWidget() is not self._preview:
+                self._tabs.setCurrentWidget(self._preview)
+                return
+            index = self._tabs.indexOf(self._tab_before) if self._tab_before is not None else -1
+            if index >= 0 and self._tabs.isTabVisible(index):       # MO2 can hide a tab
+                self._tabs.setCurrentIndex(index)
+        except Exception:
+            log_exc("preview key")
 
     def _on_current(self, _index):
         try:

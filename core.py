@@ -2765,13 +2765,21 @@ def added_names(mod_path):
 
 
 def mod_bundles(mod_path):
-    """Lowercase bundle names (nameasbundle) in the modinfo.ini of a managed mod's options. Reads only those files."""
+    """Lowercase bundle names (nameasbundle) in the modinfo.ini of a managed mod's options. Reads only those files,
+    and of a mod whose names are kept in the state file (IDENTITY) only those of the options added from other files,
+    which are not kept: reading them all took 7 s for 80 mods (1970 files) after some days without an installation."""
     out = set()
     root = options_root(mod_path)
     try:
         names = os.listdir(root)
     except OSError:
         return out
+    kept = _kept_identity(load_state(mod_path))
+    if kept is not None:
+        out |= kept[0]
+        table = option_names(mod_path)
+        added = option_sources(mod_path)
+        names = [n for n in names if table.get(n, n) in added]
     for n in names:
         try:
             with open(os.path.join(root, n, "modinfo.ini"), "rb") as f:

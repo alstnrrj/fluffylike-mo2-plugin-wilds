@@ -1782,6 +1782,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             dlg = OptionsDialog(name, options, state["enabled"], self._main_window,
                                 other_paks=other_paks(self._organizer, name) + len(core.top_paks(path)), sources=core.option_sources(path),
                                 mod_path=path, armors=armor_info(self._organizer, name))
+            if self._preview is not None:       # the main window's keys do not work while this window is open
+                ui.window_key(dlg, KEY_PREVIEW, self._toggle_preview)
             # take the values out first, then delete the window (otherwise it stays until MO2 closes)
             ok = run_dialog(dlg)
             enabled = dlg.enabled() if ok else None

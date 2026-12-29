@@ -2404,6 +2404,18 @@ def _first_image(folder):
     return None
 
 
+def _hidden_preview(folder):
+    """An image named preview that MO2 hides (preview.webp.mohidden): put there for the preview tab only. Other hidden
+    images are left alone, they may be hidden not to be seen."""
+    wanted = tuple("preview" + ext + ".mohidden" for ext in IMAGE_EXTS)
+    try:
+        names = sorted(os.listdir(folder), key=natural_key)
+    except OSError:
+        return None
+    return next((os.path.join(folder, n) for n in names
+                 if n.lower() in wanted and os.path.isfile(os.path.join(folder, n))), None)
+
+
 PREVIEW = "preview"             # in the state file: the name of the image the user chose for the preview tab
 NO_PREVIEW = "none"             # that entry when the user chose to show no image
 PREVIEW_PREFIX = "_preview_"    # that image, next to the state file: _preview_<tag>.<ext>
@@ -2608,7 +2620,7 @@ def mod_preview(mod_path):
     if shot and os.path.isfile(os.path.join(mod_path, shot)):
         out["image"] = os.path.join(mod_path, shot)
     else:
-        out["image"] = _first_image(mod_path)
+        out["image"] = _first_image(mod_path) or _hidden_preview(mod_path)
         if out["image"] is None:
             out["image"] = _image_below(mod_path)
     out["title"] = info.get("name", "").strip()

@@ -1699,11 +1699,12 @@ class ImageDialog(QtWidgets.QDialog):
 
     THUMB = QtCore.QSize(200, 150)
 
-    def __init__(self, name, images, now, own, changed, parent=None):
+    def __init__(self, name, images, now, own, changed, parent=None, can_hide=True):
         """images: core.mod_images. now: the image the tab shows. own: the mod's own one. changed: now was chosen by
-        the user. Fluffylike's own picture (no image) comes first, unless the mod has no image anyway."""
+        the user. Fluffylike's own picture (no image) comes first, unless the mod has no image anyway or
+        cannot note that choice (can_hide: a mod Fluffylike installed)."""
         super().__init__(parent)
-        images = ([(core.NO_PREVIEW, "")] if own else []) + list(images)
+        images = ([(core.NO_PREVIEW, "")] if own and can_hide else []) + list(images)
         self.setWindowTitle(tr("Change image - %s") % name)
         self._images, self._now, self._own = images, now, own
         self._picked = None         # None: as it is; "": the mod's own image; else a path

@@ -2419,10 +2419,25 @@ def _hidden_preview(folder):
 PREVIEW = "preview"             # in the state file: the name of the image the user chose for the preview tab
 NO_PREVIEW = "none"             # that entry when the user chose to show no image
 PREVIEW_PREFIX = "_preview_"    # that image, next to the state file: _preview_<tag>.<ext>
+OLD_PREVIEW_PREFIX = "old_preview_"     # in a mod Fluffylike did not install: old_preview_<random>.<ext>.mohidden at its top
+HIDDEN = ".mohidden"
+
+
+def _is_old_preview(name):
+    """Whether a name at the top of a mod Fluffylike did not install is the image the user chose (set_preview)."""
+    low = name.lower()
+    return low.startswith(OLD_PREVIEW_PREFIX) and low.endswith(tuple(ext + HIDDEN for ext in IMAGE_EXTS))
 
 
 def preview_image(mod_path):
     """The image the user chose for the preview tab (set_preview), or None."""
+    if not is_managed(mod_path):
+        try:
+            names = sorted(os.listdir(mod_path), key=natural_key)
+        except OSError:
+            return None
+        return next((os.path.join(mod_path, n) for n in names
+                     if _is_old_preview(n) and os.path.isfile(os.path.join(mod_path, n))), None)
     name = load_state(mod_path).get(PREVIEW)
     if not isinstance(name, str) or name != os.path.basename(name) or not name.lower().startswith(PREVIEW_PREFIX):
         return None
@@ -2436,7 +2451,10 @@ def preview_hidden(mod_path):
 
 
 def can_set_preview(mod_path):
-    """Whether the preview image can be changed: a mod with a state file that can be read."""
+    """Whether the preview image can be changed: a mod with a state file that can be read, or one Fluffylike did not
+    install (the image goes to its top, hidden)."""
+    if not is_managed(mod_path):
+        return os.path.isdir(mod_path)
     if state_path(mod_path) is None:
         return False
     state = load_state(mod_path)
@@ -2444,9 +2462,11 @@ def can_set_preview(mod_path):
 
 
 def _remove_preview(mod_path):
-    root = options_root(mod_path)
+    managed = is_managed(mod_path)
+    root = options_root(mod_path) if managed else mod_path
     for n in os.listdir(root):
-        if n.lower().startswith(PREVIEW_PREFIX) and os.path.isfile(os.path.join(root, n)):
+        ours = n.lower().startswith(PREVIEW_PREFIX) if managed else _is_old_preview(n)
+        if ours and os.path.isfile(os.path.join(root, n)):
             full = os.path.join(root, n)
             try:
                 os.remove(full)
@@ -2459,19 +2479,27 @@ def set_preview(mod_path, src):
     """Use the image src in the preview tab: put next to the state file and listed there. An image of the mod itself
     is a hard link (no space; it stays when its option is deleted), any other a copy (it may be on another drive, and
     editing the original must not change it). src None: back to the mod's own image; NO_PREVIEW: no image, only noted
-    in the state file."""
-    if not can_set_preview(mod_path):
+    in the state file. A mod Fluffylike did not install has no state file: its image goes to the top of the mod, hidden
+    from the game, under a name no other mod has (MO2 shows the files of all mods together); NO_PREVIEW is not for it."""
+    managed = is_managed(mod_path)
+    if not can_set_preview(mod_path) or (src == NO_PREVIEW and not managed):
         raise ValueError("no state file: %s" % mod_path)
-    root = options_root(mod_path)
-    state = load_state(mod_path)
+    root = options_root(mod_path) if managed else mod_path
+    state = load_state(mod_path) if managed else None
     if src is None or src == NO_PREVIEW:
         _remove_preview(mod_path)
+        if not managed:
+            return
         state.pop(PREVIEW, None)
         if src:
             state[PREVIEW] = NO_PREVIEW
         _write_state(mod_path, state)
         return
-    name = PREVIEW_PREFIX + _state_tag(mod_path)[:6] + os.path.splitext(src)[1].lower()
+    if managed:
+        name = PREVIEW_PREFIX + _state_tag(mod_path)[:6] + os.path.splitext(src)[1].lower()
+    else:
+        shown = src[:-len(HIDDEN)] if src.lower().endswith(HIDDEN) else src     # an image of the mod that MO2 hides
+        name = OLD_PREVIEW_PREFIX + new_state_tag() + os.path.splitext(shown)[1].lower() + HIDDEN
     part = os.path.join(root, "flk_new_preview.tmp")        # the old image goes only once the new one is there
     if os.path.exists(part):
         os.remove(part)
@@ -2487,8 +2515,9 @@ def set_preview(mod_path, src):
         if os.path.exists(part):
             os.remove(part)
         raise
-    state[PREVIEW] = name
-    _write_state(mod_path, state)
+    if managed:
+        state[PREVIEW] = name
+        _write_state(mod_path, state)
 
 
 def read_preview(mod_path):
@@ -2527,9 +2556,28 @@ def same_content(a, b):
         return False
 
 
+def _plain_images(mod_path):
+    """[(path, hover text)] of the images in a mod Fluffylike did not install: those at its top, a hidden preview
+    (_hidden_preview), then those in its folders. Not in natives and reframework: files of the game and of scripts."""
+    top, below = [], []
+    for n in sorted(_own_top(mod_path), key=natural_key):
+        full = os.path.join(mod_path, n)
+        if not os.path.isdir(full):
+            if n.lower().endswith(IMAGE_EXTS):
+                top.append(full)
+        elif n.lower() not in ("natives", "reframework"):
+            below += sorted((os.path.join(dp, f) for dp, fn in walk_files(full) for f in fn
+                             if f.lower().endswith(IMAGE_EXTS)), key=natural_key)
+    hidden = _hidden_preview(mod_path)
+    return [(p, os.path.relpath(p, mod_path)) for p in top + ([hidden] if hidden else []) + below]
+
+
 def mod_images(mod_path):
     """[(path, hover text)] of every image in the mod's storage folder, in option order, the images outside the
-    options last. The same picture is listed once. The chosen image comes first if the mod has no other copy of it."""
+    options last. The same picture is listed once. The chosen image comes first if the mod has no other copy of it.
+    A mod Fluffylike did not install: _plain_images."""
+    if not is_managed(mod_path):
+        return _one_each(_plain_images(mod_path), preview_image(mod_path))
     root = options_root(mod_path)
     found = []
     tops = [(o.dir, o.name, o.image) for o in scan_installed(mod_path, top_only=True)]
@@ -2542,6 +2590,11 @@ def mod_images(mod_path):
         for p in sorted(images, key=lambda p: (p != shown, natural_key(os.path.relpath(p, base)))):
             rel = os.path.relpath(p, base)
             found.append((p, name if p == shown else "\n".join(x for x in (name, rel) if x)))
+    return _one_each(found, preview_image(mod_path))
+
+
+def _one_each(found, now):
+    """The images of mod_images with each picture once; now, the chosen one, first if it is not among them."""
     out, sizes = [], {}
     for p, text in found:
         try:
@@ -2552,7 +2605,6 @@ def mod_images(mod_path):
             continue
         sizes.setdefault(size, []).append(p)
         out.append((p, text))
-    now = preview_image(mod_path)
     if now and not any(same_content(now, p) for p, _t in out):
         out.insert(0, (now, ""))
     return out
@@ -2628,6 +2680,7 @@ def mod_preview(mod_path):
     out["version"] = info.get("version", "").strip()
     out["author"] = info.get("author", "").strip()
     out["own_image"] = out["image"]
+    out["image"] = preview_image(mod_path) or out["image"]
     return out
 
 
@@ -3103,14 +3156,14 @@ def add_options(mod_path, new_options, source, chosen):
 
 
 def _own_top(mod_path):
-    """Names at the top of a mod Fluffylike did not install that are the mod's: not MO2's meta.ini, a storage folder
-    or a folder of Fluffylike's records (fluffylike_..._move.mohidden)."""
+    """Names at the top of a mod Fluffylike did not install that are the mod's: not MO2's meta.ini, a storage folder,
+    a folder of Fluffylike's records (fluffylike_..._move.mohidden) or the chosen preview image."""
     try:
         names = os.listdir(mod_path)
     except OSError:
         return []
     return [n for n in names if n.lower() not in ("meta.ini", MOVING_DIR.lower()) and n.lower() not in OPTIONS_DIRS
-            and not (n.lower().startswith("fluffylike_") and n.lower().endswith(".mohidden"))]
+            and not (n.lower().startswith("fluffylike_") and n.lower().endswith(".mohidden")) and not _is_old_preview(n)]
 
 
 def can_add_to(mod_path):

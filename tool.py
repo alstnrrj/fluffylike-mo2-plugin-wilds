@@ -822,7 +822,8 @@ class PreviewTab(QtWidgets.QWidget):
             path = mod.absolutePath()
             info = core.mod_preview(path)
             dlg = ui.ImageDialog(name, core.mod_images(path), info["image"], info["own_image"],
-                                 core.preview_image(path) is not None or core.preview_hidden(path), self.window())
+                                 core.preview_image(path) is not None or core.preview_hidden(path), self.window(),
+                                 can_hide=info["managed"])
             ok = run_dialog(dlg)
             picked = dlg.picked() if ok else None
             dlg.stop()
@@ -880,7 +881,8 @@ class PreviewTab(QtWidgets.QWidget):
         chosen = not info["image"] and info["own_image"]        # the user chose to show none: no "No image" below
         self.image.set_image(info["image"], "" if chosen else None, empty_icon=empty_image(self._owner._organizer) if not info["image"] else None,
                              room=self.size())
-        self._can_image = bool(info["managed"] and core.can_set_preview(mod.absolutePath()))
+        # the folder of a foreign mod is the game's
+        self._can_image = not mod.isForeign() and not mod.isOverwrite() and core.can_set_preview(mod.absolutePath())
         self.image.setToolTip(tr("Right-click: change image") if self._can_image else "")
         self.title.setText(mod.name())
         self.desc.setText(info["description"] or "")

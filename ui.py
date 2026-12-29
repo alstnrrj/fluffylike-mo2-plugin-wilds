@@ -1005,6 +1005,14 @@ class NameDialog(QtWidgets.QDialog):
 
 # the option window's keys for the current row (with_keys shows them in its right-click menu)
 KEY_UP, KEY_DOWN, KEY_TOP, KEY_BOTTOM, KEY_DELETE = "Ctrl+Up", "Ctrl+Down", "Ctrl+Home", "Ctrl+End", "Del"
+KEY_OPTIONS = "F4"              # opens the option window of the selected mod, and closes it again as Cancel does
+
+
+def window_key(window, keys, does):
+    """A key that works anywhere in that window, once per press."""
+    short = QtGui.QShortcut(QtGui.QKeySequence(keys), window)
+    short.setAutoRepeat(False)
+    short.activated.connect(does)
 
 
 def with_keys(text, keys):
@@ -1189,6 +1197,8 @@ class OptionsDialog(QtWidgets.QDialog):
         self._ok = ok
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        if mod_path is not None:                # not while installing: it would cancel the install
+            window_key(self, KEY_OPTIONS, self.reject)
         # left: what acts on the list; right: the result and the buttons that end the window
         bottom = QtWidgets.QHBoxLayout()
         bottom.addWidget(all_on)

@@ -714,6 +714,12 @@ def empty_dir():
     return None
 
 
+def has_choice(mod):
+    """Whether the mod has options to change. One option is nothing to choose (same rule as the preview tab's button)."""
+    return core.is_managed(mod.absolutePath()) and \
+        sum(1 for o in core.scan_installed(mod.absolutePath(), top_only=True) if o.kind == "option") >= 2
+
+
 class PreviewTab(QtWidgets.QWidget):
     """Tab that shows the image and description of the mod selected in the mod list (next to Data, Saves, Downloads)."""
 
@@ -741,6 +747,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.by.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.button = QtWidgets.QPushButton(tr("Change options"))    # MO2's own button, as in the options window
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.button.setToolTip(ui.KEY_OPTIONS)
         self.button.clicked.connect(self._on_button)
         lay = QtWidgets.QVBoxLayout(self)
         lay.addWidget(self.image, 1)
@@ -1561,9 +1568,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                 if ui.load_preview_tab():
                     self._tabs.setCurrentWidget(self._preview)
                 self._tabs.currentChanged.connect(lambda _i: self._on_tab())
-                short = QtGui.QShortcut(QtGui.QKeySequence(KEY_PREVIEW), main_window)   # not in MO2's other windows
-                short.setAutoRepeat(False)
-                short.activated.connect(self._toggle_preview)
+                ui.window_key(main_window, KEY_PREVIEW, self._toggle_preview)       # not in MO2's other windows
+            ui.window_key(main_window, ui.KEY_OPTIONS, self._options_key)
             self._mod_list.selectionModel().currentChanged.connect(lambda cur, _prev: self._on_current(cur))
             self._mod_list.clicked.connect(self._on_current)
             self._on_current(self._mod_list.currentIndex())
@@ -1605,6 +1611,15 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                 self._tabs.setCurrentIndex(index)
         except Exception:
             log_exc("preview key")
+
+    def _options_key(self):
+        """ui.KEY_OPTIONS: "Change options" for the mod selected in the list, also while the preview tab is closed."""
+        try:
+            mod = self.current_mod()
+            if mod is not None and not mod.isSeparator() and has_choice(mod):
+                self._change_by_name(mod.name())
+        except Exception:
+            log_exc("options key")
 
     def _on_current(self, _index):
         try:
@@ -1695,10 +1710,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         mod = self.current_mod()
         if mod is None:
             return
-        # a mod with one option has nothing to choose (same rule as the preview tab's button)
         seen = {}               # when not remembered yet: the option folders are read once for the three moves
-        options = core.is_managed(mod.absolutePath()) and \
-            sum(1 for o in core.scan_installed(mod.absolutePath(), top_only=True) if o.kind == "option") >= 2
+        options = has_choice(mod)
         # "Move armor": armor mods only, also those Fluffylike did not install
         armor = armor_can_move(mod, seen)
         weapon = weapon_can_move(mod, seen)
@@ -1708,7 +1721,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         menu.setProperty("fluffylike_added", True)
         first = menu.actions()[0] if menu.actions() else None
         if options:
-            act = QtGui.QAction(tr("Change options"), menu)
+            act = QtGui.QAction(ui.with_keys(tr("Change options"), ui.KEY_OPTIONS), menu)
             act.triggered.connect(lambda _checked=False, name=mod.name(): self._change_by_name(name))
             menu.insertAction(first, act)
         if armor:

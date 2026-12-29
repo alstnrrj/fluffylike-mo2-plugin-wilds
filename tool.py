@@ -821,9 +821,11 @@ class PreviewTab(QtWidgets.QWidget):
                 return
             path = mod.absolutePath()
             info = core.mod_preview(path)
+            # REFramework is updated in place (refw.py): its image stays
+            lost = not info["managed"] and not os.path.isfile(os.path.join(path, core.REF_DLL))
             dlg = ui.ImageDialog(name, core.mod_images(path), info["image"], info["own_image"],
                                  core.preview_image(path) is not None or core.preview_hidden(path), self.window(),
-                                 can_hide=info["managed"])
+                                 can_hide=info["managed"], lost=lost)
             ok = run_dialog(dlg)
             picked = dlg.picked() if ok else None
             dlg.stop()

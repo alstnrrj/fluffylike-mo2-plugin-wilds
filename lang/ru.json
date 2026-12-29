@@ -28,6 +28,7 @@
   "Change image": "Изменить изображение",
   "Change image - %s": "Изменить изображение - %s",
   "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "Выберите изображение для вкладки «Предпросмотр». Можно использовать изображение из мода или другой файл изображения.",
+  "Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, you need to choose the image again.": "Выберите изображение для вкладки «Предпросмотр».\nФайл состояния не найден. После переустановки или обновления мода изображение нужно будет выбрать снова.",
   "Right-click: change image": "Правый щелчок: изменить изображение",
   "Choose a file": "Выбрать файл",
   "The image is copied into the mod. The original file can be deleted.": "Изображение копируется в мод. Исходный файл можно удалить.",

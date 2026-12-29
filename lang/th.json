@@ -28,6 +28,7 @@
   "Change image": "เปลี่ยนรูปภาพ",
   "Change image - %s": "เปลี่ยนรูปภาพ - %s",
   "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "เลือกรูปภาพที่จะแสดงในแท็บตัวอย่าง ใช้รูปภาพในม็อดหรือไฟล์รูปภาพอื่นได้",
+  "Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, you need to choose the image again.": "เลือกรูปภาพที่จะแสดงในแท็บตัวอย่าง\nไม่พบไฟล์สถานะ หากติดตั้งม็อดใหม่หรืออัปเดตม็อด จะต้องเลือกรูปภาพอีกครั้ง",
   "Right-click: change image": "คลิกขวา: เปลี่ยนรูปภาพ",
   "Choose a file": "เลือกไฟล์",
   "The image is copied into the mod. The original file can be deleted.": "รูปภาพจะถูกคัดลอกไว้ในม็อด ลบไฟล์ต้นฉบับได้",

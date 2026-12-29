@@ -28,6 +28,7 @@
   "Change image": "تغيير الصورة",
   "Change image - %s": "تغيير الصورة - %s",
   "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "اختر الصورة المعروضة في تبويب المعاينة. يمكنك استخدام صورة موجودة في المود أو ملف صورة آخر.",
+  "Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, you need to choose the image again.": "اختر الصورة المعروضة في تبويب المعاينة.\nلم يُعثر على ملف الحالة. إذا أعدت تثبيت المود أو حدّثته، فستحتاج إلى اختيار الصورة من جديد.",
   "Right-click: change image": "النقر بالزر الأيمن: تغيير الصورة",
   "Choose a file": "اختيار ملف",
   "The image is copied into the mod. The original file can be deleted.": "تُنسخ الصورة إلى داخل المود. يمكن حذف الملف الأصلي.",

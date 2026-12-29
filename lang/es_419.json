@@ -28,6 +28,7 @@
   "Change image": "Cambiar imagen",
   "Change image - %s": "Cambiar imagen - %s",
   "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "Elige la imagen que se muestra en la pestaña Vista previa. Puedes usar una imagen del mod u otro archivo de imagen.",
+  "Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, you need to choose the image again.": "Elige la imagen que se muestra en la pestaña Vista previa.\nNo se detectó ningún archivo de estado. Si reinstalas o actualizas el mod, tendrás que elegir la imagen de nuevo.",
   "Right-click: change image": "Clic derecho: cambiar imagen",
   "Choose a file": "Elegir un archivo",
   "The image is copied into the mod. The original file can be deleted.": "La imagen se copia en el mod. El archivo original se puede eliminar.",

@@ -1699,10 +1699,11 @@ class ImageDialog(QtWidgets.QDialog):
 
     THUMB = QtCore.QSize(200, 150)
 
-    def __init__(self, name, images, now, own, changed, parent=None, can_hide=True):
+    def __init__(self, name, images, now, own, changed, parent=None, can_hide=True, lost=False):
         """images: core.mod_images. now: the image the tab shows. own: the mod's own one. changed: now was chosen by
         the user. Fluffylike's own picture (no image) comes first, unless the mod has no image anyway or
-        cannot note that choice (can_hide: a mod Fluffylike installed)."""
+        cannot note that choice (can_hide: a mod Fluffylike installed). lost: say that the image does not outlast an
+        update of the mod."""
         super().__init__(parent)
         images = ([(core.NO_PREVIEW, "")] if own and can_hide else []) + list(images)
         self.setWindowTitle(tr("Change image - %s") % name)
@@ -1750,8 +1751,10 @@ class ImageDialog(QtWidgets.QDialog):
         bottom.addWidget(back)
         bottom.addStretch(1)
         bottom.addWidget(buttons)
-        about = QtWidgets.QLabel(tr("Choose the image shown in the Preview tab. You can use an image in the mod or "
-                                    "another image file."))
+        about = QtWidgets.QLabel(
+            tr("Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, "
+               "you need to choose the image again.") if lost else
+            tr("Choose the image shown in the Preview tab. You can use an image in the mod or another image file."))
         about.setWordWrap(True)
         lay = QtWidgets.QVBoxLayout(self)
         lay.addWidget(about)

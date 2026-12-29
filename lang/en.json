@@ -28,6 +28,7 @@
   "Change image": "Change image",
   "Change image - %s": "Change image - %s",
   "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.": "Choose the image shown in the Preview tab. You can use an image in the mod or another image file.",
+  "Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, you need to choose the image again.": "Choose the image shown in the Preview tab.\nNo state file was found. If you reinstall or update the mod, you need to choose the image again.",
   "Right-click: change image": "Right-click: change image",
   "Choose a file": "Choose a file",
   "The image is copied into the mod. The original file can be deleted.": "The image is copied into the mod. The original file can be deleted.",

@@ -720,6 +720,15 @@ def has_choice(mod):
         sum(1 for o in core.scan_installed(mod.absolutePath(), top_only=True) if o.kind == "option") >= 2
 
 
+SEPARATOR = "_separator"        # at the end of the name of a separator's folder in the mods folder
+
+
+def shown_name(mod):
+    """The name of a mod or separator as the mod list shows it."""
+    name = mod.name()
+    return name[:-len(SEPARATOR)] if mod.isSeparator() and name.endswith(SEPARATOR) else name
+
+
 class PreviewTab(QtWidgets.QWidget):
     """Tab that shows the image and description of the mod selected in the mod list (next to Data, Saves, Downloads)."""
 
@@ -816,14 +825,14 @@ class PreviewTab(QtWidgets.QWidget):
     def _change_image(self, name):
         """The window to choose the image of the preview tab, then put it into the mod (core.set_preview)."""
         try:
-            mod = self._owner._organizer.modList().getMod(name)
+            mod = self._owner.mod_or_separator(name)
             if mod is None:
                 return
             path = mod.absolutePath()
             info = core.mod_preview(path)
-            # REFramework is updated in place (refw.py): its image stays
-            lost = not info["managed"] and not os.path.isfile(os.path.join(path, core.REF_DLL))
-            dlg = ui.ImageDialog(name, core.mod_images(path), info["image"], info["own_image"],
+            # a separator is never updated, and REFramework is updated in place (refw.py): their image stays
+            lost = not info["managed"] and not mod.isSeparator() and not os.path.isfile(os.path.join(path, core.REF_DLL))
+            dlg = ui.ImageDialog(shown_name(mod), core.mod_images(path), info["image"], info["own_image"],
                                  core.preview_image(path) is not None or core.preview_hidden(path), self.window(),
                                  can_hide=info["managed"], lost=lost)
             ok = run_dialog(dlg)
@@ -855,11 +864,11 @@ class PreviewTab(QtWidgets.QWidget):
 
     def show_mod(self, mod, force=False):
         """Unless force is set, the same mod as the one shown is not read again (it walks the whole folder)."""
-        if not force and mod is not None and not mod.isSeparator() and mod.name() == self._mod_name:
+        if not force and mod is not None and mod.name() == self._mod_name:
             return
         self._mod_name = None
         self._can_image = False
-        if mod is None or mod.isSeparator():
+        if mod is None:
             self.image.set_image(None, tr("Select a mod to see its image"), empty_icon=empty_image(self._owner._organizer))
             self.image.setToolTip("")
             self.title.setText("")
@@ -886,7 +895,7 @@ class PreviewTab(QtWidgets.QWidget):
         # the folder of a foreign mod is the game's
         self._can_image = not mod.isForeign() and not mod.isOverwrite() and core.can_set_preview(mod.absolutePath())
         self.image.setToolTip(tr("Right-click: change image") if self._can_image else "")
-        self.title.setText(mod.name())
+        self.title.setText(shown_name(mod))
         self.desc.setText(info["description"] or "")
         self.desc.setVisible(bool(info["description"]))
         by = ui.by_html(info["version"], info["author"])
@@ -1600,7 +1609,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             ui.save_preview_tab(is_open)
             if is_open and self._preview_stale:
                 self._preview_stale = False
-                self._preview.show_mod(self.current_mod(), force=True)
+                self._preview.show_mod(self._previewed(), force=True)
         except Exception:
             log_exc("preview tab")
 
@@ -1638,7 +1647,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
     def _show_selected(self):
         try:
             if tool_instance is self and self._preview_open():
-                self._preview.show_mod(self.current_mod())
+                self._preview.show_mod(self._previewed())
         except Exception:
             log_exc("preview")
 
@@ -1652,7 +1661,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             if not self._preview_open():
                 return
             # the mod content may have changed, so read it again even if it is the same mod
-            self._preview.show_mod(self.current_mod(), force=True)
+            self._preview.show_mod(self._previewed(), force=True)
         except Exception:
             log_exc("refresh")
 
@@ -1664,6 +1673,27 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         if not name:
             return None
         return self._organizer.modList().getMod(str(name))
+
+    def mod_or_separator(self, name):
+        """The mod of that name, else the separator the mod list shows under it (its folder is <name>_separator)."""
+        mods = self._organizer.modList()
+        mod = mods.getMod(name)
+        if mod is None:
+            mod = mods.getMod(name + SEPARATOR)
+            if mod is not None and not mod.isSeparator():
+                mod = None
+        return mod
+
+    def _previewed(self):
+        """What the preview tab shows: current_mod, or the selected separator (it can have an image too)."""
+        mod = self.current_mod()
+        if mod is not None or self._mod_list is None:
+            return mod
+        index = self._mod_list.currentIndex()
+        if not index.isValid():
+            return None
+        name = index.sibling(index.row(), 0).data(Qt.ItemDataRole.DisplayRole)
+        return self.mod_or_separator(str(name)) if name else None
 
     def current_mod(self):
         if self._mod_list is None:

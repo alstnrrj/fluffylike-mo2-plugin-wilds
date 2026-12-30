@@ -1458,6 +1458,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                                  True),
             mobase.PluginSetting("equip_check", "Check which armor and weapons mods change: overlap alerts and the "
                                  "armor/weapon lines in the Preview tab and the option window", True),
+            mobase.PluginSetting("hide_saves_tab", "Hide MO2's Saves tab (Wilds keeps its saves in Steam's folders). "
+                                 "Changes after MO2 restarts", False),
         ]
 
     def requirements(self):
@@ -1472,6 +1474,20 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                     return w
                 w = w.parentWidget()
         return None
+
+    def _hide_saves_tab(self, main_window):
+        """Setting hide_saves_tab: MO2 has none of its own for it. The tab stays in the group, only not shown."""
+        try:
+            if not self._organizer.pluginSetting(self.name(), "hide_saves_tab"):
+                return
+            index = self._tabs.indexOf(main_window.findChild(QtWidgets.QWidget, "savesTab"))
+            if index < 0:
+                log("saves tab not found: not hidden")
+                return
+            self._tabs.setTabVisible(index, False)
+            log("saves tab hidden")
+        except Exception:
+            log_exc("hide saves tab")
 
     # ---- IPluginFileMapper ----
     def mappings(self):
@@ -1608,6 +1624,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             if self._tabs is None:
                 log("right tab group not found: no preview tab")
             else:
+                self._hide_saves_tab(main_window)
                 self._preview = PreviewTab(self, self._tabs)
                 self._tabs.addTab(self._preview, tr("Preview"))
                 log("preview tab added at", self._tabs.indexOf(self._preview), "in", self._tabs.objectName())

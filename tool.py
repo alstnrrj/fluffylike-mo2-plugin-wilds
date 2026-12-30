@@ -761,6 +761,7 @@ class PreviewTab(QtWidgets.QWidget):
         lay = QtWidgets.QVBoxLayout(self)
         lay.addWidget(self.image, 1)
         lay.addWidget(self.title)
+        self.paks = QtWidgets.QLabel()         # the paks that go to the game: their count, the names on hover
         self.added = QtWidgets.QLabel()        # options added from other files: one line, the names on hover
         self.gone = ui.faint_label(self)         # options deleted from this mod (right of the "+ Added" ones)
         text = QtWidgets.QVBoxLayout()
@@ -796,6 +797,7 @@ class PreviewTab(QtWidgets.QWidget):
         text.addWidget(self.armor_warn)
         counts = QtWidgets.QHBoxLayout()        # a hidden label takes no room, as with the buttons below
         counts.setSpacing(12)
+        counts.addWidget(self.paks)
         counts.addWidget(self.added)
         counts.addWidget(self.gone)
         counts.addStretch(1)
@@ -874,6 +876,7 @@ class PreviewTab(QtWidgets.QWidget):
             self.title.setText("")
             self.desc.setText("")
             self.by.setVisible(False)
+            self.paks.setVisible(False)
             self.added.setVisible(False)
             self.gone.setVisible(False)
             self.button.setVisible(False)
@@ -903,6 +906,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.by.setContentsMargins(0, 6 if info["description"] else 0, 0, 0)
         self.by.setVisible(bool(by))
         self._show_armors(mod)
+        self._show_paks(mod, info)
         groups = core.added_names(mod.absolutePath()) if info["managed"] else []
         n = sum(len(names) for _s, names in groups)
         self.added.setText(tr("+ Added options: %d") % n if n else "")
@@ -912,6 +916,17 @@ class PreviewTab(QtWidgets.QWidget):
                         tr("− Deleted: %d options"))
         # the button is shown only for mods with options to choose
         self.button.setVisible(bool(info["managed"] and info["options"] > 1))
+
+    def _show_paks(self, mod, info):
+        """The paks the mod sends to the game when it is enabled (info: core.mod_preview of the mod)."""
+        try:
+            # the folder of a foreign mod is the game's
+            paks, stored = ([], False) if mod.isForeign() or mod.isOverwrite() else \
+                core.shown_paks(mod.absolutePath(), info["options"] > 1)
+            ui.show_paks(self.paks, paks, stored)
+        except Exception:
+            log_exc("preview paks")
+            self.paks.setVisible(False)
 
     def _clear_armor_rows(self):
         while self._armor_rows.count():

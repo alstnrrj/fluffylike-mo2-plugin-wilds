@@ -78,6 +78,23 @@ def show_deleted(label, names, text):
     label.setVisible(bool(names))
 
 
+PAK_TIP_MOST = 20       # pak names in the hover text of show_paks
+
+
+def show_paks(label, paks, stored):
+    """Show the paks that go to the game (core.shown_paks) on label: their count, and on hover their names, when they
+    are linked and where they are kept (they are not seen at the top of the mod folder). Hidden without paks."""
+    label.setText(tr("Enabled paks: %d") % len(paks) if paks else "")
+    lines = ["%s: %s" % (option, name) if option else name for option, name in paks[:PAK_TIP_MOST]]
+    if len(paks) > PAK_TIP_MOST:
+        lines.append(tr("and %d more") % (len(paks) - PAK_TIP_MOST))
+    lines += ["", tr("They are linked when the game is started from MO2.")]
+    if stored:
+        lines.append(tr("Kept in: %s") % core.OPTIONS_DIR)
+    label.setToolTip("\n".join(lines) if paks else "")
+    label.setVisible(bool(paks))
+
+
 def tell_broken(parent, mod_path):
     """Whether the mod's state file cannot be read (core.broken_state); then the user is told, and nothing in the mod
     may be changed."""

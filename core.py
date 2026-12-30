@@ -3544,6 +3544,27 @@ def mod_paks(mod_path):
     return look_paks(mod_path)[0]
 
 
+def shown_paks(mod_path, named):
+    """(paks, stored) for the Preview tab: the paks of a mod that go to the game when it is enabled, as [(option name,
+    pak name)] in the order they load, and whether they are kept in OPTIONS_DIR. The option name is '' without named and
+    for a pak outside the options. The paks in the mod's own pak_mods (pak_mods_paks) come last."""
+    root = options_root(mod_path) if is_managed(mod_path) else None
+    paks, names, stored = [], {}, False
+    for src, _k, name in mod_paks(mod_path):
+        folder = os.path.dirname(src)
+        kept = folder != mod_path
+        stored = stored or kept
+        if kept and named and folder not in names:
+            rel = os.path.relpath(folder, root)
+            names[folder] = _read_modinfo(folder).get("name", "").strip() or option_names(mod_path).get(rel, rel)
+        paks.append((names.get(folder, ""), name))
+    have = set(pak_mods_paks([mod_path]))
+    if have:
+        paks += [("", n) for n in sorted(os.listdir(os.path.join(mod_path, PAK_FOLDER)), key=natural_key)
+                 if n.lower() in have]
+    return paks, stored
+
+
 def exe_icon(path):
     """The largest icon of a Windows program as the bytes of a one-image .ico file (Qt reads it), or None. Read from
     the program's resources (group icon 14 lists the sizes, icon 3 holds each image); nothing is written. Used to show

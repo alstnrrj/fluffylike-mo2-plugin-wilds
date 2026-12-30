@@ -990,7 +990,6 @@ class NameDialog(QtWidgets.QDialog):
         self._ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
         self._ok.clicked.connect(lambda: setattr(self, "_keep_pressed", False))
         buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
-        self._ok.setDefault(True)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay = QtWidgets.QVBoxLayout(self)
@@ -998,6 +997,7 @@ class NameDialog(QtWidgets.QDialog):
         lay.addWidget(self.name_row)
         lay.addStretch(1)
         lay.addWidget(buttons)
+        self._ok.setDefault(True)       # only once it is in the window (see OptionsDialog)
         self.name_row.changed.connect(self._name_changed)
         self._name_changed()
         self.setMinimumWidth(520)
@@ -1036,6 +1036,29 @@ def window_key(window, keys, does):
 def with_keys(text, keys):
     """A menu text with its keys at the right. Only shown: as the entry's own shortcut they would be there twice."""
     return "%s\t%s" % (text, QtGui.QKeySequence(keys).toString(QtGui.QKeySequence.SequenceFormat.NativeText))
+
+
+class TextBox(QtWidgets.QScrollArea):
+    """A label as high as its text, at least `least` and at most `most` lines; more scrolls. The height is worked out
+    again whenever the width or the text changes (call fit after setText)."""
+
+    def __init__(self, label, least, most):
+        super().__init__()
+        self._label, self._least, self._most = label, least, most
+        self.setWidgetResizable(True)
+        self.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setWidget(label)
+
+    def fit(self):
+        need = self._label.heightForWidth(self.width())     # as wide as without the scroll bar
+        line = self._label.fontMetrics().lineSpacing() + 1  # some lines are a pixel higher (signs from other fonts)
+        self.setFixedHeight(max(self._least * line, min(need, self._most * line)))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.fit()
 
 
 class OptionsDialog(QtWidgets.QDialog):
@@ -1139,22 +1162,15 @@ class OptionsDialog(QtWidgets.QDialog):
         self.desc.setTextFormat(Qt.TextFormat.PlainText)
         self.desc.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.desc.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        desc_scroll = QtWidgets.QScrollArea()
-        desc_scroll.setWidgetResizable(True)
-        desc_scroll.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
-        desc_scroll.setWidget(self.desc)
-        desc_scroll.setMaximumHeight(110)
+        # not lower than DESC_LINES[0] lines, or the image would change its size with every option picked
+        self.desc_scroll = TextBox(self.desc, *DESC_LINES)
         self.warn = QtWidgets.QLabel()
         self.warn.setWordWrap(True)
         self.warn.setTextFormat(Qt.TextFormat.PlainText)
         self.warn.setStyleSheet("QLabel { color: #ffb347; }")
         # many warnings (every option turned on) would push the image down to nothing: they scroll in a box of at
         # most WARN_LINES lines, as high as the text when it is shorter
-        self.warn_scroll = QtWidgets.QScrollArea()
-        self.warn_scroll.setWidgetResizable(True)
-        self.warn_scroll.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
-        self.warn_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.warn_scroll.setWidget(self.warn)
+        self.warn_scroll = TextBox(self.warn, 1, WARN_LINES)
         self.warn_scroll.setVisible(False)
         self.status = QtWidgets.QLabel()
         self.gone_label = faint_label(self.list)    # options deleted before and in this window, left of the status
@@ -1180,7 +1196,7 @@ class OptionsDialog(QtWidgets.QDialog):
         rl.addWidget(self.outfit)
         self.new_equipment = new_equipment_label()
         rl.addWidget(self.new_equipment)
-        rl.addWidget(desc_scroll)
+        rl.addWidget(self.desc_scroll)
         rl.addWidget(self.warn_scroll)
 
         split = QtWidgets.QSplitter(Qt.Orientation.Horizontal)
@@ -1197,6 +1213,8 @@ class OptionsDialog(QtWidgets.QDialog):
         self.reset_order = QtWidgets.QPushButton(tr("Reset order"))
         self.reset_order.clicked.connect(lambda: self._reorder(sorted(self._options, key=lambda o: o.place)))
         self.reset_order.setVisible(mod_path is not None and not self._in_default_order())
+        for b in (all_on, all_off, self.reset_order):   # a click leaves the focus in the list, so Enter is OK after it
+            b.setFocusPolicy(Qt.FocusPolicy.TabFocus)
         self.one_colour = QtWidgets.QCheckBox(tr("Pick one per colour"))
         self.one_colour.setToolTip(tr("Rows with circles of the same colour are options that overwrite the same files.\n"
                                       "While this is on, turning one on turns off the others of its colour.\n"
@@ -1211,7 +1229,6 @@ class OptionsDialog(QtWidgets.QDialog):
         ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
         ok.clicked.connect(lambda: setattr(self, "_keep_pressed", False))
         buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
-        ok.setDefault(True)
         self._ok = ok
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -1239,6 +1256,7 @@ class OptionsDialog(QtWidgets.QDialog):
             lay.addWidget(self.again_box)
         lay.addWidget(split, 1)
         lay.addLayout(bottom)
+        ok.setDefault(True)         # only once it is in the window: before, Enter pressed the first button (Enable all)
 
         self.list.currentItemChanged.connect(lambda cur, _prev: self._show(cur))
         self.list.itemChanged.connect(self._on_item_changed)
@@ -1406,6 +1424,7 @@ class OptionsDialog(QtWidgets.QDialog):
             self.image.set_image(None, empty_icon=empty_image_pixmap())
             self.title.setText("")
             self.desc.setText("")
+            self.desc_scroll.fit()
             self.armor.setVisible(False)
             self.weapon.setVisible(False)
             self.hair.setVisible(False)
@@ -1454,22 +1473,7 @@ class OptionsDialog(QtWidgets.QDialog):
         if extra:
             lines.append(" · ".join(extra))
         self.desc.setText("\n".join(lines))
-
-    def _fit_warn(self):
-        """Height of the warning box: the text's, at most WARN_LINES lines (the rest scrolls)."""
-        if not self.warn_scroll.isVisible() and not self.warn.text():
-            return
-        width = self.warn_scroll.viewport().width()
-        need = self.warn.heightForWidth(width) if width > 0 else -1
-        if need <= 0:
-            need = self.warn.sizeHint().height()
-        most = self.warn.fontMetrics().lineSpacing() * WARN_LINES + 2
-        self.warn_scroll.setFixedHeight(min(need, most))
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        if hasattr(self, "warn_scroll"):
-            self._fit_warn()      # a narrower window wraps the warnings into more lines
+        self.desc_scroll.fit()
 
     def _update_warnings(self):
         on = set(self.enabled())
@@ -1486,7 +1490,7 @@ class OptionsDialog(QtWidgets.QDialog):
                         % (total, core.pak_limit()))
         self.warn.setText("\n".join(msgs))
         self.warn_scroll.setVisible(bool(msgs))
-        self._fit_warn()
+        self.warn_scroll.fit()
         n_opt = sum(1 for o in self._options if o.kind == "option" and o.folder not in self._gone)
         text = tr("Enabled options %d / %d") % (len(on), n_opt)
         if paks:
@@ -1885,7 +1889,8 @@ class ImageDialog(QtWidgets.QDialog):
 
 
 # ---- window size store: the hidden per-plugin storage MO2 provides (persistent). Nothing is left outside MO2 ----
-WARN_LINES = 4      # the warnings of the option window take at most this many lines; more scroll inside
+DESC_LINES = (3, 6)  # the description takes at least and at most this many lines; more scroll inside
+WARN_LINES = 6      # the warnings of the option window take at most this many lines; more scroll inside
 GEOMETRY_KEY = "options_dialog_geometry"
 _organizer = None
 _plugin_name = None

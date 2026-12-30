@@ -83,14 +83,15 @@ PAK_TIP_MOST = 20       # pak names in the hover text of show_paks
 
 def show_paks(label, paks, stored):
     """Show the paks that go to the game (core.shown_paks) on label: their count, and on hover their names, when they
-    are linked and where they are kept (they are not seen at the top of the mod folder). Hidden without paks."""
+    are linked and the folder they are kept in (stored; they are not seen at the top of the mod
+    folder). Hidden without paks."""
     label.setText(tr("Enabled paks: %d") % len(paks) if paks else "")
     lines = ["%s: %s" % (option, name) if option else name for option, name in paks[:PAK_TIP_MOST]]
     if len(paks) > PAK_TIP_MOST:
         lines.append(tr("and %d more") % (len(paks) - PAK_TIP_MOST))
     lines += ["", tr("They are linked when the game is started from MO2.")]
     if stored:
-        lines.append(tr("Kept in: %s") % core.OPTIONS_DIR)
+        lines.append(tr("Kept in: %s") % stored)
     label.setToolTip("\n".join(lines) if paks else "")
     label.setVisible(bool(paks))
 

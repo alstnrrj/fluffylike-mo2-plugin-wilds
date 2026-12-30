@@ -174,8 +174,6 @@
   "To use them again, install this mod again.": "لاستخدامها مرة أخرى، ثبّت هذا المود من جديد.",
   "− Deleted options: %d": "− الخيارات المحذوفة: %d",
   "%s (shows in the game)": "%s (يظهر في اللعبة)",
-  "%s (overrides this mod)": "%s (يستبدل هذا المود)",
-  "%s (overridden by this mod)": "%s (يستبدله هذا المود)",
   "Pick one per colour": "خيار واحد لكل لون",
   "Rows with circles of the same colour are options that overwrite the same files.\nWhile this is on, turning one on turns off the others of its colour.\nWhile it is off, Enable all turns them all on too.": "الصفوف ذات الدوائر بنفس اللون هي خيارات تستبدل الملفات نفسها.\nعند تفعيل هذا، يؤدي تفعيل أحدها إلى تعطيل الخيارات الأخرى من لونه.\nعند تعطيله، يفعّل زر \"تفعيل الكل\" هذه الخيارات كلها أيضًا.",
   "− %d deleted": "− محذوفة: %d",

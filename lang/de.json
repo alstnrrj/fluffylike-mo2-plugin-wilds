@@ -174,8 +174,6 @@
   "To use them again, install this mod again.": "Um sie wieder zu verwenden, installieren Sie diese Mod erneut.",
   "− Deleted options: %d": "− Gelöschte Optionen: %d",
   "%s (shows in the game)": "%s (erscheint im Spiel)",
-  "%s (overrides this mod)": "%s (überschreibt diese Mod)",
-  "%s (overridden by this mod)": "%s (von dieser Mod überschrieben)",
   "Pick one per colour": "Eine pro Farbe",
   "Rows with circles of the same colour are options that overwrite the same files.\nWhile this is on, turning one on turns off the others of its colour.\nWhile it is off, Enable all turns them all on too.": "Zeilen mit Kreisen derselben Farbe sind Optionen, die dieselben Dateien überschreiben.\nIst dies an, schaltet das Aktivieren einer Option die anderen ihrer Farbe aus.\nIst es aus, schaltet „Alle aktivieren“ auch diese alle ein.",
   "− %d deleted": "− %d gelöscht",

@@ -174,8 +174,6 @@
   "To use them again, install this mod again.": "Чтобы снова их использовать, установите этот мод заново.",
   "− Deleted options: %d": "− Удалено вариантов: %d",
   "%s (shows in the game)": "%s (виден в игре)",
-  "%s (overrides this mod)": "%s (заменяет этот мод)",
-  "%s (overridden by this mod)": "%s (заменяется этим модом)",
   "Pick one per colour": "Один на цвет",
   "Rows with circles of the same colour are options that overwrite the same files.\nWhile this is on, turning one on turns off the others of its colour.\nWhile it is off, Enable all turns them all on too.": "Строки с кружками одного цвета — это варианты, перезаписывающие одни и те же файлы.\nКогда это включено, включение одного варианта выключает остальные того же цвета.\nКогда выключено, «Включить все» включает и их тоже.",
   "− %d deleted": "− удалено: %d",

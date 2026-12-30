@@ -174,8 +174,6 @@
   "To use them again, install this mod again.": "再び使うには、このModを再インストールしてください。",
   "− Deleted options: %d": "− 削除したオプション: %d個",
   "%s (shows in the game)": "%s (ゲームに表示される)",
-  "%s (overrides this mod)": "%s (このModを上書き)",
-  "%s (overridden by this mod)": "%s (このModに上書きされる)",
   "Pick one per colour": "同じ色は1つだけ選択",
   "Rows with circles of the same colour are options that overwrite the same files.\nWhile this is on, turning one on turns off the others of its colour.\nWhile it is off, Enable all turns them all on too.": "同じ色の丸の行は、同じファイルを上書きするオプションです。\nオンの間は、1つをオンにすると同じ色の他のオプションがオフになります。\nオフにすると、「すべて有効」で同じ色もすべてオンになります。",
   "− %d deleted": "− 削除したオプション %d個",

@@ -174,8 +174,6 @@
   "To use them again, install this mod again.": "要再次使用,請重新安裝此模組。",
   "− Deleted options: %d": "− 已刪除選項: %d 個",
   "%s (shows in the game)": "%s (顯示在遊戲中)",
-  "%s (overrides this mod)": "%s (覆蓋此模組)",
-  "%s (overridden by this mod)": "%s (被此模組覆蓋)",
   "Pick one per colour": "同色只選 1 個",
   "Rows with circles of the same colour are options that overwrite the same files.\nWhile this is on, turning one on turns off the others of its colour.\nWhile it is off, Enable all turns them all on too.": "同色圓圈的行是覆蓋相同檔案的選項。\n開啟時，啟用其中一個會關閉同色的其他選項。\n關閉時，「全部啟用」會連同色選項一起啟用。",
   "− %d deleted": "− 已刪除選項 %d 個",

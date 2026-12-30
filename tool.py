@@ -391,6 +391,7 @@ def pak_status(organizer, numbered=None):
 # "Don't ask again" remembers the paks the user was told about (one string, names joined by '|'). The window shows
 # again only when a pak appears that is not in that list.
 SKIP_NUMBERED_KEY = "skip_numbered_paks"           # numbered paks in mods: "<mod>/<pak>"
+SKIP_PAK_MODS_KEY = "skip_pak_mods_paks"           # paks in a mod's own pak_mods: "<mod>/<pak>"
 SKIP_GAME_PAKS_KEY = "skip_game_folder_paks"       # mod paks put straight into the game folder: "<pak>"
 SKIP_RE_DATA_KEY = "skip_re_data_files"            # separate reframework\data: "<place>:" and "<place>:<file>"
 SKIP_TOO_MANY_KEY = "skip_too_many_paks"           # pak count over the limit: the count the user was told about
@@ -561,14 +562,41 @@ def game_paks_short(names):
                "folder and install them again with MO2.\n\nPaks: %s") % ", ".join(names))
 
 
-def numbered_pak_mods(organizer):
-    """Active mods that have paks with numbered names (re_chunk_000...patch_NNN.pak): [(mod name, [pak names])]"""
+def numbered_pak_mods(organizer, inside=None):
+    """Active mods that have paks with numbered names (re_chunk_000...patch_NNN.pak): [(mod name, [pak names])].
+    If an inside list is given, the mods with paks in a pak_mods folder of their own are added to it the same way
+    (from the same look into the mods)."""
     out = []
     for path in active_mod_paths(organizer):
-        names = core.numbered_paks(path)
+        name = os.path.basename(path.rstrip("\\/"))
+        if inside is None:
+            names = core.numbered_paks(path)
+        else:
+            own = []
+            names = core.look_paks(path, own)[1]
+            if own:
+                inside.append((name, own))
         if names:
-            out.append((os.path.basename(path.rstrip("\\/")), names))
+            out.append((name, names))
     return out
+
+
+def lift_pak_mods(organizer):
+    """Move the paks of the active mods out of their pak_mods folders. Returns the names of the mods changed."""
+    mods = []
+    for path in active_mod_paths(organizer):
+        own = []
+        try:
+            core.look_paks(path, own)
+            if not own:
+                continue
+            done, failed = core.lift_pak_mods(path)
+        except Exception:
+            log_exc("lift pak_mods " + path)
+            continue
+        log("paks taken out of pak_mods in", path, done, "| not moved", failed)
+        mods.append(os.path.basename(path.rstrip("\\/")))
+    return mods
 
 
 def strip_numbered_paks(organizer):
@@ -1232,10 +1260,14 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         return go
 
     def _startup_check(self):
-        """Right after MO2 starts: if there are numbered mod paks, ask whether to rename them."""
+        """Right after MO2 starts: if there are numbered mod paks, ask whether to rename them; if mods keep paks in a
+        pak_mods folder of their own, whether to move them out."""
         try:
             self._tell_storage_moved()
-            tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename"), tr("Leave as is")))
+            inside = []
+            numbered = numbered_pak_mods(self._organizer, inside)
+            tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename"), tr("Leave as is"), numbered))
+            tell_changed(self._organizer, self._ask_pak_mods(inside))
             self._tell_game_paks("startup", tr("Leave as is"))
             self._ask_re_data("startup", tr("Fix"), tr("Leave as is"))
             self._tell_other_installers("startup")
@@ -1398,9 +1430,40 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(game))
         return do_open
 
-    def _ask_numbered(self, when, yes_text, no_text):
-        """If there are numbered mod paks, ask in a window and rename them if told to. Returns the names of the mods renamed."""
-        found = numbered_pak_mods(self._organizer)
+    def _ask_pak_mods(self, found):
+        """If mods keep paks in a pak_mods folder of their own (found: from numbered_pak_mods), ask in a window and move
+        them out if told to. Asked only when MO2 starts: they are in the game either way. Returns the names of the mods
+        changed."""
+        if not found:
+            return []
+        items = ["%s/%s" % (mod, pak) for mod, paks in found for pak in paks]
+        if only_known(self._organizer, self.name(), SKIP_PAK_MODS_KEY, items):
+            return []
+        mods = ", ".join(tr("%s (%d)") % (mod, len(paks)) for mod, paks in found)
+        box, move, again = self._warning_box(
+            tr("Fluffylike: paks in pak_mods folders"),
+            tr("Some mods keep their paks in a pak_mods folder inside the mod.\n\n"
+                  "Now: they load by file name, whatever the MO2 priority, so they can override mods with a higher "
+                  "priority.\nAfter moving: they follow the MO2 priority like other paks.\n\n"
+                  "The paks only change place inside the same mod. The enabled options stay as they are.\n\nMods: %s") % mods,
+            tr("Move"), tr("Leave as is"), tr("Don't ask again about these paks"))
+        do_move = box.clickedButton() is move
+        skip = again.isChecked()
+        box.deleteLater()
+        if skip:
+            remember(self._organizer, self.name(), SKIP_PAK_MODS_KEY, items)
+        log("startup: paks in pak_mods", len(items), "move", do_move, "skip next", skip)
+        if not do_move:
+            return []
+        changed = lift_pak_mods(self._organizer)
+        pak_changed()
+        return changed
+
+    def _ask_numbered(self, when, yes_text, no_text, found=None):
+        """If there are numbered mod paks, ask in a window and rename them if told to. Returns the names of the mods renamed.
+        found: numbered_pak_mods, if already looked up."""
+        if found is None:
+            found = numbered_pak_mods(self._organizer)
         if not found:
             return []
         items = ["%s/%s" % (mod, pak) for mod, paks in found for pak in paks]

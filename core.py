@@ -3523,8 +3523,88 @@ def top_paks(mod_path):
                    and os.path.isfile(os.path.join(mod_path, n))), key=natural_key)
 
 
-def look_paks(mod_path):
-    """(mod_paks, numbered_paks) of one mod, from one look into its folders.
+def _inner_paks(folder):
+    """The paks directly in a pak_mods folder of a mod, numbered names left out (as pak_mods_paks)."""
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return []
+    return sorted((n for n in names if n.lower().endswith(".pak") and not is_numbered_pak_name(n)
+                   and os.path.isfile(os.path.join(folder, n))), key=natural_key)
+
+
+def lift_pak_mods(mod_path):
+    """Move the paks in the pak_mods folders of an installed mod (at its top and in its options, the turned off ones
+    too) out of them, as the installer does since 0.3.4 (_lift_pak_mods). In there the game reads them by their own
+    names, after the numbered ones: they win over other mods whatever the MO2 priority. The enabled options stay.
+    Returns ([(old name, new name)], [(name, why it could not be moved)])."""
+    done, failed, waiting, stored = [], [], set(), []
+
+    def move(folder, name, prefix):
+        parent = os.path.dirname(folder)
+        try:
+            new = free_pak_name(name, set(n.lower() for n in os.listdir(parent)))
+            os.rename(os.path.join(folder, name), os.path.join(parent, new))
+        except OSError as e:
+            failed.append((prefix + PAK_FOLDER + "\\" + name, str(e)))
+            return False
+        done.append((prefix + PAK_FOLDER + "\\" + name, prefix + new))
+        return True
+
+    state = load_state(mod_path) if is_managed(mod_path) else None
+    for folder, prefix in _pak_dirs(mod_path):
+        if folder == mod_path:
+            continue
+        inner = os.path.join(folder, PAK_FOLDER)
+        for n in _inner_paks(inner):
+            if not move(inner, n, prefix):
+                waiting.add(n.lower())
+        _remove_if_empty(inner)
+        try:
+            stored += [os.path.join(folder, n) for n in os.listdir(folder) if n.lower().endswith(".pak")]
+        except OSError:
+            pass
+    inner = os.path.join(mod_path, PAK_FOLDER)
+    applied = {r.lower(): r for r in state["applied"]} if state else {}
+    gone = set()
+    for n in _inner_paks(inner):
+        rel, full = (PAK_FOLDER + "/" + n).lower(), os.path.join(inner, n)
+        if rel in applied and n.lower() in waiting:
+            continue                    # its option still has it in pak_mods: the next time
+        if rel in applied and any(_same_pak(full, p) for p in stored):
+            try:                        # only the deployed copy of an option's pak
+                os.remove(full)
+            except OSError as e:
+                failed.append((PAK_FOLDER + "\\" + n, str(e)))
+                continue
+            gone.add(rel)
+        elif move(inner, n, ""):
+            gone.add(rel)
+    _remove_if_empty(inner)
+    if state and (done or gone):
+        state["applied"] = [r for r in state["applied"] if r.lower() not in gone]
+        save_state(mod_path, state)
+    return done, failed
+
+
+def _remove_if_empty(folder):
+    try:
+        os.rmdir(folder)
+    except OSError:
+        pass
+
+
+def _same_pak(a, b):
+    """Whether two files are one (a hard link) or, where links could not be made, a copy."""
+    try:
+        return os.path.samefile(a, b) or filecmp.cmp(a, b, shallow=False)
+    except OSError:
+        return False
+
+
+def look_paks(mod_path, inside=None):
+    """(mod_paks, numbered_paks) of one mod, from one look into its folders. If an inside list is given, the names of
+    the paks in its pak_mods folders are added to it (what lift_pak_mods moves), each once though it is deployed too.
 
     This runs for every enabled mod each time the warnings are worked out. So each option folder is listed once, only
     its top level, and the modinfo.ini files are read only when two or more enabled options have paks (they set the order).
@@ -3546,10 +3626,13 @@ def look_paks(mod_path):
             base = os.path.join(root, f)
             try:
                 with os.scandir(base) as entries:
-                    names = sorted((e.name for e in entries if e.name.lower().endswith(".pak") and e.is_file()),
-                                   key=natural_key)
+                    entries = list(entries)
+                names = sorted((e.name for e in entries if e.name.lower().endswith(".pak") and e.is_file()),
+                               key=natural_key)
             except OSError:
                 continue
+            if inside is not None and any(e.name.lower() == PAK_FOLDER for e in entries):
+                inside += _inner_paks(os.path.join(base, PAK_FOLDER))
             numbered += [table.get(f, f) + "\\" + n for n in names if _numbered_mod_pak(base, n)]
             names = [n for n in names if not is_numbered_pak_name(n)]
             if names and table.get(f, f) in on:
@@ -3574,6 +3657,11 @@ def look_paks(mod_path):
     except OSError:
         names = []
     numbered += [n for n in names if _numbered_mod_pak(mod_path, n)]
+    if inside is not None and any(n.lower() == PAK_FOLDER for n in names):
+        deployed = set(r.lower() for r in state["applied"]) if is_managed(mod_path) else ()
+        have = set(n.lower() for n in inside)
+        inside += [n for n in _inner_paks(os.path.join(mod_path, PAK_FOLDER))
+                   if not (n.lower() in have and (PAK_FOLDER + "/" + n).lower() in deployed)]
     return paks + [(os.path.join(mod_path, n), last, n) for n in top_paks(mod_path)], numbered
 
 

@@ -1730,15 +1730,18 @@ class OptionsDialog(QtWidgets.QDialog):
             self.resize(*FIRST_SIZE)
 
     def _first_size(self):
-        """The window and its panes as they are the first time. The size is remembered, so a user who changed it once
-        could not find the first one again."""
+        """The window, its panes and its place as they are the first time: in the middle of MO2's window. Size and
+        place are remembered, so a user who changed them once could not find the first ones again."""
         if self.isMaximized():
             self.showNormal()
         self.resize(*FIRST_SIZE)
         self._split.setSizes(FIRST_PANES)
-        screen = self.screen().availableGeometry() if self.screen() is not None else None
-        if screen is not None:              # a small window near the edge must not grow out of the screen
-            frame = self.frameGeometry()
+        over = self.parentWidget().window() if self.parentWidget() is not None else self
+        frame = self.frameGeometry()
+        frame.moveCenter(over.frameGeometry().center())
+        self.move(frame.topLeft())
+        screen = over.screen().availableGeometry() if over.screen() is not None else None
+        if screen is not None:              # not out of the screen with MO2's window at its edge
             self.move(max(screen.left(), min(frame.left(), screen.right() + 1 - frame.width())),
                       max(screen.top(), min(frame.top(), screen.bottom() + 1 - frame.height())))
 

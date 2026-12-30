@@ -310,10 +310,14 @@ def find_option_dirs(paths):
     return _outermost(dirs)
 
 
+PAK_FOLDER = "pak_mods"         # the game's folder for mod paks, as some archives hold it too
+
+
 def find_content_roots(paths):
     """Find the places that correspond to the game folder in an archive without modinfo.ini.
 
-    Such a place is a folder that directly holds a natives or reframework folder, or a pak file.
+    Such a place is a folder that directly holds a natives or reframework folder, or a pak file, itself or in its
+    pak_mods folder (the installer takes those paks out of it).
     One place means a plain mod (installed as is); several mean one option per folder.
     """
     roots = set()
@@ -327,6 +331,8 @@ def find_content_roots(paths):
                 break
         if hit is None and low[-1].endswith(".pak"):
             hit = len(parts) - 1
+            if hit and low[hit - 1] == PAK_FOLDER:
+                hit -= 1
         if hit is not None:
             roots.add("/".join(parts[:hit]))
     return _outermost(roots)
@@ -3359,6 +3365,15 @@ def plain_pak_name(name, taken):
     new, n = base + ".pak", 2
     while new.lower() in taken:
         new = "%s_%d.pak" % (base, n)
+        n += 1
+    return new
+
+
+def free_pak_name(name, taken):
+    """The name of a pak, with a number at the end (a_2.pak) if it is in taken (set of lowercase names)."""
+    new, n = name, 2
+    while new.lower() in taken:
+        new = "%s_%d%s" % (name[:-4], n, name[-4:])
         n += 1
     return new
 

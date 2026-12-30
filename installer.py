@@ -504,6 +504,8 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
             # archive without modinfo.ini: several game folder places mean one option per folder
             dirs = core.find_content_roots(list(by_path))
             ini_paths = [None] * len(dirs)
+        if sum(self._lift_pak_mods(tree.find(d) if d else tree) for d in dirs):
+            by_path = dict((e.path("/"), e) for e in self._file_entries(tree))
         out = []
         used = set()
         for d, ini_path in zip(dirs, ini_paths):
@@ -1132,6 +1134,31 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                 self._stop_replace()
 
     @staticmethod
+    def _lift_pak_mods(tree):
+        """Take the paks directly in the pak_mods folder of an option (or plain mod) out of it, so they are handled like
+        paks lying outside: counted as paks, and sent to pak_mods in MO2's order, where two of the same name both load.
+        Anything else in that folder stays. Returns the number of paks moved."""
+        moved = 0
+        try:
+            d = tree.find(core.PAK_FOLDER)
+            if d is None or not d.isDir():
+                return 0
+            taken = set(e.name().lower() for e in tree)
+            paks = [e for e in d if e.isFile() and e.name().lower().endswith(".pak")]
+            for e in sorted(paks, key=lambda e: core.natural_key(e.name())):
+                old = e.name()
+                new = core.free_pak_name(old, taken)
+                tree.move(e, new)
+                taken.add(new.lower())
+                moved += 1
+                log("install: pak taken out of pak_mods", old, "->", new)
+            if moved and not list(d):
+                d.detach()
+        except Exception:
+            log_exc("lift pak_mods (install)")
+        return moved
+
+    @staticmethod
     def _strip_numbered(tree):
         """Install the numbered paks (re_chunk_000...patch_NNN.pak) at the top of the folder under plain names.
 
@@ -1207,11 +1234,13 @@ class FluffylikeInstaller(mobase.IPluginInstallerSimple):
                     log("install plain", str(name), "root", repr(roots[0]))
                     self._plain = True
                     if not roots[0]:
+                        self._lift_pak_mods(tree)
                         self._strip_numbered(tree)
                         self._drop_states(tree)
                         return tree if self._paths_fit(name, tree) else mobase.InstallResult.CANCELED
                     new_tree = tree.createOrphanTree()
                     new_tree.merge(tree.find(roots[0]))
+                    self._lift_pak_mods(new_tree)
                     self._strip_numbered(new_tree)
                     self._drop_states(new_tree)
                     return new_tree if self._paths_fit(name, new_tree) else mobase.InstallResult.CANCELED

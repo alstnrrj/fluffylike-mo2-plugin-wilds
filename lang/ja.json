@@ -79,7 +79,7 @@
   "Fluffylike: numbered pak names": "Fluffylike: 番号入りのpak名",
   "Fluffylike: REFramework": "Fluffylike: REFramework",
   "Close and reopen MO2 to use REFramework.": "REFrameworkを使うにはMO2を再起動してください。",
-  "Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s": "%sのように名前に番号が付いたpakはゲームに適用されません。名前を変更しますか?\n\nMod: %s",
+  "Some mods have paks with numbered names.\nExample: %s\n\nNow: the latest REFramework does not load such names, so these paks are not applied to the game.\nAfter renaming: they get names like %s and follow the MO2 priority like other paks.\n\nOnly the names change. The paks' contents and the enabled options stay as they are.\n\nMods: %s": "一部のModに、番号付きの名前のpakがあります。\n例: %s\n\n現在: 最新のREFrameworkはこのような名前を読み込まないため、ゲームに適用されません。\n変更後: %s のような名前になり、ほかのpakと同じくMO2の優先順位に従います。\n\n変わるのは名前だけで、pakの内容と有効なオプションはそのままです。\n\nMod: %s",
   "Mod paks put directly in the game folder are not applied to the game. Delete them from the game folder and install them again with MO2.\n\nPaks: %s": "ゲームフォルダーに直接入れたModのpakはゲームに適用されません。ゲームフォルダーから削除し、MO2で再インストールしてください。\n\npak: %s",
   "%s (files: %d)": "%s (ファイル%d個)",
   "Mod settings files (body slider presets and the like) are kept apart and may not be applied to the game. Move them into one place?\n\nLocation: %s\nMove to: %s": "Modの設定ファイル(ボディスライダーのプリセットなど)が別の場所にあるため、ゲームに適用されないことがあります。一か所に移動しますか?\n\n場所: %s\n移動先: %s",

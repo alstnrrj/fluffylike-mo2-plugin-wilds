@@ -79,7 +79,7 @@
   "Fluffylike: numbered pak names": "Fluffylike: 帶編號的 pak 名稱",
   "Fluffylike: REFramework": "Fluffylike: REFramework",
   "Close and reopen MO2 to use REFramework.": "要使用 REFramework,請關閉並重新開啟 MO2。",
-  "Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s": "像 %s 這樣名稱中帶編號的 pak 不會套用到遊戲。要重新命名嗎?\n\n模組:%s",
+  "Some mods have paks with numbered names.\nExample: %s\n\nNow: the latest REFramework does not load such names, so these paks are not applied to the game.\nAfter renaming: they get names like %s and follow the MO2 priority like other paks.\n\nOnly the names change. The paks' contents and the enabled options stay as they are.\n\nMods: %s": "部分模組含有帶編號名稱的 pak。\n例如: %s\n\n現在: 最新的 REFramework 不讀取這類名稱，因此這些 pak 不會套用到遊戲。\n重新命名後: 名稱會變成類似 %s 的形式，並與其他 pak 一樣依 MO2 優先順序載入。\n\n只更改名稱，pak 的內容和已啟用的選項保持不變。\n\n模組: %s",
   "Mod paks put directly in the game folder are not applied to the game. Delete them from the game folder and install them again with MO2.\n\nPaks: %s": "直接放進遊戲資料夾的模組 pak 不會套用到遊戲。請從遊戲資料夾中刪除,並用 MO2 重新安裝。\n\npak:%s",
   "%s (files: %d)": "%s(檔案 %d 個)",
   "Mod settings files (body slider presets and the like) are kept apart and may not be applied to the game. Move them into one place?\n\nLocation: %s\nMove to: %s": "模組設定檔(身體滑桿預設等)分散在別處,可能不會套用到遊戲。要移到同一處嗎?\n\n位置:%s\n移到:%s",

@@ -79,7 +79,7 @@
   "Fluffylike: numbered pak names": "Fluffylike: ชื่อ pak ที่มีตัวเลข",
   "Fluffylike: REFramework": "Fluffylike: REFramework",
   "Close and reopen MO2 to use REFramework.": "ปิดแล้วเปิด MO2 ใหม่เพื่อใช้ REFramework",
-  "Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s": "pak ที่มีตัวเลขในชื่อ เช่น %s จะไม่ถูกนำไปใช้ในเกม เปลี่ยนชื่อไหม?\n\nม็อด: %s",
+  "Some mods have paks with numbered names.\nExample: %s\n\nNow: the latest REFramework does not load such names, so these paks are not applied to the game.\nAfter renaming: they get names like %s and follow the MO2 priority like other paks.\n\nOnly the names change. The paks' contents and the enabled options stay as they are.\n\nMods: %s": "ม็อดบางตัวมี pak ที่มีหมายเลขในชื่อ\nตัวอย่าง: %s\n\nตอนนี้: REFramework ล่าสุดไม่โหลดชื่อแบบนี้ pak เหล่านี้จึงไม่ถูกใช้ในเกม\nหลังเปลี่ยนชื่อ: จะมีชื่อแบบ %s และเป็นไปตามลำดับความสำคัญของ MO2 เหมือน pak อื่น\n\nเปลี่ยนเฉพาะชื่อ เนื้อหาของ pak และตัวเลือกที่เปิดอยู่ยังคงเดิม\n\nม็อด: %s",
   "Mod paks put directly in the game folder are not applied to the game. Delete them from the game folder and install them again with MO2.\n\nPaks: %s": "pak ของม็อดที่วางในโฟลเดอร์เกมโดยตรงจะไม่ถูกนำไปใช้ในเกม ลบออกจากโฟลเดอร์เกมแล้วติดตั้งใหม่ด้วย MO2\n\npak: %s",
   "%s (files: %d)": "%s (ไฟล์: %d)",
   "Mod settings files (body slider presets and the like) are kept apart and may not be applied to the game. Move them into one place?\n\nLocation: %s\nMove to: %s": "ไฟล์ตั้งค่าของม็อด (เช่น พรีเซ็ตบอดี้สไลเดอร์) แยกอยู่หลายที่ และอาจไม่ถูกนำไปใช้ในเกม ย้ายไปไว้ที่เดียวไหม?\n\nตำแหน่ง: %s\nย้ายไปที่: %s",

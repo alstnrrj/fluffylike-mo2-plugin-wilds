@@ -79,7 +79,7 @@
   "Fluffylike: numbered pak names": "Fluffylike: أسماء pak المرقّمة",
   "Fluffylike: REFramework": "Fluffylike: REFramework",
   "Close and reopen MO2 to use REFramework.": "أغلق MO2 وأعد فتحه لاستخدام REFramework.",
-  "Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s": "ملفات pak التي تحتوي أسماؤها على رقم، مثل %s، لا تُطبَّق على اللعبة. هل تريد إعادة تسميتها؟\n\nالمودات: %s",
+  "Some mods have paks with numbered names.\nExample: %s\n\nNow: the latest REFramework does not load such names, so these paks are not applied to the game.\nAfter renaming: they get names like %s and follow the MO2 priority like other paks.\n\nOnly the names change. The paks' contents and the enabled options stay as they are.\n\nMods: %s": "تحتوي بعض المودات على ملفات pak بأسماء مرقّمة.\nمثال: %s\n\nالآن: لا يحمّل أحدث إصدار من REFramework هذه الأسماء، لذا لا تُطبَّق ملفات pak هذه في اللعبة.\nبعد إعادة التسمية: تصبح أسماؤها مثل %s وتتبع أولوية MO2 مثل ملفات pak الأخرى.\n\nتتغير الأسماء فقط. يبقى محتوى ملفات pak والخيارات المفعّلة كما هي.\n\nالمودات: %s",
   "Mod paks put directly in the game folder are not applied to the game. Delete them from the game folder and install them again with MO2.\n\nPaks: %s": "ملفات pak للمودات الموضوعة مباشرة في مجلد اللعبة لا تُطبَّق على اللعبة. احذفها من مجلد اللعبة وثبّتها مرة أخرى باستخدام MO2.\n\nملفات pak: %s",
   "%s (files: %d)": "%s (الملفات: %d)",
   "Mod settings files (body slider presets and the like) are kept apart and may not be applied to the game. Move them into one place?\n\nLocation: %s\nMove to: %s": "ملفات إعدادات المودات (مثل الإعدادات المسبقة لمنزلقات الجسم) محفوظة في أماكن متفرقة وقد لا تُطبَّق على اللعبة. هل تريد نقلها إلى مكان واحد؟\n\nالموقع: %s\nالنقل إلى: %s",

@@ -628,8 +628,12 @@ def numbered_text(found):
 def numbered_short(found):
     """Short text of the numbered-pak window: what to do and which mods (the warning keeps the long text)."""
     mods = ", ".join(tr("%s (%d)") % (mod, len(names)) for mod, names in found)
-    return (tr("Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s")
-            % (found[0][1][0], mods))
+    name = found[0][1][0].rsplit("\\", 1)[-1]          # without the option folder
+    return (tr("Some mods have paks with numbered names.\nExample: %s\n\n"
+               "Now: the latest REFramework does not load such names, so these paks are not applied to the game.\n"
+               "After renaming: they get names like %s and follow the MO2 priority like other paks.\n\n"
+               "Only the names change. The paks' contents and the enabled options stay as they are.\n\nMods: %s")
+            % (name, core.plain_pak_name(name, set()), mods))
 
 
 def re_data_paths(organizer):

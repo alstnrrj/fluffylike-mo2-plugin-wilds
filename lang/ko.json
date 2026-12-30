@@ -79,7 +79,7 @@
   "Fluffylike: numbered pak names": "Fluffylike: 번호 박힌 pak 이름",
   "Fluffylike: REFramework": "Fluffylike: REFramework",
   "Close and reopen MO2 to use REFramework.": "REFramework를 쓰려면 MO2를 껐다 켜 주세요.",
-  "Paks with a number in their name, like %s, are not applied to the game. Rename them?\n\nMods: %s": "%s처럼 이름에 번호가 붙은 pak은 게임에 적용되지 않습니다. 이름을 바꿀까요?\n\n모드: %s",
+  "Some mods have paks with numbered names.\nExample: %s\n\nNow: the latest REFramework does not load such names, so these paks are not applied to the game.\nAfter renaming: they get names like %s and follow the MO2 priority like other paks.\n\nOnly the names change. The paks' contents and the enabled options stay as they are.\n\nMods: %s": "일부 모드의 pak에 번호가 붙은 이름이 있습니다.\n예: %s\n\n지금: 최신 REFramework가 이런 이름을 읽지 않아 게임에 적용되지 않습니다.\n바꾼 뒤: %s 같은 이름이 되고, 다른 pak처럼 MO2 우선순위대로 적용됩니다.\n\n이름만 바뀌고, pak 내용과 켠 옵션은 그대로입니다.\n\n모드: %s",
   "Mod paks put directly in the game folder are not applied to the game. Delete them from the game folder and install them again with MO2.\n\nPaks: %s": "게임 폴더에 직접 넣은 모드 pak은 게임에 적용되지 않습니다. 게임 폴더에서 지우고 MO2로 다시 설치해 주세요.\n\npak: %s",
   "%s (files: %d)": "%s (파일 %d개)",
   "Mod settings files (body slider presets and the like) are kept apart and may not be applied to the game. Move them into one place?\n\nLocation: %s\nMove to: %s": "모드 설정 파일(바디 슬라이더 프리셋 등)이 따로 떨어져 있어 게임에 적용되지 않을 수 있습니다. 한곳으로 옮길까요?\n\n위치: %s\n옮길 곳: %s",

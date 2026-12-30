@@ -933,6 +933,9 @@ def keep_button(dialog, buttons):
     return keep
 
 
+KEY_OK, KEY_CANCEL = "Enter", "Esc"         # Qt's own keys of a window, shown on hover
+
+
 def update_keep(keep, ok, row):
     """Show the keep button (as the default) only while the name replaces an installed mod with added options."""
     show = bool(row.added_here())
@@ -940,6 +943,8 @@ def update_keep(keep, ok, row):
     keep.setEnabled(bool(row.mod_name()))
     keep.setDefault(show)
     ok.setDefault(not show)
+    keep.setToolTip(KEY_OK if show else "")
+    ok.setToolTip("" if show else KEY_OK)
 
 
 def ok_text(row):
@@ -989,7 +994,8 @@ class NameDialog(QtWidgets.QDialog):
         self._keep = keep_button(self, buttons)
         self._ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
         self._ok.clicked.connect(lambda: setattr(self, "_keep_pressed", False))
-        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
+        self._ok.setToolTip(KEY_OK)
+        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole).setToolTip(KEY_CANCEL)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay = QtWidgets.QVBoxLayout(self)
@@ -1051,14 +1057,16 @@ class TextBox(QtWidgets.QScrollArea):
         self.setWidget(label)
 
     def fit(self):
-        need = self._label.heightForWidth(self.width())     # as wide as without the scroll bar
+        view, bar = self.viewport(), self.verticalScrollBar()
+        around = self.height() - view.height()              # MO2's themes draw a border
+        need = self._label.heightForWidth(view.width() + (bar.width() if bar.isVisible() else 0))
         line = self._label.fontMetrics().lineSpacing() + 1  # some lines are a pixel higher (signs from other fonts)
-        self.setFixedHeight(max(self._least * line, min(need, self._most * line)))
+        self.setFixedHeight(max(self._least * line, min(need, self._most * line)) + around)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if event.size().width() != event.oldSize().width():
-            self.fit()
+            QtCore.QTimer.singleShot(0, self.fit)   # in the middle of a resize the inside would keep its old height
 
 
 def keep_panes(split, pane):
@@ -1238,7 +1246,8 @@ class OptionsDialog(QtWidgets.QDialog):
         self._keep = keep_button(self, buttons)
         ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
         ok.clicked.connect(lambda: setattr(self, "_keep_pressed", False))
-        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
+        ok.setToolTip(KEY_OK)
+        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole).setToolTip(KEY_CANCEL)
         self._ok = ok
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -1740,10 +1749,10 @@ class OptionsDialog(QtWidgets.QDialog):
         return super().eventFilter(obj, event)
 
     def event(self, event):
-        # the window's frame sends this too: only above the content is the title bar
+        # The window's whole frame sends this: only above the content is the title bar. PyQt gives a plain QEvent for
+        # it, without the button and the place.
         if event.type() == QtCore.QEvent.Type.NonClientAreaMouseButtonDblClick \
-                and event.button() == Qt.MouseButton.LeftButton \
-                and self.mapFromGlobal(event.globalPosition()).y() < 0:
+                and self.mapFromGlobal(QtGui.QCursor.pos()).y() < 0:
             self._first_size()
             return True
         return super().event(event)
@@ -1803,7 +1812,8 @@ class ImageDialog(QtWidgets.QDialog):
         back.clicked.connect(self._back)
         buttons = QtWidgets.QDialogButtonBox()
         ok = buttons.addButton(tr("OK"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
-        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
+        ok.setToolTip(KEY_OK)
+        buttons.addButton(tr("Cancel"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole).setToolTip(KEY_CANCEL)
         ok.setDefault(True)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)

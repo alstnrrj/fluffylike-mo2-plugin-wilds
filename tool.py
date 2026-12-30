@@ -1869,6 +1869,15 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         except Exception:
             log_exc("reselect")
 
+    def _focus_list(self):
+        """Give the keyboard back to the mod list after one of the mod's windows, so the arrow keys pick the next mod
+        (the focus stayed on the button that opened the window). A text field being typed in keeps it."""
+        try:
+            if self._mod_list is not None and not isinstance(self._main_window.focusWidget(), QtWidgets.QLineEdit):
+                self._mod_list.setFocus()
+        except Exception:
+            log_exc("focus list")
+
     def on_menu_show(self, menu):
         if menu.property("fluffylike_added"):
             return
@@ -1962,6 +1971,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                 ui.window_key(dlg, KEY_PREVIEW, self._toggle_preview)
             # take the values out first, then delete the window (otherwise it stays until MO2 closes)
             ok = run_dialog(dlg)
+            later(0, self._focus_list)
             enabled = dlg.enabled() if ok else None
             order = dlg.order() if ok else None
             deleted = list(dlg.deleted)
@@ -1989,7 +1999,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             # MO2 may have rebuilt its list while the window was open, so the mod is looked up again by name
             tell_changed(self._organizer, [name])
             # rebuilding the list drops the selected row, so select it again by name
-            later(200, lambda: self._reselect(name))
+            later(200, lambda: (self._reselect(name), self._focus_list()))
             self._refresh_later()
             pak_changed()
             return True
@@ -2033,11 +2043,12 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                                                 others=others, on_changed=changed, plugin=self.name(),
                                                 english=english)
             run_dialog(dlg)
+            later(0, self._focus_list)
             done = dlg.changed
             dlg.deleteLater()
             if done:
                 # rebuilding the list drops the selected row, so select it again by name
-                later(200, lambda: self._reselect(name))
+                later(200, lambda: (self._reselect(name), self._focus_list()))
                 self._refresh_later()
             return done
         except Exception:
@@ -2075,10 +2086,11 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             dlg = weapon_move_ui.WeaponMoveDialog(self._organizer, name, path, self._main_window, names=names,
                                                   others=others, on_changed=changed, english=english)
             run_dialog(dlg)
+            later(0, self._focus_list)
             done = dlg.changed
             dlg.deleteLater()
             if done:
-                later(200, lambda: self._reselect(name))
+                later(200, lambda: (self._reselect(name), self._focus_list()))
                 self._refresh_later()
             return done
         except Exception:
@@ -2114,10 +2126,11 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             dlg = hair_move_ui.HairMoveDialog(self._organizer, name, path, self._main_window, names=names,
                                               others=others, on_changed=changed)
             run_dialog(dlg)
+            later(0, self._focus_list)
             done = dlg.changed
             dlg.deleteLater()
             if done:
-                later(200, lambda: self._reselect(name))
+                later(200, lambda: (self._reselect(name), self._focus_list()))
                 self._refresh_later()
             return done
         except Exception:

@@ -8,6 +8,7 @@
   "paks: %d": "%d 個 pak",
   "files: %d": "%d 個檔案",
   "Wheel: zoom / Drag: move / Double-click: reset": "滾輪: 縮放 / 拖曳: 移動 / 按兩下: 還原",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "拖曳: 調整寬度 / 按兩下(標題列也可以): 視窗還原為最初大小",
   "Mod name": "模組名稱",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "從建議名稱或已安裝的模組名稱中選擇，或直接輸入。\n選擇已安裝的模組名稱會更新該模組。",
   "Type a mod name to be able to install.": "請輸入模組名稱才能安裝。",

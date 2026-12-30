@@ -8,6 +8,7 @@
   "paks: %d": "pak: %d",
   "files: %d": "ไฟล์: %d",
   "Wheel: zoom / Drag: move / Double-click: reset": "ล้อเมาส์: ซูม / ลาก: เลื่อน / ดับเบิลคลิก: รีเซ็ต",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "ลาก: ปรับความกว้าง / ดับเบิลคลิก (ที่แถบชื่อก็ได้): คืนหน้าต่างเป็นขนาดแรก",
   "Mod name": "ชื่อม็อด",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "เลือกชื่อที่แนะนำหรือชื่อม็อดที่ติดตั้งแล้ว หรือพิมพ์ชื่อเอง\nหากเลือกชื่อม็อดที่ติดตั้งแล้ว จะเป็นการอัปเดตม็อดนั้น",
   "Type a mod name to be able to install.": "พิมพ์ชื่อม็อดก่อนจึงจะติดตั้งได้",

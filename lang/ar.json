@@ -8,6 +8,7 @@
   "paks: %d": "ملفات pak: %d",
   "files: %d": "الملفات: %d",
   "Wheel: zoom / Drag: move / Double-click: reset": "العجلة: تكبير/تصغير / السحب: تحريك / النقر المزدوج: إعادة الضبط",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "السحب: ضبط العرض / النقر المزدوج (وعلى شريط العنوان أيضًا): إعادة النافذة إلى حجمها الأول",
   "Mod name": "اسم المود",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "اختر اسمًا مقترحًا أو اسم مود مثبّت، أو اكتب اسمًا.\nاختيار اسم مود مثبّت يحدّث ذلك المود.",
   "Type a mod name to be able to install.": "اكتب اسم المود لتتمكن من التثبيت.",

@@ -8,6 +8,7 @@
   "paks: %d": "Paks: %d",
   "files: %d": "Dateien: %d",
   "Wheel: zoom / Drag: move / Double-click: reset": "Mausrad: Zoom / Ziehen: Verschieben / Doppelklick: Zurücksetzen",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "Ziehen: Breite anpassen / Doppelklick (auch auf die Titelleiste): Fenster auf die ursprüngliche Größe",
   "Mod name": "Mod-Name",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "Wählen Sie einen vorgeschlagenen Namen oder den Namen einer installierten Mod, oder geben Sie einen ein.\nMit dem Namen einer installierten Mod wird diese Mod aktualisiert.",
   "Type a mod name to be able to install.": "Geben Sie einen Mod-Namen ein, um installieren zu können.",

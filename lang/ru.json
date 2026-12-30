@@ -8,6 +8,7 @@
   "paks: %d": "pak: %d",
   "files: %d": "файлов: %d",
   "Wheel: zoom / Drag: move / Double-click: reset": "Колесо: масштаб / Перетаскивание: сдвиг / Двойной щелчок: сброс",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "Перетаскивание: ширина панелей / Двойной щелчок (и по заголовку): исходный размер окна",
   "Mod name": "Имя мода",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "Выберите предложенное имя или имя установленного мода либо введите своё.\nЕсли выбрать имя установленного мода, этот мод будет обновлён.",
   "Type a mod name to be able to install.": "Введите имя мода, чтобы его можно было установить.",

@@ -8,6 +8,7 @@
   "paks: %d": "pak %d個",
   "files: %d": "ファイル %d個",
   "Wheel: zoom / Drag: move / Double-click: reset": "ホイール: 拡大・縮小 / ドラッグ: 移動 / ダブルクリック: 元に戻す",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "ドラッグ: 幅の調整 / ダブルクリック(タイトルバーでも可): ウィンドウを最初のサイズに戻す",
   "Mod name": "Mod名",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "候補の名前やインストール済みのMod名から選ぶか、直接入力してください。\nインストール済みのMod名を選ぶと、そのModを更新します。",
   "Type a mod name to be able to install.": "インストールするにはMod名を入力してください。",

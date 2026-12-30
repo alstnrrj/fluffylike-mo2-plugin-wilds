@@ -8,6 +8,7 @@
   "paks: %d": "%d 个 pak",
   "files: %d": "%d 个文件",
   "Wheel: zoom / Drag: move / Double-click: reset": "滚轮: 缩放 / 拖动: 移动 / 双击: 复原",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "拖动: 调整宽度 / 双击(标题栏也可以): 窗口恢复到最初大小",
   "Mod name": "模组名称",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "从推荐名称或已安装的模组名称中选择，或直接输入。\n选择已安装的模组名称会更新该模组。",
   "Type a mod name to be able to install.": "请输入模组名称才能安装。",

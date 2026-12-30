@@ -8,6 +8,7 @@
   "paks: %d": "paks: %d",
   "files: %d": "files: %d",
   "Wheel: zoom / Drag: move / Double-click: reset": "Wheel: zoom / Drag: move / Double-click: reset",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "Drag: resize the panes / Double-click (title bar too): window back to its first size",
   "Mod name": "Mod name",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.",
   "Type a mod name to be able to install.": "Type a mod name to be able to install.",

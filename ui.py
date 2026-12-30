@@ -1061,6 +1061,12 @@ class TextBox(QtWidgets.QScrollArea):
             self.fit()
 
 
+def keep_panes(split, pane):
+    """Dragging the divider to the end stops at the panes' least widths instead of hiding one."""
+    pane.setMinimumWidth(PANE_LEAST)
+    split.setChildrenCollapsible(False)
+
+
 class OptionsDialog(QtWidgets.QDialog):
     """options: list of core.Option sorted by name. enabled: option folder names to turn on.
 
@@ -1204,6 +1210,10 @@ class OptionsDialog(QtWidgets.QDialog):
         split.addWidget(right)
         split.setStretchFactor(0, 2)
         split.setStretchFactor(1, 3)
+        keep_panes(split, self.list)
+        self._split = split
+        split.handle(1).setToolTip(tr("Drag: resize the panes / Double-click (title bar too): window back to its first size"))
+        split.handle(1).installEventFilter(self)
 
         all_on = QtWidgets.QPushButton(tr("Enable all"))
         all_off = QtWidgets.QPushButton(tr("Disable all"))
@@ -1708,7 +1718,35 @@ class OptionsDialog(QtWidgets.QDialog):
     def _restore_geometry(self):
         geo = load_geometry()
         if geo is None or not self.restoreGeometry(geo):
-            self.resize(1100, 700)
+            self.resize(*FIRST_SIZE)
+
+    def _first_size(self):
+        """The window and its panes as they are the first time. The size is remembered, so a user who changed it once
+        could not find the first one again."""
+        if self.isMaximized():
+            self.showNormal()
+        self.resize(*FIRST_SIZE)
+        self._split.setSizes(FIRST_PANES)
+        screen = self.screen().availableGeometry() if self.screen() is not None else None
+        if screen is not None:              # a small window near the edge must not grow out of the screen
+            frame = self.frameGeometry()
+            self.move(max(screen.left(), min(frame.left(), screen.right() + 1 - frame.width())),
+                      max(screen.top(), min(frame.top(), screen.bottom() + 1 - frame.height())))
+
+    def eventFilter(self, obj, event):
+        if event.type() == QtCore.QEvent.Type.MouseButtonDblClick:      # only the divider is watched
+            self._first_size()
+            return True
+        return super().eventFilter(obj, event)
+
+    def event(self, event):
+        # the window's frame sends this too: only above the content is the title bar
+        if event.type() == QtCore.QEvent.Type.NonClientAreaMouseButtonDblClick \
+                and event.button() == Qt.MouseButton.LeftButton \
+                and self.mapFromGlobal(event.globalPosition()).y() < 0:
+            self._first_size()
+            return True
+        return super().event(event)
 
     def done(self, r):
         save_geometry(self.saveGeometry())
@@ -1754,6 +1792,7 @@ class ImageDialog(QtWidgets.QDialog):
         split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         split.setSizes([470, 610])          # two images side by side and the scroll bar
+        keep_panes(split, self.list)
         from_file = QtWidgets.QPushButton(tr("Choose a file"))
         from_file.setToolTip(tr("The image is copied into the mod. The original file can be deleted."))
         from_file.setAutoDefault(False)
@@ -1889,6 +1928,9 @@ class ImageDialog(QtWidgets.QDialog):
 
 
 # ---- window size store: the hidden per-plugin storage MO2 provides (persistent). Nothing is left outside MO2 ----
+FIRST_SIZE = (1100, 700)    # of the option window
+FIRST_PANES = [446, 627]    # the widths Qt gives the list and the image at that size
+PANE_LEAST = 200            # the list's least width; the image has its own
 DESC_LINES = (3, 6)  # the description takes at least and at most this many lines; more scroll inside
 WARN_LINES = 6      # the warnings of the option window take at most this many lines; more scroll inside
 GEOMETRY_KEY = "options_dialog_geometry"

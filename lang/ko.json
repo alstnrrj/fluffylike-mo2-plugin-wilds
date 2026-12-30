@@ -8,6 +8,7 @@
   "paks: %d": "pak %d개",
   "files: %d": "파일 %d개",
   "Wheel: zoom / Drag: move / Double-click: reset": "휠: 확대·축소 / 끌기: 옮기기 / 더블클릭: 원래대로",
+  "Drag: resize the panes / Double-click (title bar too): window back to its first size": "끌기: 칸 너비 조절 / 더블클릭(제목 줄도 됨): 창을 처음 크기로",
   "Mod name": "모드 이름",
   "Pick a suggested name or the name of an installed mod, or type one.\nPicking the name of an installed mod updates that mod.": "추천 이름이나 이미 설치된 모드 이름에서 고르거나 직접 적습니다.\n이미 있는 모드 이름을 고르면 그 모드를 업데이트합니다.",
   "Type a mod name to be able to install.": "모드 이름을 적어야 설치할 수 있습니다.",

@@ -1057,11 +1057,14 @@ class TextBox(QtWidgets.QScrollArea):
         self.setWidget(label)
 
     def fit(self):
-        view, bar = self.viewport(), self.verticalScrollBar()
-        around = self.height() - view.height()              # MO2's themes draw a border
-        need = self._label.heightForWidth(view.width() + (bar.width() if bar.isVisible() else 0))
+        border = 2 * self.frameWidth()                      # MO2's themes draw one
+        need = self._label.heightForWidth(self.width() - border)
         line = self._label.fontMetrics().lineSpacing() + 1  # some lines are a pixel higher (signs from other fonts)
-        self.setFixedHeight(max(self._least * line, min(need, self._most * line)) + around)
+        most = self._most * line
+        # only for a long text: a bar that came up once would stay, as the text gets higher in the width it leaves
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded if need > most
+                                        else Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setFixedHeight(max(self._least * line, min(need, most)) + border)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

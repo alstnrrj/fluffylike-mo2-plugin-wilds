@@ -102,23 +102,34 @@ SELECT_RUN = 0.2                           # s: selections closer together than 
 def active_mod_paths(organizer):
     """Folders of the active mods, lowest priority first. While MO2 reads its mods anew, its list can fail with
     "invalid mod index" (seen 2026-12-24): then it is read once more after a moment."""
+    return _read_mod_paths(organizer, False)
+
+
+def every_mod_path(organizer):
+    """active_mod_paths with the mods that are turned off too (not MO2's backups)."""
+    return _read_mod_paths(organizer, True)
+
+
+def _read_mod_paths(organizer, every):
     try:
-        return _active_mod_paths(organizer)
+        return _mod_paths(organizer, every)
     except RuntimeError as e:
         log("mod list busy, read again:", e)
         time.sleep(LIST_BUSY_WAIT)
-        return _active_mod_paths(organizer)
+        return _mod_paths(organizer, every)
 
 
-def _active_mod_paths(organizer):
+def _mod_paths(organizer, every):
     ml = organizer.modList()
     out = []
     for name in ml.allModsByProfilePriority():
         stop_if_closing()
-        if not (ml.state(name) & mobase.ModState.ACTIVE):
+        if not every and not (ml.state(name) & mobase.ModState.ACTIVE):
             continue
         mod = ml.getMod(name)
         if mod is None or mod.isSeparator() or mod.isForeign() or mod.isOverwrite():
+            continue
+        if every and mod.isBackup():
             continue
         out.append(mod.absolutePath())
     return out
@@ -562,12 +573,12 @@ def game_paks_short(names):
                "folder and install them again with MO2.\n\nPaks: %s") % ", ".join(names))
 
 
-def numbered_pak_mods(organizer, inside=None):
+def numbered_pak_mods(organizer, inside=None, every=False):
     """Active mods that have paks with numbered names (re_chunk_000...patch_NNN.pak): [(mod name, [pak names])].
     If an inside list is given, the mods with paks in a pak_mods folder of their own are added to it the same way
-    (from the same look into the mods)."""
+    (from the same look into the mods). every: the mods that are turned off too."""
     out = []
-    for path in active_mod_paths(organizer):
+    for path in every_mod_path(organizer) if every else active_mod_paths(organizer):
         name = os.path.basename(path.rstrip("\\/"))
         if inside is None:
             names = core.numbered_paks(path)
@@ -582,9 +593,10 @@ def numbered_pak_mods(organizer, inside=None):
 
 
 def lift_pak_mods(organizer):
-    """Move the paks of the active mods out of their pak_mods folders. Returns the names of the mods changed."""
+    """Move the paks of the mods, turned off ones too, out of their pak_mods folders. Returns the names of the mods
+    changed."""
     mods = []
-    for path in active_mod_paths(organizer):
+    for path in every_mod_path(organizer):
         own = []
         try:
             core.look_paks(path, own)
@@ -599,10 +611,11 @@ def lift_pak_mods(organizer):
     return mods
 
 
-def strip_numbered_paks(organizer):
-    """Rename the numbered paks of the active mods to plain names. Returns the names of the mods changed and the count."""
+def strip_numbered_paks(organizer, every=False):
+    """Rename the numbered paks of the active mods (every: the turned off ones too) to plain names. Returns the names of
+    the mods changed and the count."""
     mods, count = [], 0
-    for path in active_mod_paths(organizer):
+    for path in every_mod_path(organizer) if every else active_mod_paths(organizer):
         try:
             done = core.strip_numbered_paks(path)
         except Exception:
@@ -1265,11 +1278,12 @@ class FluffylikeTool(mobase.IPluginFileMapper):
 
     def _startup_check(self):
         """Right after MO2 starts: if there are numbered mod paks, ask whether to rename them; if mods keep paks in a
-        pak_mods folder of their own, whether to move them out."""
+        pak_mods folder of their own, whether to move them out. The mods turned off count too: turned on later, they
+        would stay as they are until the next start."""
         try:
             self._tell_storage_moved()
             inside = []
-            numbered = numbered_pak_mods(self._organizer, inside)
+            numbered = numbered_pak_mods(self._organizer, inside, every=True)
             tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename"), tr("Leave as is"), numbered))
             tell_changed(self._organizer, self._ask_pak_mods(inside))
             self._tell_game_paks("startup", tr("Leave as is"))
@@ -1465,7 +1479,8 @@ class FluffylikeTool(mobase.IPluginFileMapper):
 
     def _ask_numbered(self, when, yes_text, no_text, found=None):
         """If there are numbered mod paks, ask in a window and rename them if told to. Returns the names of the mods renamed.
-        found: numbered_pak_mods, if already looked up."""
+        found: numbered_pak_mods of every mod, if already looked up; without it only the active mods are asked about."""
+        every = found is not None
         if found is None:
             found = numbered_pak_mods(self._organizer)
         if not found:
@@ -1479,11 +1494,13 @@ class FluffylikeTool(mobase.IPluginFileMapper):
         skip = again.isChecked()
         box.deleteLater()
         if skip:
-            remember(self._organizer, self.name(), SKIP_NUMBERED_KEY, items)
+            # with the ones known before: the window when the game starts does not know the mods turned off
+            remember(self._organizer, self.name(), SKIP_NUMBERED_KEY,
+                     items + list(remembered(self._organizer, self.name(), SKIP_NUMBERED_KEY)))
         log(when + ": numbered paks", sum(len(n) for _m, n in found), "rename", do_rename, "skip next", skip)
         if not do_rename:
             return []
-        mods, _count = strip_numbered_paks(self._organizer)
+        mods, _count = strip_numbered_paks(self._organizer, every)
         pak_changed()
         return mods
 

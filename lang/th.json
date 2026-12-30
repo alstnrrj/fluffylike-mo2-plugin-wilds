@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "ลบตัวเลือกที่เคยลบไว้อีกครั้ง (%d)",
   "+ %d added to the installed mod": "+ เพิ่ม %d ในม็อดที่ติดตั้งแล้ว",
   "Mods that overlap on the same gear: %d": "ม็อดที่ซ้อนทับบนอุปกรณ์เดียวกัน: %d",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "มีเพียงม็อดที่มีลำดับความสำคัญสูงกว่าเท่านั้นที่แสดงในเกม ปิดตัวใดตัวหนึ่ง หรือย้ายไปยังอุปกรณ์อื่น",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "มีเพียงม็อดเดียวในบรรดาม็อดที่ทับซ้อนกันที่แสดงในเกม ปิดตัวใดตัวหนึ่ง หรือย้ายไปยังอุปกรณ์อื่น",
   "Armor files: %s": "ไฟล์ชุดเกราะ: %s",
   "also changed by %s": "ถูกเปลี่ยนโดย %s ด้วย",
   "and %d more": "และอีก %d รายการ",

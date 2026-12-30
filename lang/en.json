@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "Delete the options deleted before again (%d)",
   "+ %d added to the installed mod": "+ %d added to the installed mod",
   "Mods that overlap on the same gear: %d": "Mods that overlap on the same gear: %d",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.",
   "Armor files: %s": "Armor files: %s",
   "also changed by %s": "also changed by %s",
   "and %d more": "and %d more",

@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "Снова удалить ранее удалённые варианты (%d)",
   "+ %d added to the installed mod": "+ добавлено к установленному моду: %d",
   "Mods that overlap on the same gear: %d": "Моды на одно и то же снаряжение: %d",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "В игре виден только мод с более высоким приоритетом. Выключите один из них или перенесите на другое снаряжение.",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "В игре виден только один из пересекающихся модов. Выключите один из них или перенесите на другое снаряжение.",
   "Armor files: %s": "Файлы брони: %s",
   "also changed by %s": "также меняет %s",
   "and %d more": "и ещё %d",

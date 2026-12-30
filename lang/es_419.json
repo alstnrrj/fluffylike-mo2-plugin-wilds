@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "Volver a borrar las opciones borradas antes (%d)",
   "+ %d added to the installed mod": "+ %d agregadas al mod instalado",
   "Mods that overlap on the same gear: %d": "Mods que coinciden en el mismo equipo: %d",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "En el juego solo se ve el mod con mayor prioridad. Desactiva uno o muévelo a otro equipo.",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "En el juego solo se ve uno de los mods que se solapan. Desactiva uno o muévelo a otro equipo.",
   "Armor files: %s": "Archivos de armadura: %s",
   "also changed by %s": "también lo cambia %s",
   "and %d more": "y %d más",

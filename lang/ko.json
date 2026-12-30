@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "전에 지운 옵션 다시 지우기 (%d개)",
   "+ %d added to the installed mod": "+ 설치된 모드에 추가된 옵션 %d개",
   "Mods that overlap on the same gear: %d": "장비가 겹치는 모드: %d곳",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "우선순위가 높은 모드만 게임에 보입니다. 하나를 끄거나 다른 장비로 변경하세요.",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "겹친 모드 중 하나만 게임에 보입니다. 하나를 끄거나 다른 장비로 변경하세요.",
   "Armor files: %s": "방어구 파일: %s",
   "also changed by %s": "%s도 바꿈",
   "and %d more": "외 %d개",

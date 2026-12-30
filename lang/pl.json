@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "Usuń ponownie wcześniej usunięte opcje (%d)",
   "+ %d added to the installed mod": "+ dodane do zainstalowanego moda: %d",
   "Mods that overlap on the same gear: %d": "Mody nakładające się na ten sam ekwipunek: %d",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "W grze widać tylko mod z wyższym priorytetem. Wyłącz jeden z nich lub przenieś go na inny ekwipunek.",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "W grze widać tylko jeden z nakładających się modów. Wyłącz jeden z nich lub przenieś go na inny ekwipunek.",
   "Armor files: %s": "Pliki pancerza: %s",
   "also changed by %s": "zmienia też %s",
   "and %d more": "i %d więcej",

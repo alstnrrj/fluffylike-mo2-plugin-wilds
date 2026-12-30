@@ -313,7 +313,7 @@ def armor_overlap_html(found, names, shown=None):
         parts.append("<br>".join(["<b>%s</b>" % html.escape(core.spot_label(spot, names))]
                                  + ["\u2022 " + html.escape(tr("%s (shows in the game)") % mod if mod == shown.get(spot)
                                                          else mod) for mod in found[spot]]))
-    parts.append(html.escape(tr("Only the mod with the higher priority shows in the game. Turn one off, or move it to "
+    parts.append(html.escape(tr("Only one of the overlapping mods shows in the game. Turn one off, or move it to "
                                 "other gear.")) + "<br>"
                  + html.escape(tr("To hide this alert, click 'Turn off alert' in the Preview tab.")))
     return "<br><br>".join(parts)
@@ -1095,7 +1095,7 @@ class PreviewTab(QtWidgets.QWidget):
                     # one line, the button right after it (a wrapping label is squeezed narrow next to a button)
                     label = QtWidgets.QLabel(text)       # turned off: grey, with "Turn on alert"
                     label.setStyleSheet("QLabel { color: %s; }" % (ui.ARMOR_GREY if off else ui.NOTE_WARN))
-                    label.setToolTip(tr("Only the mod with the higher priority shows in the game. Turn one off, or "
+                    label.setToolTip(tr("Only one of the overlapping mods shows in the game. Turn one off, or "
                                         "move it to other gear."))
                     button = QtWidgets.QPushButton(tr("Turn on alert") if off else tr("Turn off alert"))
                     button.setToolTip(tr("Puts this overlap back in the MO2 notifications.") if off else tr(

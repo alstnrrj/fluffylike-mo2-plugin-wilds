@@ -192,7 +192,7 @@
   "Delete the options deleted before again (%d)": "前に削除したオプションを再び削除 (%d個)",
   "+ %d added to the installed mod": "+ インストール済みのModに追加されたオプション %d個",
   "Mods that overlap on the same gear: %d": "装備が重複するMod: %d件",
-  "Only the mod with the higher priority shows in the game. Turn one off, or move it to other gear.": "優先順位が高いModだけがゲームに表示されます。どれかを無効にするか、別の装備に移してください。",
+  "Only one of the overlapping mods shows in the game. Turn one off, or move it to other gear.": "重複しているModのうち1つだけがゲームに表示されます。どれかを無効にするか、別の装備に移してください。",
   "Armor files: %s": "防具ファイル: %s",
   "also changed by %s": "%s も変更",
   "and %d more": "ほか %d 個",

@@ -1184,7 +1184,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                 return True
             if not self._tell_restart():
                 return False        # MO2 has to be restarted first
-            self._ask_numbered("about to run", tr("Rename and run"), tr("Run as is"))
+            self._ask_numbered("about to run", tr("Rename and run (recommended)"), tr("Run as is"))
             if self._tell_game_paks("about to run", tr("Run as is")):
                 return False        # the user is sorting out the game folder first
             self._ask_re_data("about to run", tr("Fix and run"), tr("Run as is"))
@@ -1289,7 +1289,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
             self._tell_storage_moved()
             inside = []
             numbered = numbered_pak_mods(self._organizer, inside, every=True)
-            tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename"), tr("Leave as is"), numbered))
+            tell_changed(self._organizer, self._ask_numbered("startup", tr("Rename (recommended)"), tr("Leave as is"), numbered))
             tell_changed(self._organizer, self._ask_pak_mods(inside))
             self._tell_game_paks("startup", tr("Leave as is"))
             self._ask_re_data("startup", tr("Fix"), tr("Leave as is"))
@@ -1469,7 +1469,7 @@ class FluffylikeTool(mobase.IPluginFileMapper):
                   "Now: they load by file name, whatever the MO2 priority, so they can override mods with a higher "
                   "priority.\nAfter moving: they follow the MO2 priority like other paks.\n\n"
                   "The paks only change place inside the same mod. The enabled options stay as they are.\n\nMods: %s") % mods,
-            tr("Move"), tr("Leave as is"), tr("Don't ask again about these paks"))
+            tr("Move (recommended)"), tr("Leave as is"), tr("Don't ask again about these paks"))
         do_move = box.clickedButton() is move
         skip = again.isChecked()
         box.deleteLater()

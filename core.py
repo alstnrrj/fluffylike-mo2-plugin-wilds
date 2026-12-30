@@ -1177,15 +1177,17 @@ def _look_equip_spots(mod_path):
 
 
 def _paks_in_use(mod_path):
-    """The paks equip_spots reads: of an option mod those of its enabled options, of any other those at its top."""
+    """The paks equip_spots reads: of an option mod those of its enabled options, of any other those at its top. Of
+    both also those in the mod's own pak_mods folder, which the game reads there (pak_mods_paks)."""
+    own = [os.path.join(mod_path, PAK_FOLDER, n) for n in pak_mods_paks([mod_path])]
     if is_managed(mod_path):
-        return [p for p, _k, _n in mod_paks(mod_path)]
+        return [p for p, _k, _n in mod_paks(mod_path)] + own
     try:
         names = os.listdir(mod_path)
     except OSError:
         names = []
     return [os.path.join(mod_path, n) for n in names
-            if n.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, n))]
+            if n.lower().endswith(".pak") and os.path.isfile(os.path.join(mod_path, n))] + own
 
 
 def table_folder():
@@ -1965,7 +1967,7 @@ def save_state(mod_path, state, tag=None):
 
 
 LOOKED = "looked"       # in the state file: what remembered() keeps
-LOOK_RULES = 2          # one more each time the same files are to give another answer (armor_move.spots_of and the like)
+LOOK_RULES = 3          # one more each time the same files are to give another answer (armor_move.spots_of and the like)
 
 
 _tables_stamp = []

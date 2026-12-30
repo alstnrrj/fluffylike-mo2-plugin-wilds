@@ -576,9 +576,12 @@ def game_paks_short(names):
 def numbered_pak_mods(organizer, inside=None, every=False):
     """Active mods that have paks with numbered names (re_chunk_000...patch_NNN.pak): [(mod name, [pak names])].
     If an inside list is given, the mods with paks in a pak_mods folder of their own are added to it the same way
-    (from the same look into the mods). every: the mods that are turned off too."""
+    (from the same look into the mods). every: the mods that are turned off too (when MO2 starts; the time it took is
+    logged, as the first look after the PC was turned on can be slower)."""
     out = []
-    for path in every_mod_path(organizer) if every else active_mod_paths(organizer):
+    started = time.monotonic()
+    paths = every_mod_path(organizer) if every else active_mod_paths(organizer)
+    for path in paths:
         name = os.path.basename(path.rstrip("\\/"))
         if inside is None:
             names = core.numbered_paks(path)
@@ -589,6 +592,8 @@ def numbered_pak_mods(organizer, inside=None, every=False):
                 inside.append((name, own))
         if names:
             out.append((name, names))
+    if every:
+        log("startup: looked at", len(paths), "mods", "%.3fs" % (time.monotonic() - started))
     return out
 
 

@@ -276,6 +276,29 @@ def preview_overlaps(name, spots):
     return out
 
 
+def overlap_names(organizer, mod_path, spot, others):
+    """The names of the other mods for the overlap line of a mod, each with whether its files are used over this
+    mod's (core.overlap_winner); the name alone where that is not sure."""
+    try:
+        paths = active_mod_paths(organizer)             # from the lowest priority
+        rank = {os.path.basename(p): (i, p) for i, p in enumerate(paths)}
+        mine = rank.get(os.path.basename(mod_path))
+    except Exception:
+        log_exc("overlap order")
+        return list(others)
+    out = []
+    for name in others:
+        wins = None
+        try:
+            if mine and name in rank:
+                wins = core.overlap_winner(mod_path, rank[name][1], spot, rank[name][0] > mine[0])
+        except Exception:
+            log_exc("overlap winner")
+        out.append(name if wins is None else tr("%s (overrides this mod)") % name if wins
+                   else tr("%s (overridden by this mod)") % name)
+    return out
+
+
 def armor_overlap_html(found, names):
     """Each armor, weapon or hairstyle several enabled mods change, in bold with its mods below it, a line each; then
     what to do."""
@@ -913,7 +936,7 @@ class PreviewTab(QtWidgets.QWidget):
         self.added.setToolTip(ui.added_tip(groups))
         self.added.setVisible(bool(n))
         ui.show_deleted(self.gone, core.deleted_options(mod.absolutePath()) if info["managed"] else [],
-                        tr("− Deleted: %d options"))
+                        tr("− Deleted options: %d"))
         # the button is shown only for mods with options to choose
         self.button.setVisible(bool(info["managed"] and info["options"] > 1))
 
@@ -1020,7 +1043,8 @@ class PreviewTab(QtWidgets.QWidget):
                 muted = core.load_armor_muted(armor_muted_path())
                 for a, b in sorted(over):
                     key = core.armor_muted_key((a, b), found[(a, b)])
-                    text = "\u26a0 %s: %s" % (core.spot_label((a, b), names), ", ".join(over[(a, b)]))
+                    text = "\u26a0 %s: %s" % (core.spot_label((a, b), names), ", ".join(
+                        overlap_names(organizer, path, (a, b), over[(a, b)])))
                     off = key in muted
                     row = QtWidgets.QHBoxLayout()
                     # one line, the button right after it (a wrapping label is squeezed narrow next to a button)

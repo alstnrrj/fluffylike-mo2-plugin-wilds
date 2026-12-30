@@ -1282,6 +1282,48 @@ def armor_overlaps(mods):
     return {s: sorted(names, key=str.lower) for s, names in by_spot.items() if len(names) > 1}
 
 
+def _files_in_game(mod_path):
+    """What a mod gives the game: ({path hash: path} of its loose files, hashes in the paks sent to the game by the
+    MO2 priority, hashes in its other paks (its own pak_mods, numbered names), whose place in the order is not known)."""
+    loose = {}
+    for dp, names in walk_files(os.path.join(mod_path, "natives")):
+        rel = os.path.relpath(dp, mod_path).replace("\\", "/")
+        for n in names:
+            if not n.lower().endswith(".mohidden"):
+                loose[path_hash(rel + "/" + n)] = rel + "/" + n
+    ranked = [p for p, _k, _n in mod_paks(mod_path)]
+    known = {os.path.normcase(p) for p in ranked}
+    sure, unsure = set(), set()
+    for p in ranked:
+        sure |= pak_toc(p) or set()
+    for p in _paks_in_use(mod_path):
+        if os.path.normcase(p) not in known:
+            unsure |= pak_toc(p) or set()
+    return loose, sure, unsure
+
+
+def overlap_winner(mod_path, other_path, spot, other_higher):
+    """Whether the game uses the other mod's files of this gear (True) or this mod's (False), other_higher: the other
+    has the higher MO2 priority. A loose file wins over a pak whatever the priority (REFramework does not look in the
+    paks for a file that is there loose); else the higher priority wins. None when it cannot be said: the two have no
+    file of the gear in common, each wins some, or a pak whose place is not known is in it."""
+    loose, sure, unsure = _files_in_game(mod_path)
+    loose2, sure2, unsure2 = _files_in_game(other_path)
+    table = equip_hash_table()
+    won = set()
+    for h in (set(loose) | sure | unsure) & (set(loose2) | sure2 | unsure2):
+        path = loose.get(h) or loose2.get(h)
+        if table.get(h) != spot and not (path and spot in equip_spots_of_files([path])):
+            continue
+        if (h in loose) != (h in loose2):
+            won.add(h in loose2)
+        elif h not in loose and (h in unsure or h in unsure2):
+            return None
+        else:
+            won.add(bool(other_higher))
+    return won.pop() if len(won) == 1 else None
+
+
 # --- overlaps the user turned off in the preview tab (on purpose): left out of the MO2 warning. Kept by armor, body
 # and the mods together, so a third mod on the same armor is warned about again.
 def armor_muted_key(spot, mods):

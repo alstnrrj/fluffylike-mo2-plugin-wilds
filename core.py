@@ -3679,7 +3679,8 @@ def mod_paks(mod_path):
 def shown_paks(mod_path, named):
     """(paks, stored) for the Preview tab: the paks of a mod that go to the game when it is enabled, as [(option name,
     pak name)] in the order they load, and the folder (from the mod's) the options' paks are kept in: the option's
-    own, or the one the options share if several have paks; '' without any. The option name is '' without named and
+    own, or the one the options share if several have paks (each pak name then starts with the number of its
+    own); '' without any. The option name is '' without named and
     for a pak outside the options. The paks in the mod's own pak_mods (pak_mods_paks) come last."""
     root = options_root(mod_path) if is_managed(mod_path) else None
     paks, names, folders = [], {}, set()
@@ -3691,12 +3692,15 @@ def shown_paks(mod_path, named):
         if kept and named and folder not in names:
             rel = os.path.relpath(folder, root)
             names[folder] = _read_modinfo(folder).get("name", "").strip() or option_names(mod_path).get(rel, rel)
-        paks.append((names.get(folder, ""), name))
+        paks.append((names.get(folder, ""), name, folder if kept else ""))
+    place = os.path.commonpath(folders) if folders else ""
+    paks = [(option, os.path.join(os.path.relpath(folder, place), name) if folder and len(folders) > 1 else name)
+            for option, name, folder in paks]
     have = set(pak_mods_paks([mod_path]))
     if have:
         paks += [("", n) for n in sorted(os.listdir(os.path.join(mod_path, PAK_FOLDER)), key=natural_key)
                  if n.lower() in have]
-    return paks, os.path.relpath(os.path.commonpath(folders), mod_path) if folders else ""
+    return paks, os.path.relpath(place, mod_path) if place else ""
 
 
 def exe_icon(path):

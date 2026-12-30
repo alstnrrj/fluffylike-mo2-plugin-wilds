@@ -173,6 +173,7 @@
   "Delete these options?": "删除这些选项?",
   "To use them again, install this mod again.": "要再次使用,请重新安装此模组。",
   "− Deleted options: %d": "− 已删除选项: %d 个",
+  "%s (shows in the game)": "%s (显示在游戏中)",
   "%s (overrides this mod)": "%s (覆盖此模组)",
   "%s (overridden by this mod)": "%s (被此模组覆盖)",
   "Pick one per colour": "同色只选 1 个",

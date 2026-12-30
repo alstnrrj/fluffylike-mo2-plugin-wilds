@@ -299,13 +299,32 @@ def overlap_names(organizer, mod_path, spot, others):
     return out
 
 
-def armor_overlap_html(found, names):
+def overlap_shown(organizer, spot, mods):
+    """The one of these mods whose files of the gear the game uses over all the others' (core.overlap_winner), or None
+    when that is not sure."""
+    try:
+        paths = active_mod_paths(organizer)             # from the lowest priority
+        rank = {os.path.basename(p): (i, p) for i, p in enumerate(paths)}
+        if any(m not in rank for m in mods):
+            return None
+        for m in mods:
+            i, path = rank[m]
+            if all(core.overlap_winner(path, rank[o][1], spot, rank[o][0] > i) is False for o in mods if o != m):
+                return m
+    except Exception:
+        log_exc("overlap shown")
+    return None
+
+
+def armor_overlap_html(found, names, shown=None):
     """Each armor, weapon or hairstyle several enabled mods change, in bold with its mods below it, a line each; then
-    what to do."""
+    what to do. shown: {(armor, body): the mod that shows in the game (overlap_shown)}, marked."""
+    shown = shown or {}
     parts = []
     for spot in sorted(found):
         parts.append("<br>".join(["<b>%s</b>" % html.escape(core.spot_label(spot, names))]
-                                 + ["\u2022 " + html.escape(mod) for mod in found[spot]]))
+                                 + ["\u2022 " + html.escape(tr("%s (shows in the game)") % mod if mod == shown.get(spot)
+                                                         else mod) for mod in found[spot]]))
     parts.append(html.escape(tr("Only the mod with the higher priority shows in the game. Turn one off, or move it to "
                                 "other gear.")) + "<br>"
                  + html.escape(tr("To hide this alert, click 'Turn off alert' in the Preview tab.")))
@@ -1050,6 +1069,8 @@ class PreviewTab(QtWidgets.QWidget):
                     # one line, the button right after it (a wrapping label is squeezed narrow next to a button)
                     label = QtWidgets.QLabel(text)       # turned off: grey, with "Turn on alert"
                     label.setStyleSheet("QLabel { color: %s; }" % (ui.ARMOR_GREY if off else ui.NOTE_WARN))
+                    label.setToolTip(tr("Only the mod with the higher priority shows in the game. Turn one off, or "
+                                        "move it to other gear."))
                     button = QtWidgets.QPushButton(tr("Turn on alert") if off else tr("Turn off alert"))
                     button.setToolTip(tr("Puts this overlap back in the MO2 notifications.") if off else tr(
                         "If you overlapped them on purpose, click this. The MO2 notifications leave this overlap "
@@ -2281,7 +2302,8 @@ class FluffylikeDiagnose(mobase.IPluginDiagnose):
             found, names = self._armors_alerted()
             if not found:
                 return ""
-            return armor_overlap_html(found, names)
+            return armor_overlap_html(found, names, {spot: overlap_shown(self._organizer, spot, mods)
+                                                     for spot, mods in found.items()})
         if key == PROBLEM_GAME_FOLDER_PAK:
             found = self._game_paks()
             if not found:

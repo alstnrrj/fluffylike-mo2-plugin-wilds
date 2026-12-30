@@ -173,6 +173,7 @@
   "Delete these options?": "هل تريد حذف هذه الخيارات؟",
   "To use them again, install this mod again.": "لاستخدامها مرة أخرى، ثبّت هذا المود من جديد.",
   "− Deleted options: %d": "− الخيارات المحذوفة: %d",
+  "%s (shows in the game)": "%s (يظهر في اللعبة)",
   "%s (overrides this mod)": "%s (يستبدل هذا المود)",
   "%s (overridden by this mod)": "%s (يستبدله هذا المود)",
   "Pick one per colour": "خيار واحد لكل لون",

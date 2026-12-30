@@ -173,6 +173,7 @@
   "Delete these options?": "Usunąć te opcje?",
   "To use them again, install this mod again.": "Aby ich znów używać, zainstaluj ten mod ponownie.",
   "− Deleted options: %d": "− Usunięte opcje: %d",
+  "%s (shows in the game)": "%s (widoczny w grze)",
   "%s (overrides this mod)": "%s (nadpisuje ten mod)",
   "%s (overridden by this mod)": "%s (nadpisany przez ten mod)",
   "Pick one per colour": "Jedna na kolor",

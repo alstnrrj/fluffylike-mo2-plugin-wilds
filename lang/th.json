@@ -173,6 +173,7 @@
   "Delete these options?": "ลบตัวเลือกเหล่านี้ไหม?",
   "To use them again, install this mod again.": "หากต้องการใช้อีก ให้ติดตั้งม็อดนี้ใหม่",
   "− Deleted options: %d": "− ตัวเลือกที่ลบ: %d",
+  "%s (shows in the game)": "%s (แสดงในเกม)",
   "%s (overrides this mod)": "%s (เขียนทับม็อดนี้)",
   "%s (overridden by this mod)": "%s (ถูกม็อดนี้เขียนทับ)",
   "Pick one per colour": "เลือกสีละหนึ่ง",

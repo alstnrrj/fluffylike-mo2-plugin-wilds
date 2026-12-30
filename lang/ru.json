@@ -173,6 +173,7 @@
   "Delete these options?": "Удалить эти варианты?",
   "To use them again, install this mod again.": "Чтобы снова их использовать, установите этот мод заново.",
   "− Deleted options: %d": "− Удалено вариантов: %d",
+  "%s (shows in the game)": "%s (виден в игре)",
   "%s (overrides this mod)": "%s (заменяет этот мод)",
   "%s (overridden by this mod)": "%s (заменяется этим модом)",
   "Pick one per colour": "Один на цвет",
